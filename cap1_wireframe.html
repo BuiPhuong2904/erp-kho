@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <link rel="icon" href="data:," />
-  <title>ERP CORE — Kho Cấp 1 (Đại lý)</title>
+  <title>ERP CORE — Kho đại lý</title>
   <style>
     :root {
       --bg: #F4F6FB;
@@ -1096,6 +1096,153 @@
       accent-color: var(--primary);
       cursor: pointer;
     }
+  
+    /* Clean UI Demo Menu, ? Rule Toggle & Sim Tools */
+    .demo-menu-wrap { position: relative; }
+    .demo-menu-btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      height: 34px; padding: 0 12px; border-radius: 10px;
+      border: 1px solid var(--border-strong); background: #FFFFFF;
+      color: var(--text-secondary); font-size: 12px; font-weight: 600;
+      cursor: pointer; transition: all 0.15s ease; white-space: nowrap;
+    }
+    .demo-menu-btn:hover, .demo-menu-btn[aria-expanded="true"] {
+      border-color: var(--primary-border); color: var(--primary); background: var(--primary-soft);
+    }
+    .demo-menu-panel {
+      display: none; position: absolute; top: calc(100% + 8px); right: 0;
+      width: 300px; background: #FFFFFF; border: 1px solid var(--border);
+      border-radius: 14px; padding: 12px; z-index: 80;
+      box-shadow: 0 16px 40px -10px rgba(15, 23, 42, 0.22);
+    }
+    .demo-menu-panel.open { display: block; }
+    .demo-menu-section { padding: 8px 0; border-bottom: 1px solid var(--border); }
+    .demo-menu-section:first-child { padding-top: 2px; }
+    .demo-menu-label {
+      font-size: 10.5px; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.04em; color: var(--text-muted); margin-bottom: 6px;
+    }
+    .demo-seg-full { width: 100%; display: flex; }
+    .demo-seg-full > button, .demo-seg-full > label {
+      flex: 1; justify-content: center; text-align: center; white-space: nowrap; font-size: 11px;
+    }
+    .demo-menu-check {
+      display: flex; align-items: center; gap: 8px;
+      font-size: 12px; font-weight: 500; color: var(--text-secondary); cursor: pointer;
+    }
+    .demo-menu-check input { accent-color: var(--primary); margin: 0; cursor: pointer; }
+    .demo-reset-btn {
+      width: 100%; padding: 7px 10px; border-radius: 9px;
+      border: 1px solid #FECDD3; background: #FFF1F2; color: #BE123C;
+      font-size: 12px; font-weight: 600; cursor: pointer;
+    }
+    .demo-reset-btn:hover { background: #FFE4E6; }
+    body:not(.show-sim-tools) .demo-only { display: none !important; }
+    .rule-compact { display: none !important; }
+    .rule-compact.rule-open {
+      display: flex !important; align-items: flex-start !important;
+      padding: 10px 14px !important; margin-bottom: 14px !important;
+    }
+    .rule-compact.rule-open .banner-body,
+    .rule-compact.rule-open > .rule-text-wrap {
+      white-space: normal !important; overflow: visible !important; text-overflow: clip !important;
+    }
+    .rule-help-btn {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 22px; height: 22px; border-radius: 9999px;
+      border: 1px solid var(--border-strong); background: #FFFFFF;
+      color: var(--text-muted); font-size: 12px; font-weight: 700;
+      cursor: pointer; vertical-align: middle; transition: all 0.15s ease;
+      padding: 0; line-height: 1; flex-shrink: 0;
+    }
+    .rule-help-btn:hover, .rule-help-btn.active {
+      border-color: var(--primary); background: var(--primary-soft); color: var(--primary);
+    }
+
+  
+    /* UPGRADE_DEMO_UX_STEP2_CSS */
+    .topbar-left .role-pill { display: none !important; }
+    .role-switch-wrap { position: relative; }
+    .role-switch-btn {
+      display: inline-flex; align-items: center; gap: 7px;
+      height: 34px; padding: 0 12px; border-radius: 9999px;
+      border: 1px solid var(--primary-border); background: var(--primary-soft);
+      color: var(--primary); font-size: 12px; font-weight: 600;
+      cursor: pointer; white-space: nowrap; transition: all 0.15s ease;
+    }
+    .role-switch-btn:hover, .role-switch-btn[aria-expanded="true"] {
+      background: #E0E7FF; border-color: #A5B4FC;
+    }
+    .role-switch-menu {
+      display: none; position: absolute; top: calc(100% + 8px); right: 0;
+      width: 280px; background: #FFFFFF; border: 1px solid var(--border);
+      border-radius: 14px; padding: 6px; z-index: 90;
+      box-shadow: 0 16px 40px -10px rgba(15, 23, 42, 0.22);
+    }
+    .role-switch-menu.open { display: block; }
+    .role-switch-item {
+      width: 100%; border: 0; background: transparent; color: var(--text-secondary);
+      text-align: left; padding: 8px 10px; border-radius: 9px;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      cursor: pointer; font-family: inherit; font-size: 12.5px; transition: background 0.14s ease;
+    }
+    .role-switch-item:hover { background: var(--surface-alt); color: var(--text); }
+    .role-switch-item.active { background: var(--primary-soft); color: var(--primary); font-weight: 600; }
+    .role-switch-sub { display: block; font-size: 11px; font-weight: 400; color: var(--text-muted); margin-top: 1px; }
+
+    .quick-create-wrap { position: relative; padding: 12px 12px 6px; flex-shrink: 0; }
+    .quick-create-btn {
+      width: 100%; height: 38px; border: 0; border-radius: 11px;
+      background: var(--primary-gradient); color: #FFFFFF;
+      font-family: inherit; font-size: 13px; font-weight: 700;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      cursor: pointer; box-shadow: 0 3px 10px rgba(79, 70, 229, 0.25);
+      transition: filter 0.15s ease;
+    }
+    .quick-create-btn:hover { filter: brightness(0.95); }
+    .quick-create-menu {
+      display: none; position: absolute; top: calc(100% + 2px); left: 12px; right: 12px;
+      background: #FFFFFF; border: 1px solid var(--border); border-radius: 12px;
+      padding: 6px; z-index: 95;
+      box-shadow: 0 16px 36px -8px rgba(15, 23, 42, 0.22);
+    }
+    .quick-create-menu.open { display: block; }
+    .quick-create-item {
+      width: 100%; border: 0; background: transparent; color: var(--text-secondary);
+      text-align: left; padding: 8px 10px; border-radius: 8px;
+      display: flex; align-items: center; justify-content: space-between;
+      font-family: inherit; font-size: 12.5px; font-weight: 500; cursor: pointer;
+    }
+    .quick-create-item:hover { background: var(--primary-soft); color: var(--primary); }
+
+    .today-strip { margin-bottom: 16px; }
+    .today-strip-title {
+      font-size: 12px; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.04em; color: var(--text-muted); margin-bottom: 8px;
+    }
+    .today-grid {
+      display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px;
+    }
+    .today-card {
+      border: 1px solid var(--border); background: #FFFFFF;
+      border-radius: 14px; padding: 12px 15px; text-align: left;
+      cursor: pointer; transition: all 0.15s ease; font-family: inherit;
+      box-shadow: var(--shadow-sm); display: flex; flex-direction: column; gap: 3px;
+    }
+    .today-card:hover {
+      border-color: var(--primary-border); background: #F8FAFF;
+      transform: translateY(-1px);
+    }
+    .today-card.tone-red { border-left: 3px solid #E11D48; }
+    .today-card.tone-amber { border-left: 3px solid #D97706; }
+    .today-card.tone-blue { border-left: 3px solid #4F46E5; }
+    .today-card.tone-green { border-left: 3px solid #059669; }
+    .today-label { font-size: 12px; font-weight: 600; color: var(--text-secondary); }
+    .today-num { font-size: 22px; font-weight: 800; color: var(--text); font-variant-numeric: tabular-nums; line-height: 1.2; }
+    .today-hint { font-size: 11px; color: var(--primary); font-weight: 600; margin-top: 2px; }
+    @media (max-width: 1000px) { .today-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 560px) { .today-grid { grid-template-columns: 1fr; } }
+
   </style>
 </head>
 <script src="./shared_state.js"></script>
@@ -1107,15 +1254,19 @@
         <div class="brand-logo">EC</div>
         <div>
           <div class="brand-title">ERP CORE — Kho</div>
-          <div class="brand-sub">Kho Cấp 1 (Đại lý) · 7 nhóm chức năng</div>
+          <div class="brand-sub">Kho đại lý khu vực</div>
         </div>
       </div>
 
+      <div class="quick-create-wrap" id="quickCreateWrap">
+        <button type="button" class="quick-create-btn" id="quickCreateBtn" aria-expanded="false" onclick="toggleQuickCreate(event)">+ Tạo nhanh</button>
+        <div class="quick-create-menu" id="quickCreateMenu" onclick="event.stopPropagation()"></div>
+      </div>
       <nav class="nav-list" id="sidebarNav"></nav>
 
       <div class="sidebar-footer">
         <div><strong>WH-C1-MB01</strong> · Khóa 2 cấp (Cấp 0 ↔ Cấp 1)</div>
-        <a href="./index.html" class="sidebar-back-btn">← Về trang tổng quan</a>
+        <a href="./index.html" class="sidebar-back-btn">← Đổi không gian làm việc</a>
       </div>
     </aside>
 
@@ -1127,17 +1278,46 @@
           <span class="badge b-red">Khóa 2 cấp · Tắt chuyển ngang</span>
         </div>
         <div class="topbar-controls">
-          <div class="seg-control" title="Chuyển trạng thái hiển thị toàn cục để kiểm thử">
-            <button id="modeNormal" class="active" onclick="setViewMode('normal')">Dữ liệu mẫu</button>
-            <button id="modeEmpty" onclick="setViewMode('empty')">Trống</button>
-            <button id="modeError" class="err" onclick="setViewMode('error')">Lỗi tải</button>
+          <div class="role-switch-wrap" id="roleSwitchWrap">
+            <button type="button" class="role-switch-btn" id="roleSwitchBtn" aria-expanded="false" onclick="toggleRoleMenu(event)">
+              <span id="roleSwitchLabel">Vai trò</span>
+              <span style="font-size:10px;opacity:.75;">▾</span>
+            </button>
+            <div class="role-switch-menu" id="roleSwitchMenu" onclick="event.stopPropagation()"></div>
           </div>
-          <div class="seg-control sm-mode-pill" role="group" aria-label="Chế độ hiển thị nhãn đối chiếu">
-            <button type="button" id="btnModeClean" class="active" onclick="toggleSmTags(false)">App gọn</button>
-            <label class="seg-pill-check" id="btnModeCompare" title="Bật/tắt nhãn đối chiếu AS-IS và TO-BE">
-              <input type="checkbox" id="toggleTags" onchange="toggleSmTags(this.checked)" />
-              <span>So sánh AS-IS vs TO-BE</span>
-            </label>
+          <div class="demo-menu-wrap" id="demoMenuWrap">
+            <button type="button" class="demo-menu-btn" id="demoMenuBtn" aria-expanded="false" onclick="toggleDemoMenu(event)">
+              Tùy chọn demo <span style="font-size:10px;opacity:.75;">▾</span>
+            </button>
+            <div class="demo-menu-panel" id="demoMenuPanel" onclick="event.stopPropagation()">
+              <div class="demo-menu-section">
+                <div class="demo-menu-label">Trạng thái dữ liệu</div>
+                <div class="seg-control demo-seg-full">
+                  <button id="modeNormal" class="active" onclick="setViewMode('normal')">Mẫu</button>
+                  <button id="modeEmpty" onclick="setViewMode('empty')">Trống</button>
+                  <button id="modeError" class="err" onclick="setViewMode('error')">Lỗi tải</button>
+                </div>
+              </div>
+              <div class="demo-menu-section">
+                <div class="demo-menu-label">Chế độ hiển thị</div>
+                <div class="seg-control sm-mode-pill demo-seg-full" role="group" aria-label="Chế độ hiển thị nhãn">
+                  <button type="button" id="btnModeClean" class="active" onclick="toggleSmTags(false)">App gọn</button>
+                  <label class="seg-pill-check" id="btnModeCompare" title="Bật/tắt nhãn đối chiếu AS-IS và TO-BE">
+                    <input type="checkbox" id="toggleTags" onchange="toggleSmTags(this.checked)" />
+                    <span>So sánh AS-IS / TO-BE</span>
+                  </label>
+                </div>
+              </div>
+              <div class="demo-menu-section">
+                <label class="demo-menu-check">
+                  <input type="checkbox" id="toggleSimTools" onchange="toggleSimTools(this.checked)" />
+                  <span>Hiện nút giả lập tình huống lỗi</span>
+                </label>
+              </div>
+              <div class="demo-menu-section" style="border-bottom:0;padding-bottom:2px;">
+                <button type="button" class="demo-reset-btn" onclick="resetDemoData()">Khôi phục dữ liệu mẫu</button>
+              </div>
+            </div>
           </div>
         </div>
       </header>
@@ -1156,6 +1336,84 @@
   <div class="toast-stack" id="toastStack"></div>
 
   <script>
+
+    function uiStatusText(st) {
+      const m = {
+        DRAFT: 'Nháp', SUBMITTED: 'Chờ duyệt', CONFIRMED: 'Đã xác nhận',
+        APPROVED: 'Đã duyệt', POSTED: 'Đã ghi sổ', COMPLETED: 'Hoàn tất',
+        REJECTED: 'Từ chối', CANCELLED: 'Đã hủy', PENDING_CONFIRM: 'Chờ xác nhận',
+        PENDING_OLD_APPROVAL: 'Chờ người giữ cũ duyệt', PENDING_SIGN: 'Chờ ký',
+        WAITING_STOCK: 'Thiếu tồn', HANDOVER_PENDING: 'Chờ bàn giao',
+        WAITING_CONFIRM: 'Chờ xác nhận hoàn tất', WAITING_ACCOUNTING: 'Chờ kế toán',
+        SHIPPED: 'Đã xuất kho', IN_STOCK: 'Trong kho', IN_TRANSIT: 'Đang vận chuyển',
+        IN_USE: 'Đang sử dụng', BORROWED: 'Đang mượn', IN_MAINTENANCE: 'Đang bảo trì',
+        QUARANTINE: 'Đang cách ly', SOLD: 'Đã bán', GIFTED: 'Đã tặng',
+        DISPOSED: 'Đã thanh lý', LOST: 'Thất lạc', ACTIVE: 'Đang hiệu lực',
+        AVAILABLE: 'Khả dụng', ISSUED: 'Đã cấp', EXPIRED: 'Hết hạn',
+        REVOKED: 'Đã thu hồi', EXCEPTION_HOLD: 'Tạm giữ ngoại lệ',
+        PARTIALLY_RECEIVED: 'Nhận một phần', PARTIALLY_RETURNED: 'Trả một phần',
+        PENDING_RETURN: 'Chờ thu hồi', OVERDUE: 'Quá hạn',
+        NO_ASSET_DEBT: 'Không nợ tài sản', OPEN: 'Đang mở',
+        RESOLVED: 'Đã xử lý', CLOSED: 'Đã đóng', NO_CONTRACT: 'Không yêu cầu HĐ',
+        WET_INK: 'Ký giấy', ONLINE: 'Ký điện tử'
+      };
+      return m[st] || st;
+    }
+    function uiIssueTypeText(t) {
+      return ({ WARRANTY: 'Bảo hành', EXCHANGE: 'Đổi trả', RECALL: 'Thu hồi', LOST: 'Báo mất' })[t] || t;
+    }
+    function uiDocTypeText(t) {
+      return ({
+        OPENING_BALANCE: 'Tồn đầu kỳ', PURCHASE: 'Nhập kho', ISSUE: 'Xuất điều chuyển',
+        TRANSFER: 'Điều chuyển', SALE: 'Xuất bán', GIFT_ISSUE: 'Xuất quà',
+        RETURN: 'Hoàn trả', DAMAGE: 'Hư hỏng', COUNT: 'Kiểm kê',
+        RECLASSIFICATION: 'Chuyển mục đích', REVERSAL: 'Chứng từ đảo'
+      })[t] || t;
+    }
+    function uiBundleText(b) {
+      return ({ WITH_USB: 'Kèm USB', WITHOUT_USB: 'Không kèm USB', REPLACE_USB: 'Đổi USB' })[b] || b;
+    }
+    function uiExTypeText(t) {
+      return ({ 'PARTIAL + DAMAGED': 'Thiếu & hư hỏng', PARTIAL: 'Thiếu hàng', DAMAGED: 'Hư hỏng' })[t] || t;
+    }
+    function uiContractText(c) {
+      return ({ DRAFT: 'Nháp', PENDING_SIGN: 'Chờ ký', ACTIVE: 'Đang hiệu lực', NO_CONTRACT: 'Không yêu cầu HĐ' })[c] || c;
+    }
+    function uiExStatusText(s) {
+      return ({ '-': 'Không có', OPEN: 'Đang mở', RESOLVED: 'Đã xử lý', CLOSED: 'Đã đóng' })[s] || s;
+    }
+    function toggleDemoMenu(e) {
+      if (e) e.stopPropagation();
+      const panel = document.getElementById('demoMenuPanel');
+      const btn = document.getElementById('demoMenuBtn');
+      if (!panel || !btn) return;
+      const open = panel.classList.toggle('open');
+      btn.setAttribute('aria-expanded', String(open));
+    }
+    function closeDemoMenu() {
+      const panel = document.getElementById('demoMenuPanel');
+      const btn = document.getElementById('demoMenuBtn');
+      if (panel) panel.classList.remove('open');
+      if (btn) btn.setAttribute('aria-expanded', 'false');
+    }
+    function toggleSimTools(enabled) {
+      document.body.classList.toggle('show-sim-tools', Boolean(enabled));
+    }
+    function resetDemoData() {
+      closeDemoMenu();
+      if (window.ErpSharedState && typeof window.ErpSharedState.resetMockState === 'function') {
+        window.ErpSharedState.resetMockState();
+      }
+      location.reload();
+    }
+    document.addEventListener('click', function (e) {
+      const wrap = document.getElementById('demoMenuWrap');
+      if (wrap && !wrap.contains(e.target)) closeDemoMenu();
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') closeDemoMenu();
+    });
+
     const fmt = (n) => (n === null || n === undefined || n === '') ? '-' : Number(n).toLocaleString('vi-VN');
     const vnd = (n) => (n === null || n === undefined || n === '') ? '-' : Number(n).toLocaleString('vi-VN') + ' ₫';
     const opt = (v) => (v === null || v === undefined || String(v).trim() === '') ? '-' : String(v);
@@ -1386,14 +1644,14 @@
         group: 'Nghiệp vụ kho',
         items: [
           { id: 'c2', num: '2', title: 'Nhập kho, Kiểm nhận & Hoàn trả', wf: 'Nhận hàng & trả Cấp 0', action: "goScreen('c2')", isActive: () => state.screen === 'c2' },
-          { id: 'c3', num: '3', title: 'Xuất bán & Quà tặng', wf: 'Đơn bán & quà tặng', action: "goScreen('c3',{c3Tab:'orders'})", isActive: () => state.screen === 'c3' && state.c3.tab !== 'exports' },
+          { id: 'c3', num: '3', title: 'Xuất bán & Quà tặng', wf: 'Đơn bán & quà tặng', action: "goScreen('c3',{c3Tab:'orders'})", isActive: () => state.screen === 'c3' && state.c3.tab !== 'history' },
           { id: 'c5', num: '5', title: 'Kiểm kê & Lịch sử Cấp 1', wf: 'Kiểm kê & sổ chứng từ', action: "goScreen('c5',{c5Tab:'counts'})", isActive: () => state.screen === 'c5' && state.c5.tab !== 'history' }
         ]
       },
       {
         group: 'Tài sản & lịch sử',
         items: [
-          { id: 'c3', num: '3B', title: 'Lịch sử xuất hàng Cấp 1', wf: 'Vận đơn & giao nhận', action: "goScreen('c3',{c3Tab:'exports'})", isActive: () => state.screen === 'c3' && state.c3.tab === 'exports', primary: false }
+          { id: 'c3', num: '3B', title: 'Lịch sử xuất hàng Cấp 1', wf: 'Vận đơn & giao nhận', action: "goScreen('c3',{c3Tab:'history'})", isActive: () => state.screen === 'c3' && state.c3.tab === 'history', primary: false }
         ]
       },
       {
@@ -1524,7 +1782,7 @@
       return `
         <div class="page-header">
           <div>
-            <h1 class="page-title">1. Tồn kho &amp; Thẻ kho Cấp 1 ${smTag('K')} ${smTag('S')} ${smTag('M')}</h1>
+            <h1 class="page-title">Tồn kho đại lý ${smTag('K')} ${smTag('S')} ${smTag('M')}</h1>
             <p class="page-desc">Phạm vi khóa cứng: <strong>${TENANT_WH}</strong>. Tách 3 quỹ vật lý, sổ quyền lợi số và hàng ký gửi.</p>
           </div>
           <button class="btn btn-primary" onclick="goScreen('c2',{c2Tab:'requests'});openC1ReqModal();">+ Tạo YC nhập gửi Cấp 0</button>
@@ -1593,8 +1851,8 @@
             <div class="card-header"><h3 class="card-title">Cảnh báo tồn kho Cấp 1 ${smTag('S')}</h3></div>
             <div class="card-body">
               <div class="alert-list">
-                <button class="alert-item" onclick="goScreen('c2',{c2Tab:'requests'})"><span class="alert-dot" style="background:#DC2626;"></span><div class="alert-main"><div class="alert-title">Lô hàng đang vận chuyển từ Cấp 0 chờ kiểm nhận</div><div class="alert-sub">YC-202612-014 (60 USB Token 64GB) · Ngoại lệ YC-202612-010</div></div><span class="badge b-blue">Màn 2 →</span></button>
-                <button class="alert-item" onclick="goScreen('c3',{c3Tab:'orders'})"><span class="alert-dot" style="background:#D97706;"></span><div class="alert-main"><div class="alert-title">Đơn thiếu tồn cần theo dõi</div><div class="alert-sub">DH-MB-0948 (ĐL Bắc Ninh) thiếu 8 USB Token 32GB</div></div><span class="badge b-amber">Màn 3 →</span></button>
+                <button class="alert-item" onclick="goScreen('c2',{c2Tab:'requests'})"><span class="alert-dot" style="background:#DC2626;"></span><div class="alert-main"><div class="alert-title">Lô hàng đang vận chuyển từ Cấp 0 chờ kiểm nhận</div><div class="alert-sub">YC-202612-014 (60 USB Token 64GB) · Ngoại lệ YC-202612-010</div></div><span class="badge b-blue">Kiểm nhận →</span></button>
+                <button class="alert-item" onclick="goScreen('c3',{c3Tab:'orders'})"><span class="alert-dot" style="background:#D97706;"></span><div class="alert-main"><div class="alert-title">Đơn thiếu tồn cần theo dõi</div><div class="alert-sub">DH-MB-0948 (ĐL Bắc Ninh) thiếu 8 USB Token 32GB</div></div><span class="badge b-amber">Xem đơn thiếu →</span></button>
               </div>
             </div>
           </div>
@@ -1604,7 +1862,7 @@
           <div class="toolbar">
             <div class="filter-group grow"><label>Tìm kiếm (Mã hàng, Tên thiết bị)</label><input class="input" placeholder="VD: SP-TOK64, Mũ bảo hiểm..." value="${esc(f.search)}" oninput="state.c1.search=this.value;renderCurrentKeepFocus(this);" /></div>
             <div class="filter-group"><label>Quỹ mục đích</label><select class="select" onchange="state.c1.purpose=this.value;renderCurrent();"><option value="">Tất cả</option><option value="sale" ${f.purpose==='sale'?'selected':''}>Hàng bán</option><option value="gift" ${f.purpose==='gift'?'selected':''}>Quà tặng</option><option value="internal" ${f.purpose==='internal'?'selected':''}>Tài sản nội bộ</option></select></div>
-            <div class="filter-group"><label>Trạng thái tồn</label><select class="select" onchange="state.c1.stockStatus=this.value;renderCurrent();"><option value="">Tất cả</option><option>Bình thường</option><option>Sắp hết</option><option>Báo hết</option></select></div>
+            <div class="filter-group"><label>Trạng thái tồn</label><select class="select" onchange="state.c1.stockStatus=this.value;renderCurrent();"><option value="">Tất cả</option>${['Bình thường','Sắp hết','Báo hết'].map(s=>`<option value="${s}" ${f.stockStatus===s?'selected':''}>${s}</option>`).join('')}</select></div>
             <button class="btn btn-sm" onclick="showToast('Đã làm mới tồn kho Cấp 1.','info')">↻ Làm mới</button>
           </div>
           ${state.viewMode !== 'normal' ? renderStateBox(state.viewMode, 'tồn kho Kho Cấp 1') : `
@@ -1673,7 +1931,7 @@
       return `
         <div class="page-header">
           <div>
-            <h1 class="page-title">2. Nhập kho, Kiểm nhận &amp; Hoàn trả về Cấp 0 ${smTag('K')} ${smTag('S')} ${smTag('M')}</h1>
+            <h1 class="page-title">Kiểm nhận &amp; Hoàn trả ${smTag('K')} ${smTag('S')} ${smTag('M')}</h1>
             <p class="page-desc">Tắt điều chuyển ngang Cấp 1 ↔ Cấp 1 — mọi yêu cầu cấp hàng chỉ gửi lên <strong>Kho Cấp 0</strong>.</p>
           </div>
           <div class="flex">
@@ -1692,9 +1950,9 @@
         </div>
 
         <div class="tabs">
-          <button class="tab-btn ${f.tab==='requests'?'active':''}" onclick="state.c2.tab='requests';renderCurrent();">Tab 1: Yêu cầu nhập &amp; Kiểm nhận từ Cấp 0 <span class="tab-count">${state.wf06Reqs.length}</span></button>
-          <button class="tab-btn ${f.tab==='returns'?'active':''}" onclick="state.c2.tab='returns';renderCurrent();">Tab 2: Hoàn trả hàng tốt về Cấp 0 <span class="tab-count">${state.returns1to0.length}</span></button>
-          <button class="tab-btn ${f.tab==='direct'?'active':''}" onclick="state.c2.tab='direct';renderCurrent();">Tab 3: Nhập kho trực tiếp tại Kho Cấp 1 ${smTag('PO')}</button>
+          <button class="tab-btn ${f.tab==='requests'?'active':''}" onclick="state.c2.tab='requests';renderCurrent();">Yêu cầu nhập &amp; Kiểm nhận <span class="tab-count">${state.wf06Reqs.length}</span></button>
+          <button class="tab-btn ${f.tab==='returns'?'active':''}" onclick="state.c2.tab='returns';renderCurrent();">Hoàn trả hàng về trung tâm <span class="tab-count">${state.returns1to0.length}</span></button>
+          <button class="tab-btn ${f.tab==='direct'?'active':''}" onclick="state.c2.tab='direct';renderCurrent();">Nhập kho trực tiếp ${smTag('PO')}</button>
         </div>
 
         ${f.tab === 'requests' ? renderC2Requests() : f.tab === 'returns' ? renderC2Returns() : renderC2Direct()}
@@ -1703,7 +1961,9 @@
 
     function renderC2Requests() {
       const f = state.c2;
+      const q = norm(f.reqSearch);
       const filtered = state.wf06Reqs.filter(r => {
+        if (q && !norm(r.id).includes(q) && !norm(r.issueDoc).includes(q) && !norm(r.sku).includes(q) && !norm(r.skuName).includes(q)) return false;
         if (f.reqStatus && r.status !== f.reqStatus) return false;
         if (f.exStatus && r.exStatus !== f.exStatus) return false;
         return true;
@@ -1712,8 +1972,8 @@
         <div class="card">
           <div class="toolbar">
             <div class="filter-group grow"><label>Tìm kiếm (Mã yêu cầu, Phiếu xuất, Mã hàng)</label><input class="input" placeholder="VD: YC-202612-014..." value="${esc(f.reqSearch)}" oninput="state.c2.reqSearch=this.value;renderCurrentKeepFocus(this);" /></div>
-            <div class="filter-group"><label>Trạng thái yêu cầu</label><select class="select" onchange="state.c2.reqStatus=this.value;renderCurrent();"><option value="">Tất cả</option><option value="DRAFT">Nháp</option><option value="SUBMITTED">Chờ duyệt</option><option value="REJECTED">Từ chối</option><option value="IN_TRANSIT">Đang vận chuyển</option><option value="PARTIALLY_RECEIVED">Nhận một phần</option><option value="EXCEPTION_HOLD">Tạm giữ ngoại lệ</option><option value="COMPLETED">Hoàn tất</option><option value="CANCELLED">Đã hủy</option></select></div>
-            <div class="filter-group"><label>Trạng thái ngoại lệ</label><select class="select" onchange="state.c2.exStatus=this.value;renderCurrent();"><option value="">Tất cả</option><option value="OPEN">Đang mở</option><option value="RESOLVED">Đã xử lý</option><option value="CLOSED">Đã đóng</option></select></div>
+            <div class="filter-group"><label>Trạng thái yêu cầu</label><select class="select" onchange="state.c2.reqStatus=this.value;renderCurrent();"><option value="">Tất cả</option>${['DRAFT','SUBMITTED','REJECTED','IN_TRANSIT','PARTIALLY_RECEIVED','EXCEPTION_HOLD','COMPLETED','CANCELLED'].map(s=>`<option value="${s}" ${f.reqStatus===s?'selected':''}>${uiStatusText(s)}</option>`).join('')}</select></div>
+            <div class="filter-group"><label>Trạng thái ngoại lệ</label><select class="select" onchange="state.c2.exStatus=this.value;renderCurrent();"><option value="">Tất cả</option>${['OPEN','RESOLVED','CLOSED'].map(s=>`<option value="${s}" ${f.exStatus===s?'selected':''}>${uiStatusText(s)}</option>`).join('')}</select></div>
           </div>
           ${state.viewMode !== 'normal' ? renderStateBox(state.viewMode, 'yêu cầu cấp hàng') : `
             <div class="table-wrap"><table class="data-table"><thead><tr><th class="center">STT</th><th>Mã YC / Phiếu xuất</th><th>Nguồn YC</th><th>Mã hàng &amp; Ngày</th><th class="num">SL YC / Xuất</th><th>Tốt / Hỏng / Thiếu</th><th>Trạng thái</th><th>Ngoại lệ</th><th class="center">Thao tác</th></tr></thead><tbody>
@@ -1754,7 +2014,8 @@
     }
     function saveC1Req() {
       const sku = document.getElementById('reqSku').value;
-      const qty = Number(document.getElementById('reqQty').value || 1);
+      const qty = Number(document.getElementById('reqQty').value);
+      if (!Number.isFinite(qty) || qty <= 0) { showToast('Số lượng yêu cầu phải lớn hơn 0.', 'error'); return; }
       const id = 'YC-202612-0' + (20 + state.wf06Reqs.length);
       state.wf06Reqs.unshift({ id, source: 'Bổ sung chủ động', reqDate: '20/12/2026', sku, skuName: sku, reqQty: qty, issuedQty: 0, goodRecvQty: 0, dmgQty: 0, missQty: 0, issueDoc: '-', status: 'SUBMITTED', exStatus: '-', logs: [{ time: nowStr(), action: 'Nháp → Chờ duyệt', actor: 'Đỗ Hải Yến', note: 'Gửi lên Cấp 0.' }] });
       closeModal(true); renderCurrent(); showToast(`Đã gửi yêu cầu ${id} lên Kho Cấp 0.`, 'success');
@@ -1818,7 +2079,7 @@
           <div class="kpi-grid kpi-grid-4"><div class="kpi-card"><div class="kpi-label">SL yêu cầu</div><div class="kpi-value">${r.reqQty}</div></div><div class="kpi-card"><div class="kpi-label">Cấp 0 đã xuất</div><div class="kpi-value">${r.issuedQty}</div></div><div class="kpi-card"><div class="kpi-label">Đã nhận tốt</div><div class="kpi-value text-success">${r.goodRecvQty}</div></div><div class="kpi-card"><div class="kpi-label">Ngoại lệ</div><div class="kpi-value text-danger">${r.dmgQty + r.missQty}</div></div></div>
           <div class="section-box"><h4 class="section-box-title">Lịch sử xử lý</h4><div class="timeline">${r.logs.map(l=>`<div class="tl-item"><span class="tl-dot"></span><div class="tl-head">${esc(l.action)}</div><div class="tl-meta">${l.time} · ${esc(l.actor)} — ${esc(l.note)}</div></div>`).join('')}</div></div>
         </div>
-        <div class="drawer-footer"><span class="small muted">Ngoại lệ: ${r.exStatus}</span><button class="btn" onclick="closeModal()">Đóng</button></div>
+        <div class="drawer-footer"><span class="small muted">Ngoại lệ: ${uiExStatusText(r.exStatus)}</span><button class="btn" onclick="closeModal()">Đóng</button></div>
       `, { drawer: true });
     }
 
@@ -1834,7 +2095,7 @@
     }
     function saveC1Return() {
       const id = 'RET-10-MB-00' + (4 + state.returns1to0.length);
-      state.returns1to0.unshift({ id, reason: document.getElementById('rtReason').value, sku: document.getElementById('rtSku').value, qty: Number(document.getElementById('rtQty').value || 1), date: '20/12/2026', status: 'IN_TRANSIT' });
+      state.returns1to0.unshift({ id, reason: document.getElementById('rtReason').value, sku: document.getElementById('rtSku').value, qty: (() => { const q = Number(document.getElementById('rtQty').value); return (Number.isFinite(q) && q > 0) ? q : 1; })(), date: '20/12/2026', status: 'IN_TRANSIT' });
       closeModal(true); state.c2.tab = 'returns'; renderCurrent();
       showToast(`Đã tạo phiếu hoàn trả ${id} về Kho Cấp 0.`, 'success');
     }
@@ -1884,7 +2145,7 @@
       return `
         <div class="page-header">
           <div>
-            <h1 class="page-title">3. Xuất bán &amp; Lịch sử xuất hàng Cấp 1 ${smTag('K')} ${smTag('S')} ${smTag('M')}</h1>
+            <h1 class="page-title">Xuất bán &amp; Lịch sử xuất ${smTag('K')} ${smTag('S')} ${smTag('M')}</h1>
             <p class="page-desc">Đơn Cấp 1, tạo hộ và đơn Cấp 2 trực thuộc đều giữ và trừ tồn <strong>1 lần duy nhất</strong> tại <strong>WH-C1-MB01</strong>.</p>
           </div>
           ${f.tab==='gift' ? `<button class="btn btn-primary" onclick="openC1GiftCreateModal(null)">+ Tạo phiếu xuất quà Cấp 1</button>` : ''}
@@ -1907,9 +2168,9 @@
         </div>
 
         <div class="tabs">
-          <button class="tab-btn ${f.tab==='orders'?'active':''}" onclick="state.c3.tab='orders';renderCurrent();">Tab 1: Đơn bán chờ xuất kho <span class="tab-count">${state.orders.length}</span></button>
-          <button class="tab-btn ${f.tab==='history'?'active':''}" onclick="state.c3.tab='history';renderCurrent();">Tab 2: Lịch sử xuất hàng Cấp 1 ${smTag('S')} <span class="tab-count">${state.exports.length}</span></button>
-          <button class="tab-btn ${f.tab==='gift'?'active':''}" onclick="state.c3.tab='gift';renderCurrent();">Tab 3: Xuất quà độc lập &amp; Quyền lợi số ${smTag('PO')}</button>
+          <button class="tab-btn ${f.tab==='orders'?'active':''}" onclick="state.c3.tab='orders';renderCurrent();">Đơn bán chờ xuất <span class="tab-count">${state.orders.length}</span></button>
+          <button class="tab-btn ${f.tab==='history'?'active':''}" onclick="state.c3.tab='history';renderCurrent();">Lịch sử xuất hàng ${smTag('S')} <span class="tab-count">${state.exports.length}</span></button>
+          <button class="tab-btn ${f.tab==='gift'?'active':''}" onclick="state.c3.tab='gift';renderCurrent();">Quà tặng &amp; Gói số ${smTag('PO')}</button>
         </div>
 
         ${f.tab === 'orders' ? renderC3Orders() : f.tab === 'history' ? renderC3History() : renderC3Gift()}
@@ -1918,7 +2179,9 @@
 
     function renderC3Orders() {
       const f = state.c3;
+      const q = norm(f.search);
       const filtered = state.orders.filter(o => {
+        if (q && !norm(o.id).includes(q) && !norm(o.customer).includes(q) && !norm(o.sku).includes(q) && !norm(o.source).includes(q)) return false;
         if (f.source && o.source !== f.source) return false;
         if (f.contractStatus && o.contract !== f.contractStatus) return false;
         return true;
@@ -1927,8 +2190,8 @@
         <div class="card">
           <div class="toolbar">
             <div class="filter-group grow"><label>Tìm kiếm (Mã đơn, Khách hàng, ĐL Cấp 2)</label><input class="input" placeholder="VD: DH-MB-0945..." value="${esc(f.search)}" oninput="state.c3.search=this.value;renderCurrentKeepFocus(this);" /></div>
-            <div class="filter-group"><label>Nguồn đơn</label><select class="select" onchange="state.c3.source=this.value;renderCurrent();"><option value="">Tất cả</option><option>Đơn Cấp 1</option><option>Tạo hộ cho Cấp 1</option><option>Đơn Cấp 2 trực thuộc</option></select></div>
-            <div class="filter-group"><label>Hợp đồng</label><select class="select" onchange="state.c3.contractStatus=this.value;renderCurrent();"><option value="">Tất cả</option><option value="DRAFT">Nháp</option><option value="PENDING_SIGN">Chờ ký</option><option value="ACTIVE">Đang hiệu lực</option><option value="NO_CONTRACT">Không yêu cầu HĐ</option></select></div>
+            <div class="filter-group"><label>Nguồn đơn</label><select class="select" onchange="state.c3.source=this.value;renderCurrent();"><option value="">Tất cả</option>${['Đơn Cấp 1','Tạo hộ cho Cấp 1','Đơn Cấp 2 trực thuộc'].map(s=>`<option value="${s}" ${f.source===s?'selected':''}>${s}</option>`).join('')}</select></div>
+            <div class="filter-group"><label>Hợp đồng</label><select class="select" onchange="state.c3.contractStatus=this.value;renderCurrent();"><option value="">Tất cả</option>${['DRAFT','PENDING_SIGN','ACTIVE','NO_CONTRACT'].map(s=>`<option value="${s}" ${f.contractStatus===s?'selected':''}>${uiContractText(s)}</option>`).join('')}</select></div>
           </div>
           ${state.viewMode !== 'normal' ? renderStateBox(state.viewMode, 'đơn bán Cấp 1') : `
             <div class="table-wrap"><table class="data-table"><thead><tr><th class="center">STT</th><th>Mã đơn</th><th>Nguồn / Cấp 2</th><th>Khách hàng</th><th>Bán / Quà / Số</th><th>Giữ / Thiếu / Nháp</th><th>Hợp đồng</th><th>Trạng thái</th><th class="center">Thao tác</th></tr></thead><tbody>
@@ -1958,7 +2221,7 @@
       openModal(`
         <div class="drawer-header"><div><h3 class="modal-title">Chi tiết đơn — <span class="mono">${o.id}</span> ${statusBadge(o.status)}</h3><div class="small muted">${o.source} · ${esc(o.customer)}</div></div><button class="btn btn-sm btn-ghost" onclick="closeModal()">✕ Đóng</button></div>
         <div class="drawer-body">
-          <div class="section-box"><h4 class="section-box-title">Thông tin đơn &amp; giữ hàng ${smTag('M')}</h4><div class="kv-grid"><div class="kv-item"><span class="kv-k">Mã hàng &amp; Gói</span><span class="kv-v mono">${o.sku} · ${o.bundle}</span></div><div class="kv-item"><span class="kv-k">Giữ / Thiếu / Nháp</span><span class="kv-v"><strong>${o.heldQty}</strong> / <strong class="${o.shortageQty>0?'text-danger':'text-success'}">${o.shortageQty}</strong> / <strong class="text-warning">${o.draftQty}</strong></span></div><div class="kv-item"><span class="kv-k">Hợp đồng</span><span class="kv-v">${statusBadge(o.contract)} ${o.contractMode==='WET_INK'?statusBadge('WET_INK'):statusBadge('ONLINE')}</span></div><div class="kv-item"><span class="kv-k">Xác nhận ký</span><span class="kv-v">${opt(o.signedInfo)}</span></div></div></div>
+          <div class="section-box"><h4 class="section-box-title">Thông tin đơn &amp; giữ hàng ${smTag('M')}</h4><div class="kv-grid"><div class="kv-item"><span class="kv-k">Mã hàng &amp; Gói</span><span class="kv-v">${o.sku} · ${uiBundleText(o.bundle)}</span></div><div class="kv-item"><span class="kv-k">Giữ / Thiếu / Nháp</span><span class="kv-v"><strong>${o.heldQty}</strong> / <strong class="${o.shortageQty>0?'text-danger':'text-success'}">${o.shortageQty}</strong> / <strong class="text-warning">${o.draftQty}</strong></span></div><div class="kv-item"><span class="kv-k">Hợp đồng</span><span class="kv-v">${statusBadge(o.contract)} ${o.contractMode==='WET_INK'?statusBadge('WET_INK'):statusBadge('ONLINE')}</span></div><div class="kv-item"><span class="kv-k">Xác nhận ký</span><span class="kv-v">${opt(o.signedInfo)}</span></div></div></div>
           <div class="section-box" style="background:#F8FAFC;"><h4 class="section-box-title">Thao tác kinh doanh ${smTag('M')}</h4><div class="flex" style="flex-wrap:wrap;gap:8px;"><button class="btn btn-sm btn-primary" ${canSign?'':'disabled'} onclick="c1SignOrder('${o.id}','ONLINE')">Ghi nhận ký điện tử</button><button class="btn btn-sm" ${canSign?'':'disabled'} onclick="c1SignOrder('${o.id}','WET_INK')">Ghi nhận ký giấy</button><button class="btn btn-sm btn-success" ${o.status==='PENDING_CONFIRM'&&o.contract==='ACTIVE'?'':'disabled'} onclick="c1HandoffOrder('${o.id}')">Bàn giao đơn</button><button class="btn btn-sm btn-danger-outline" ${o.status==='SHIPPED'?'disabled':''} onclick="c1CancelOrder('${o.id}')">Hủy đơn trước xuất</button></div></div>
           <div class="section-box" style="background:#F0FDF4;"><h4 class="section-box-title">Thao tác thủ kho ${smTag('M')}</h4><div class="flex" style="flex-wrap:wrap;gap:8px;"><button class="btn btn-sm btn-success" ${canScan?'':'disabled'} onclick="openC1ScanIssueDrawer('${o.id}')">Quét mã &amp; Xuất kho</button><button class="btn btn-sm" ${o.waitingStock?'':'disabled'} onclick="c1RefillOrder('${o.id}')">Bù giữ chỗ dự phòng</button></div></div>
         </div>
@@ -1974,7 +2237,7 @@
       const o = state.orders.find(x => x.id === id); if (!o) return;
       const canPost = o.status === 'CONFIRMED' && o.shortageQty === 0 && ['ACTIVE','NO_CONTRACT'].includes(o.contract);
       openModal(`
-        <div class="drawer-header"><div><h3 class="modal-title">Quét mã xuất kho Cấp 1 — <span class="mono">${o.id}</span> ${smTag('M')}</h3><div class="small muted">${TENANT_WH} · Hợp đồng: ${o.contract}</div></div><button class="btn btn-sm btn-ghost" onclick="closeModal()">✕ Đóng</button></div>
+        <div class="drawer-header"><div><h3 class="modal-title">Quét mã xuất kho Cấp 1 — <span class="mono">${o.id}</span> ${smTag('M')}</h3><div class="small muted">${TENANT_WH} · Hợp đồng: ${uiContractText(o.contract)}</div></div><button class="btn btn-sm btn-ghost" onclick="closeModal()">✕ Đóng</button></div>
         <div class="drawer-body">
           <div class="section-box"><div class="small mb-2">Kiểm tra đúng mã hàng, đúng kho <strong>WH-C1-MB01</strong> và không thuộc hàng cách ly.</div><input class="input mono" placeholder="Quét mã vạch / Serial..." /><label class="small" style="display:flex;align-items:center;gap:5px;margin-top:6px;"><input type="checkbox" /> Nhập tay dự phòng</label></div>
           <div class="section-box"><div class="small"><strong>Hàng bán:</strong> ${o.sku} · SL ${o.saleQty}<br/><strong>Quà tặng:</strong> SL ${o.giftQty}<br/><strong>Quyền lợi số:</strong> SL ${o.digitalQty}</div></div>
@@ -1989,7 +2252,7 @@
     }
     function openC1ExportDetailDrawer(id) {
       const e = state.exports.find(x => x.id === id); if (!e) return;
-      const isPostedNotReversal = e.status === 'POSTED' && !String(e.type || '').toUpperCase().includes('REVERSAL');
+      const isPostedNotReversal = ['POSTED', 'COMPLETED'].includes(e.status) && !String(e.type || '').toUpperCase().includes('REVERSAL');
       openModal(`
         <div class="drawer-header"><div><h3 class="modal-title">Chi tiết phiếu xuất — <span class="mono">${e.id}</span> ${statusBadge(e.status)}</h3></div><button class="btn btn-sm btn-ghost" onclick="closeModal()">✕ Đóng</button></div>
         <div class="drawer-body">
@@ -2025,6 +2288,7 @@
             route: 'Cấp 0 / Kế toán',
             status: 'REVERSAL_PENDING'
           });
+          renderCurrent();
           showToast(`Đã gửi đề xuất đảo chứng từ ${docId} (${propId}) cho Cấp 0 / Kế toán.`, 'warning');
         }
       });
@@ -2078,7 +2342,7 @@
       return `
         <div class="page-header">
           <div>
-            <h1 class="page-title">4. Xử lý yêu cầu Cấp 2 &amp; Vấn đề tôi gửi ${smTag('K')} ${smTag('S')} ${smTag('M')}</h1>
+            <h1 class="page-title">Yêu cầu tuyến dưới &amp; Sự cố ${smTag('K')} ${smTag('S')} ${smTag('M')}</h1>
             <p class="page-desc">Tách bạch yêu cầu tiếp nhận từ đại lý Cấp 2 và sự cố gửi lên Kho Cấp 0. Mô tả tình trạng tối đa 60 ký tự.</p>
           </div>
           ${f.tab==='mine' ? `<button class="btn btn-primary" onclick="openC1IssueCreateModal(null)">+ Tạo phiếu báo sự cố gửi Cấp 0</button>` : ''}
@@ -2095,8 +2359,8 @@
         </div>
 
         <div class="tabs">
-          <button class="tab-btn ${f.tab==='c2in'?'active':''}" onclick="state.c4.tab='c2in';renderCurrent();">Tab 1: Yêu cầu từ Đại lý Cấp 2 <span class="tab-count">${state.c2Reqs.length}</span></button>
-          <button class="tab-btn ${f.tab==='mine'?'active':''}" onclick="state.c4.tab='mine';renderCurrent();">Tab 2: Vấn đề tôi gửi lên Cấp 0 <span class="tab-count">${state.myIssues.length}</span></button>
+          <button class="tab-btn ${f.tab==='c2in'?'active':''}" onclick="state.c4.tab='c2in';renderCurrent();">Yêu cầu từ đại lý tuyến dưới <span class="tab-count">${state.c2Reqs.length}</span></button>
+          <button class="tab-btn ${f.tab==='mine'?'active':''}" onclick="state.c4.tab='mine';renderCurrent();">Sự cố đã gửi lên trung tâm <span class="tab-count">${state.myIssues.length}</span></button>
         </div>
 
         ${f.tab === 'c2in' ? renderC4Incoming() : renderC4Mine()}
@@ -2113,8 +2377,13 @@
 
     function renderC4Mine() {
       const f = state.c4;
-      const filtered = state.myIssues.filter(x => (!f.mineStatus || x.status === f.mineStatus));
-      return `<div class="card"><div class="toolbar"><div class="filter-group grow"><label>Tìm kiếm (Mã phiếu, Mã hàng, Serial)</label><input class="input" placeholder="VD: PROB-MB-012..." value="${esc(f.mineSearch)}" oninput="state.c4.mineSearch=this.value;renderCurrentKeepFocus(this);" /></div><div class="filter-group"><label>Trạng thái</label><select class="select" onchange="state.c4.mineStatus=this.value;renderCurrent();"><option value="">Tất cả</option><option value="DRAFT">Nháp</option><option value="SUBMITTED">Chờ duyệt</option><option value="APPROVED">Đã duyệt</option><option value="WAITING_CONFIRM">Chờ xác nhận</option><option value="COMPLETED">Hoàn tất</option><option value="REJECTED">Từ chối</option><option value="CANCELLED">Đã hủy</option></select></div></div>${state.viewMode !== 'normal' ? renderStateBox(state.viewMode, 'vấn đề tôi gửi') : `<div class="table-wrap"><table class="data-table"><thead><tr><th class="center">STT</th><th>Mã phiếu</th><th>Loại</th><th>SP &amp; Serial lỗi</th><th>Tình trạng (≤60 KT)</th><th class="center">SL YC / Hỏng</th><th>Ngày gửi</th><th>Nhánh Cấp 0</th><th>Trạng thái</th><th class="center">Thao tác</th></tr></thead><tbody>${filtered.map((i,idx)=>`<tr><td class="center muted">${idx+1}</td><td><button class="btn-link mono fw-700" onclick="openC1IssueDetailDrawer('${i.id}')">${i.id}</button></td><td><span class="badge b-gray mono">${i.type}</span></td><td class="small mono">${i.sku}<div class="muted">${i.serial}</div></td><td class="small">${esc(i.deviceCondition)}</td><td class="center">${i.reqQty} / <strong class="text-danger">${i.dmgQty}</strong></td><td class="small">${i.sentDate}</td><td class="small">${esc(i.branch)}</td><td>${statusBadge(i.status)}</td><td class="center"><button class="btn btn-sm ${i.status==='WAITING_CONFIRM'?'btn-success':''}" onclick="openC1IssueDetailDrawer('${i.id}')">${i.status==='WAITING_CONFIRM'?'Xác nhận hoàn tất':'Chi tiết'}</button></td></tr>`).join('')}</tbody></table></div>`}</div>`;
+      const q = norm(f.mineSearch);
+      const filtered = state.myIssues.filter(x => {
+        if (q && !norm(x.id).includes(q) && !norm(x.sku).includes(q) && !norm(x.serial).includes(q) && !norm(x.deviceCondition).includes(q)) return false;
+        if (f.mineStatus && x.status !== f.mineStatus) return false;
+        return true;
+      });
+      return `<div class="card"><div class="toolbar"><div class="filter-group grow"><label>Tìm kiếm (Mã phiếu, Mã hàng, Serial)</label><input class="input" placeholder="VD: PROB-MB-012..." value="${esc(f.mineSearch)}" oninput="state.c4.mineSearch=this.value;renderCurrentKeepFocus(this);" /></div><div class="filter-group"><label>Trạng thái</label><select class="select" onchange="state.c4.mineStatus=this.value;renderCurrent();"><option value="">Tất cả</option>${['DRAFT','SUBMITTED','APPROVED','WAITING_CONFIRM','COMPLETED','REJECTED','CANCELLED'].map(s=>`<option value="${s}" ${f.mineStatus===s?'selected':''}>${uiStatusText(s)}</option>`).join('')}</select></div></div>${state.viewMode !== 'normal' ? renderStateBox(state.viewMode, 'vấn đề tôi gửi') : `<div class="table-wrap"><table class="data-table"><thead><tr><th class="center">STT</th><th>Mã phiếu</th><th>Loại</th><th>SP &amp; Serial lỗi</th><th>Tình trạng (≤60 KT)</th><th class="center">SL YC / Hỏng</th><th>Ngày gửi</th><th>Nhánh Cấp 0</th><th>Trạng thái</th><th class="center">Thao tác</th></tr></thead><tbody>${filtered.map((i,idx)=>`<tr><td class="center muted">${idx+1}</td><td><button class="btn-link mono fw-700" onclick="openC1IssueDetailDrawer('${i.id}')">${i.id}</button></td><td><span class="badge b-gray">${uiIssueTypeText(i.type)}</span></td><td class="small mono">${i.sku}<div class="muted">${i.serial}</div></td><td class="small">${esc(i.deviceCondition)}</td><td class="center">${i.reqQty} / <strong class="text-danger">${i.dmgQty}</strong></td><td class="small">${i.sentDate}</td><td class="small">${esc(i.branch)}</td><td>${statusBadge(i.status)}</td><td class="center"><button class="btn btn-sm ${i.status==='WAITING_CONFIRM'?'btn-success':''}" onclick="openC1IssueDetailDrawer('${i.id}')">${i.status==='WAITING_CONFIRM'?'Xác nhận hoàn tất':'Chi tiết'}</button></td></tr>`).join('')}</tbody></table></div>`}</div>`;
     }
 
     function validateC1IssueForm(mode = 'submit') {
@@ -2173,7 +2442,7 @@
     function openC1IssueCreateModal(editId = null) {
       const ex = editId ? state.myIssues.find(x => x.id === editId) : null;
       const condVal = ex ? ex.deviceCondition : '';
-      openModal(`<div class="modal-header"><h3 class="modal-title">${ex?'Sửa lại phiếu '+ex.id:'Tạo phiếu báo sự cố gửi Cấp 0'} ${smTag('M')}</h3><button class="btn btn-sm btn-ghost" onclick="closeModal()">✕</button></div><div class="modal-body"><div class="form-grid"><div class="form-field"><label>Loại yêu cầu<span class="req">*</span></label><select id="m12Type" class="select">${['WARRANTY','EXCHANGE','RECALL','LOST'].map(v=>`<option ${ex?.type===v?'selected':''}>${v}</option>`).join('')}</select></div><div class="form-field"><label>Mã vạch / Serial lỗi<span class="req">*</span></label><input id="m12Ser" class="input mono" value="${esc(ex?ex.serial:'UNIT-TOK64-MB-033')}" oninput="validateC1IssueForm('preview')" /></div><div class="form-field"><label>SL yêu cầu / SL hỏng<span class="req">*</span></label><div class="flex"><input id="m12Req" type="number" min="1" step="1" class="input" value="${ex?ex.reqQty:1}" oninput="validateC1IssueForm('preview')" /><input id="m12Dmg" type="number" min="0" step="1" class="input" value="${ex?ex.dmgQty:1}" oninput="validateC1IssueForm('preview')" /></div><div class="help-text">0 ≤ SL hỏng ≤ SL yêu cầu.</div></div><div class="form-field"><label>Ảnh / Video lỗi</label><input class="input" value="anh_loi_thiet_bi.jpg" /></div><div class="form-field span-2"><label>Mô tả tình trạng<span class="req">*</span> — Tối đa <strong>60 ký tự</strong> <span id="m12Cnt" class="small muted">(${condVal.length}/60)</span></label><input id="m12Cond" class="input" value="${esc(condVal)}" placeholder="Nhập mô tả ngắn gọn (tối đa 60 ký tự)..." oninput="validateC1IssueForm('preview')" /><div id="m12Err" class="field-error" style="display:none;"></div></div></div></div><div class="modal-footer"><span class="small muted">Mô tả tối đa 60 ký tự · 0 ≤ SL hỏng ≤ SL yêu cầu.</span><div class="footer-actions"><button class="btn" onclick="closeModal()">Hủy</button><button id="m12DraftBtn" class="btn" onclick="saveC1Issue('DRAFT','${editId||''}')">Lưu nháp</button><button id="m12SubmitBtn" class="btn btn-primary" onclick="saveC1Issue('SUBMITTED','${editId||''}')">Gửi lên Cấp 0</button></div></div>`, { dirty: true });
+      openModal(`<div class="modal-header"><h3 class="modal-title">${ex?'Sửa lại phiếu '+ex.id:'Tạo phiếu báo sự cố gửi Cấp 0'} ${smTag('M')}</h3><button class="btn btn-sm btn-ghost" onclick="closeModal()">✕</button></div><div class="modal-body"><div class="form-grid"><div class="form-field"><label>Loại yêu cầu<span class="req">*</span></label><select id="m12Type" class="select">${['WARRANTY','EXCHANGE','RECALL','LOST'].map(v=>`<option value="${v}" ${ex?.type===v?'selected':''}>${uiIssueTypeText(v)}</option>`).join('')}</select></div><div class="form-field"><label>Mã vạch / Serial lỗi<span class="req">*</span></label><input id="m12Ser" class="input mono" value="${esc(ex?ex.serial:'UNIT-TOK64-MB-033')}" oninput="validateC1IssueForm('preview')" /></div><div class="form-field"><label>SL yêu cầu / SL hỏng<span class="req">*</span></label><div class="flex"><input id="m12Req" type="number" min="1" step="1" class="input" value="${ex?ex.reqQty:1}" oninput="validateC1IssueForm('preview')" /><input id="m12Dmg" type="number" min="0" step="1" class="input" value="${ex?ex.dmgQty:1}" oninput="validateC1IssueForm('preview')" /></div><div class="help-text">0 ≤ SL hỏng ≤ SL yêu cầu.</div></div><div class="form-field"><label>Ảnh / Video lỗi</label><input class="input" value="anh_loi_thiet_bi.jpg" /></div><div class="form-field span-2"><label>Mô tả tình trạng<span class="req">*</span> — Tối đa <strong>60 ký tự</strong> <span id="m12Cnt" class="small muted">(${condVal.length}/60)</span></label><input id="m12Cond" class="input" value="${esc(condVal)}" placeholder="Nhập mô tả ngắn gọn (tối đa 60 ký tự)..." oninput="validateC1IssueForm('preview')" /><div id="m12Err" class="field-error" style="display:none;"></div></div></div></div><div class="modal-footer"><span class="small muted">Mô tả tối đa 60 ký tự · 0 ≤ SL hỏng ≤ SL yêu cầu.</span><div class="footer-actions"><button class="btn" onclick="closeModal()">Hủy</button><button id="m12DraftBtn" class="btn" onclick="saveC1Issue('DRAFT','${editId||''}')">Lưu nháp</button><button id="m12SubmitBtn" class="btn btn-primary" onclick="saveC1Issue('SUBMITTED','${editId||''}')">Gửi lên Cấp 0</button></div></div>`, { dirty: true });
       setTimeout(() => validateC1IssueForm('preview'), 0);
     }
     function saveC1Issue(st, editId) {
@@ -2197,7 +2466,7 @@
     function openC1IssueDetailDrawer(id) {
       const i = state.myIssues.find(x => x.id === id); if (!i) return;
       openModal(`
-        <div class="drawer-header"><div><h3 class="modal-title">Chi tiết sự cố — <span class="mono">${i.id}</span> ${statusBadge(i.status)}</h3><div class="small muted">${i.type} · ${i.serial}</div></div><button class="btn btn-sm btn-ghost" onclick="closeModal()">✕ Đóng</button></div>
+        <div class="drawer-header"><div><h3 class="modal-title">Chi tiết sự cố — <span class="mono">${i.id}</span> ${statusBadge(i.status)}</h3><div class="small muted">${uiIssueTypeText(i.type)} · ${i.serial}</div></div><button class="btn btn-sm btn-ghost" onclick="closeModal()">✕ Đóng</button></div>
         <div class="drawer-body">
           ${i.status==='REJECTED'?`<div class="banner banner-danger"><div class="banner-icon">!</div><div class="banner-body"><strong>Lý do từ chối:</strong> ${esc(i.rejectReason)}</div></div>`:''}
           ${i.status==='WAITING_CONFIRM'?`<div class="banner banner-purple"><div class="banner-icon">✓</div><div class="banner-body">Kho Cấp 0 đã xử lý xong (chứng từ <code class="mono">${i.linkedDoc}</code>). Bấm <strong>Xác nhận hoàn tất</strong> để đóng phiếu.</div></div>`:''}
@@ -2221,7 +2490,7 @@
       return `
         <div class="page-header">
           <div>
-            <h1 class="page-title">5. Kiểm kê &amp; Lịch sử hàng hóa Cấp 1 ${smTag('M')}</h1>
+            <h1 class="page-title">Kiểm kê &amp; Lịch sử ${smTag('M')}</h1>
             <p class="page-desc">Kiểm kê phân loại Tốt / Hỏng / Mất; ghi sổ trực tiếp trên biên bản, không sinh phiếu điều chỉnh con.</p>
           </div>
           ${f.tab==='counts' ? `<button class="btn btn-primary" onclick="openC1CountModal(null)">+ Tạo đợt kiểm kê Cấp 1</button>` : ''}
@@ -2242,8 +2511,8 @@
         </div>
 
         <div class="tabs">
-          <button class="tab-btn ${f.tab==='counts'?'active':''}" onclick="state.c5.tab='counts';renderCurrent();">Tab 1: Danh sách đợt kiểm kê</button>
-          <button class="tab-btn ${f.tab==='history'?'active':''}" onclick="state.c5.tab='history';renderCurrent();">Tab 2: Lịch sử hàng hóa &amp; chứng từ</button>
+          <button class="tab-btn ${f.tab==='counts'?'active':''}" onclick="state.c5.tab='counts';renderCurrent();">Danh sách đợt kiểm kê</button>
+          <button class="tab-btn ${f.tab==='history'?'active':''}" onclick="state.c5.tab='history';renderCurrent();">Lịch sử hàng hóa &amp; chứng từ</button>
         </div>
 
         ${f.tab === 'counts' ? renderC5Counts() : renderC5History()}
@@ -2280,6 +2549,11 @@
     }
     function saveC1Count(st) {
       const l = window._c1CntLines[0];
+      const hasDiff = (l.good + l.dmg - l.book) !== 0 || l.dmg > 0 || l.lost > 0 || l.cond !== 'Tốt';
+      if (st !== 'DRAFT' && hasDiff && !String(l.note || '').trim()) {
+        showToast('Có chênh lệch / hỏng / mất — vui lòng nhập Giải trình trước khi gửi duyệt.', 'error');
+        return;
+      }
       state.counts.unshift({ id: 'IC-MB-202612-00' + (5 + state.counts.length), objType: 'Hàng bán', snapshotAt: nowStr(), bookQty: l.book, actualQty: l.good + l.dmg, diffQty: (l.good + l.dmg) - l.book, dmgQty: l.dmg, directResult: st==='POSTED'?'Khớp sổ 100%':st==='DRAFT'?'Đang kiểm đếm':'Chờ duyệt ghi sổ trực tiếp', status: st, lines: [{ ...l }] });
       closeModal(true); renderCurrent(); showToast(`Đã lưu biên bản kiểm kê Cấp 1.`, 'success');
     }
@@ -2320,24 +2594,35 @@
     }
 
     function enhanceCompactBanners() {
-      const banners = document.querySelectorAll('#pageContent > .banner');
-      banners.forEach((b) => {
+      const boxes = document.querySelectorAll('#pageContent > .banner, #pageContent > .callout');
+      if (!boxes.length) return;
+      boxes.forEach((b) => {
         if (b.dataset.enhanced === '1') return;
-        const body = b.querySelector('.banner-body');
-        if (!body) return;
         b.dataset.enhanced = '1';
+        if (!b.querySelector('.banner-body') && !b.querySelector('.rule-text-wrap')) {
+          const wrap = document.createElement('div');
+          wrap.className = 'rule-text-wrap';
+          while (b.firstChild) wrap.appendChild(b.firstChild);
+          b.appendChild(wrap);
+        }
         b.classList.add('rule-compact');
-        body.title = (body.textContent || '').replace(/\s+/g, ' ').trim();
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'rule-toggle-btn';
-        btn.textContent = 'Chi tiết rule ▾';
-        btn.onclick = () => {
-          const exp = b.classList.toggle('expanded');
-          btn.textContent = exp ? 'Thu gọn ▴' : 'Chi tiết rule ▾';
-        };
-        b.appendChild(btn);
       });
+      const titleEl = document.querySelector('#pageContent .page-title');
+      if (titleEl && !titleEl.querySelector('.rule-help-btn')) {
+        const qBtn = document.createElement('button');
+        qBtn.type = 'button';
+        qBtn.className = 'rule-help-btn';
+        qBtn.textContent = '?';
+        qBtn.title = 'Xem lưu ý nghiệp vụ';
+        qBtn.setAttribute('aria-label', 'Xem lưu ý nghiệp vụ');
+        qBtn.setAttribute('aria-expanded', 'false');
+        qBtn.onclick = () => {
+          const open = qBtn.classList.toggle('active');
+          qBtn.setAttribute('aria-expanded', String(open));
+          boxes.forEach((b) => b.classList.toggle('rule-open', open));
+        };
+        titleEl.appendChild(qBtn);
+      }
     }
 
     function renderCurrent() {
@@ -2365,6 +2650,350 @@
       }
     });
     renderCurrent();
+  
+
+    /* UPGRADE_DEMO_UX_STEP3_CAP1 */
+    (function () {
+      var _lastSharedSig = '';
+
+      function syncCap1FromShared(shouldRender) {
+        if (!window.ErpSharedState || typeof window.ErpSharedState.getState !== 'function') return;
+        var sh = window.ErpSharedState.getState();
+        var sig = JSON.stringify({ wf06: sh.wf06 || {}, rev: sh.reversalProposals || [] });
+        if (shouldRender && sig === _lastSharedSig) return;
+        _lastSharedSig = sig;
+
+        var wf06 = sh.wf06 || {};
+        Object.keys(wf06).forEach(function (reqId) {
+          var patch = wf06[reqId];
+          var r = state.wf06Reqs.find(function (x) { return x.id === reqId; });
+          if (!r || !patch) return;
+          if (patch.status) r.status = patch.status;
+          if (patch.exStatus !== undefined) r.exStatus = patch.exStatus;
+          if (patch.issueDoc) r.issueDoc = patch.issueDoc;
+          if (patch.issuedQty !== undefined) r.issuedQty = patch.issuedQty;
+          if (patch.goodRecvQty !== undefined) r.goodRecvQty = patch.goodRecvQty;
+          if (patch.dmgQty !== undefined) r.dmgQty = patch.dmgQty;
+          if (patch.missQty !== undefined) r.missQty = patch.missQty;
+        });
+
+        var props = Array.isArray(sh.reversalProposals) ? sh.reversalProposals : [];
+        props.slice().reverse().forEach(function (p) {
+          if (!p || !p.id) return;
+          if (state.reversalProposals.some(function (x) { return x.id === p.id; })) return;
+          state.reversalProposals.unshift({
+            id: p.id,
+            refDoc: p.refDoc || '-',
+            reason: p.reason || '',
+            createdAt: p.createdAt || nowStr(),
+            actor: 'Đỗ Hải Yến (Cấp 1)',
+            route: 'Cấp 0 / Kế toán',
+            status: 'REVERSAL_PENDING'
+          });
+        });
+
+        if (shouldRender && !document.querySelector('#modalRoot.open') && !document.querySelector('#reasonRoot.open')) {
+          renderCurrent();
+        }
+      }
+
+      if (typeof submitC1Receive === 'function') {
+        var _origSubmitC1Receive = submitC1Receive;
+        submitC1Receive = function (id, max, mode) {
+          var r = state.wf06Reqs.find(function (x) { return x.id === id; });
+          var before = r ? JSON.stringify([r.status, r.exStatus, r.goodRecvQty, r.dmgQty, r.missQty]) : '';
+          var out = _origSubmitC1Receive.apply(this, arguments);
+          var after = r ? JSON.stringify([r.status, r.exStatus, r.goodRecvQty, r.dmgQty, r.missQty]) : '';
+          if (r && after !== before && window.ErpSharedState && typeof window.ErpSharedState.updateWf06Status === 'function') {
+            window.ErpSharedState.updateWf06Status(id, {
+              status: r.status,
+              exStatus: r.exStatus,
+              issueDoc: r.issueDoc,
+              issuedQty: r.issuedQty,
+              goodRecvQty: r.goodRecvQty,
+              dmgQty: r.dmgQty,
+              missQty: r.missQty
+            });
+            _lastSharedSig = '';
+          }
+          return out;
+        };
+      }
+
+      if (typeof proposeC1Reversal === 'function') {
+        var _origProposeC1Reversal = proposeC1Reversal;
+        proposeC1Reversal = function () {
+          var prevLen = state.reversalProposals.length;
+          var _origOpenReason = openReasonModal;
+          openReasonModal = function (cfg) {
+            var _origConfirm = cfg.onConfirm;
+            cfg.onConfirm = function () {
+              var out = _origConfirm.apply(this, arguments);
+              if (state.reversalProposals.length > prevLen && window.ErpSharedState && typeof window.ErpSharedState.addReversalProposal === 'function') {
+                var newest = state.reversalProposals[0];
+                if (newest) {
+                  window.ErpSharedState.addReversalProposal({
+                    id: newest.id,
+                    refDoc: newest.refDoc,
+                    warehouse: 'WH-C1-MB01',
+                    reason: newest.reason,
+                    status: 'SUBMITTED',
+                    createdAt: newest.createdAt
+                  });
+                  _lastSharedSig = '';
+                }
+              }
+              return out;
+            };
+            openReasonModal = _origOpenReason;
+            return _origOpenReason.call(this, cfg);
+          };
+          try {
+            return _origProposeC1Reversal.apply(this, arguments);
+          } finally {
+            openReasonModal = _origOpenReason;
+          }
+        };
+      }
+
+      syncCap1FromShared(false);
+      renderCurrent();
+      if (window.ErpSharedState && typeof window.ErpSharedState.onChange === 'function') {
+        window.ErpSharedState.onChange(function () { syncCap1FromShared(true); });
+      }
+      window.addEventListener('focus', function () { syncCap1FromShared(true); });
+    })();
+
+  
+
+    /* UPGRADE_DEMO_UX_STEP2_JS */
+    (function () {
+      var FILE_KEY = 'cap1';
+      var ROLE_OPTIONS = [
+        { key: 'cap0a', label: 'Thủ kho trung tâm', sub: 'Nhập, xuất & cấp hàng đại lý', url: './cap0_part_a_wireframe.html#s1' },
+        { key: 'cap0b', label: 'Quản lý tài sản & kiểm kê', sub: 'Sự cố, tài sản nội bộ & sổ cái', url: './cap0_part_b_wireframe.html#s8' },
+        { key: 'cap1', label: 'Đại lý Miền Bắc', sub: 'WH-C1-MB01 · Nhận & xuất hàng', url: './cap1_wireframe.html#c1' },
+        { key: 'emp', label: 'Nhân viên (Lê Hoàng Nam)', sub: 'Thiết bị đang giữ & gửi đề xuất', url: './nv_pheduyet_ketoan_wireframe.html#e1' },
+        { key: 'acct', label: 'Kế toán / Duyệt (Trần Văn Minh)', sub: 'Hàng chờ duyệt, công nợ & khóa kỳ', url: './nv_pheduyet_ketoan_wireframe.html#a1' }
+      ];
+
+      function activeRoleKey() {
+        if (FILE_KEY === 'nvkt') return (typeof STATE !== 'undefined' && String(STATE.screen || '').startsWith('a')) ? 'acct' : 'emp';
+        return FILE_KEY;
+      }
+
+      window.updateRoleSwitchActive = function () {
+        var cur = activeRoleKey();
+        var curObj = ROLE_OPTIONS.find(function (x) { return x.key === cur; }) || ROLE_OPTIONS[0];
+        var lbl = document.getElementById('roleSwitchLabel');
+        if (lbl) lbl.textContent = curObj.label;
+        var menu = document.getElementById('roleSwitchMenu');
+        if (menu) {
+          menu.innerHTML = ROLE_OPTIONS.map(function (r) {
+            return '<button type="button" class="role-switch-item ' + (r.key === cur ? 'active' : '') + '" onclick="window.switchDemoRole(\'' + r.key + '\')">' +
+              '<span>' + r.label + '<span class="role-switch-sub">' + r.sub + '</span></span>' +
+              '<span>' + (r.key === cur ? '✓' : '→') + '</span>' +
+              '</button>';
+          }).join('');
+        }
+      };
+
+      window.switchDemoRole = function (key) {
+        window.closeRoleMenu();
+        var target = ROLE_OPTIONS.find(function (x) { return x.key === key; });
+        if (!target) return;
+        if (FILE_KEY === 'nvkt' && (key === 'emp' || key === 'acct')) {
+          goScreen(key === 'acct' ? 'a1' : 'e1');
+          return;
+        }
+        window.location.href = target.url;
+      };
+
+      window.toggleRoleMenu = function (e) {
+        if (e) e.stopPropagation();
+        if (typeof closeDemoMenu === 'function') closeDemoMenu();
+        window.closeQuickCreate();
+        var m = document.getElementById('roleSwitchMenu');
+        var b = document.getElementById('roleSwitchBtn');
+        if (!m || !b) return;
+        var open = m.classList.toggle('open');
+        b.setAttribute('aria-expanded', String(open));
+      };
+      window.closeRoleMenu = function () {
+        var m = document.getElementById('roleSwitchMenu');
+        var b = document.getElementById('roleSwitchBtn');
+        if (m) m.classList.remove('open');
+        if (b) b.setAttribute('aria-expanded', 'false');
+      };
+
+      window.toggleQuickCreate = function (e) {
+        if (e) e.stopPropagation();
+        if (typeof closeDemoMenu === 'function') closeDemoMenu();
+        window.closeRoleMenu();
+        var m = document.getElementById('quickCreateMenu');
+        var b = document.getElementById('quickCreateBtn');
+        if (!m || !b) return;
+        var open = m.classList.toggle('open');
+        b.setAttribute('aria-expanded', String(open));
+      };
+      window.closeQuickCreate = function () {
+        var m = document.getElementById('quickCreateMenu');
+        var b = document.getElementById('quickCreateBtn');
+        if (m) m.classList.remove('open');
+        if (b) b.setAttribute('aria-expanded', 'false');
+      };
+
+      function quickActions() {
+        if (FILE_KEY === 'cap0a') {
+          return [
+            { label: 'Tạo phiếu nhập kho', run: function () { goScreen('s3'); setTimeout(function () { openReceiptFormModal(null); }, 40); } },
+            { label: 'Tạo đơn nháp khách hàng', run: function () { goScreen('s4', { s4Tab: 'draftSim' }); } },
+            { label: 'Tạo phiếu xuất quà', run: function () { goScreen('s5', { s5Tab: 'physical' }); setTimeout(function () { openNewGiftModal(); }, 40); } },
+            { label: 'Thêm hàng hóa mới', run: function () { goScreen('s2'); setTimeout(function () { state.s2.tab = 'sku'; renderCurrent(); openSkuModal(null); }, 40); } },
+            { label: 'Tạo đợt kiểm kê', run: function () { window.location.href = './cap0_part_b_wireframe.html#s9'; } }
+          ];
+        }
+        if (FILE_KEY === 'cap0b') {
+          return [
+            { label: 'Ghi nhận sự cố / bảo hành', run: function () { goScreen('s7', { s7Tab: 'incoming' }); setTimeout(function () { openIssueCreateModal(null); }, 40); } },
+            { label: 'Lập phiếu bàn giao tài sản', run: function () { goScreen('s8', { s8Tab: 'wf04' }); setTimeout(function () { openWf04FormModal('handover'); }, 40); } },
+            { label: 'Lập điều chuyển nội bộ', run: function () { goScreen('s8', { s8Tab: 'wf04' }); setTimeout(function () { openWf04FormModal('transfer'); }, 40); } },
+            { label: 'Tạo đợt kiểm kê', run: function () { goScreen('s9'); setTimeout(function () { openCountFormModal(null); }, 40); } },
+            { label: 'Tạo phiếu nhập kho', run: function () { window.location.href = './cap0_part_a_wireframe.html#s3'; } }
+          ];
+        }
+        if (FILE_KEY === 'cap1') {
+          return [
+            { label: 'Tạo yêu cầu nhập gửi Cấp 0', run: function () { goScreen('c2', { c2Tab: 'requests' }); setTimeout(function () { openC1ReqModal(); }, 40); } },
+            { label: 'Tạo phiếu hoàn trả Cấp 0', run: function () { goScreen('c2', { c2Tab: 'returns' }); setTimeout(function () { openC1ReturnModal(); }, 40); } },
+            { label: 'Báo sự cố gửi Cấp 0', run: function () { goScreen('c4', { c4Tab: 'mine' }); setTimeout(function () { openC1IssueCreateModal(null); }, 40); } },
+            { label: 'Tạo đợt kiểm kê Cấp 1', run: function () { goScreen('c5', { c5Tab: 'counts' }); setTimeout(function () { openC1CountModal(null); }, 40); } }
+          ];
+        }
+        return [
+          { label: 'Gửi đề xuất tài sản / vật tư', run: function () { goScreen('e2'); setTimeout(function () { openAssetRequestModal(); }, 40); } },
+          { label: 'Báo hỏng / đổi trả thiết bị', run: function () { goScreen('e4'); setTimeout(function () { openIncidentModal(); }, 40); } },
+          { label: 'Mở hàng chờ phê duyệt', run: function () { goScreen('a1'); } },
+          { label: 'Xử lý công nợ nghỉ việc', run: function () { STATE.a2Tab = 'wf08'; goScreen('a2'); } }
+        ];
+      }
+
+      window._runQuickCreate = function (idx) {
+        window.closeQuickCreate();
+        var list = quickActions();
+        if (list[idx]) list[idx].run();
+      };
+
+      function renderQuickCreateMenu() {
+        var el = document.getElementById('quickCreateMenu');
+        if (!el) return;
+        el.innerHTML = quickActions().map(function (a, i) {
+          return '<button type="button" class="quick-create-item" onclick="window._runQuickCreate(' + i + ')">' +
+            '<span>' + a.label + '</span><span style="opacity:.6;">+</span></button>';
+        }).join('');
+      }
+
+      function todayTasksData() {
+        if (FILE_KEY === 'cap0a' && state.screen === 's1' && state.viewMode === 'normal') {
+          return [
+            { label: 'Đơn chờ xuất kho', num: state.orders.filter(function (o) { return o.status === 'CONFIRMED' && o.shortageQty === 0; }).length, tone: 'blue', run: function () { goScreen('s4', { s4Tab: 'orders' }); } },
+            { label: 'Đơn thiếu tồn cần bù', num: state.orders.filter(function (o) { return o.waitingStock; }).length, tone: 'red', run: function () { goScreen('s4', { s4Tab: 'waiting' }); } },
+            { label: 'Phiếu nhập chờ duyệt', num: state.receipts.filter(function (r) { return r.status === 'SUBMITTED'; }).length, tone: 'amber', run: function () { goScreen('s3'); } },
+            { label: 'Ngoại lệ đại lý đang mở', num: state.exceptions.filter(function (e) { return e.status === 'OPEN'; }).length, tone: 'red', run: function () { goScreen('s6', { s6Tab: 'exceptions' }); } }
+          ];
+        }
+        if (FILE_KEY === 'cap0b' && state.screen === 's7' && state.viewMode === 'normal') {
+          return [
+            { label: 'Sự cố chờ duyệt kỹ thuật', num: state.issues.filter(function (i) { return i.status === 'SUBMITTED'; }).length, tone: 'amber', run: function () { state.s7.tab = 'incoming'; renderCurrent(); } },
+            { label: 'Yêu cầu nhân viên chờ thực hiện', num: state.wf11Reqs.filter(function (r) { return r.status === 'APPROVED'; }).length, tone: 'blue', run: function () { goScreen('s8', { s8Tab: 'wf11' }); } },
+            { label: 'Thu hồi quá hạn / chờ kế toán', num: state.recalls.filter(function (r) { return r.status === 'OVERDUE' || r.status === 'WAITING_ACCOUNTING'; }).length, tone: 'red', run: function () { goScreen('s8', { s8Tab: 'wf08' }); } },
+            { label: 'Đợt kiểm kê chờ duyệt', num: state.counts.filter(function (c) { return c.status === 'SUBMITTED'; }).length, tone: 'green', run: function () { goScreen('s9'); } }
+          ];
+        }
+        if (FILE_KEY === 'cap1' && state.screen === 'c1' && state.viewMode === 'normal') {
+          return [
+            { label: 'Lô đang giao chờ kiểm nhận', num: state.wf06Reqs.filter(function (r) { return r.status === 'IN_TRANSIT'; }).length, tone: 'blue', run: function () { goScreen('c2', { c2Tab: 'requests' }); } },
+            { label: 'Ngoại lệ đang mở', num: state.wf06Reqs.filter(function (r) { return r.exStatus === 'OPEN'; }).length, tone: 'red', run: function () { goScreen('c2', { c2Tab: 'requests' }); } },
+            { label: 'Đơn bán sẵn sàng xuất', num: state.orders.filter(function (o) { return o.status === 'CONFIRMED' && o.shortageQty === 0; }).length, tone: 'green', run: function () { goScreen('c3', { c3Tab: 'orders' }); } },
+            { label: 'Yêu cầu tuyến dưới chờ xử lý', num: state.c2Reqs.filter(function (r) { return r.status === 'Chờ xử lý'; }).length, tone: 'amber', run: function () { goScreen('c4', { c4Tab: 'c2in' }); } }
+          ];
+        }
+        if (FILE_KEY === 'nvkt' && STATE.viewMode === 'normal') {
+          if (STATE.screen === 'e1') {
+            return [
+              { label: 'Thiết bị mượn quá hạn', num: STATE.myAssets.filter(function (a) { return a.status === 'BORROWED' && a.isOverdue; }).length, tone: 'red', run: function () { STATE.e1Status = 'OVERDUE'; render(); } },
+              { label: 'Chờ xác nhận nhận bàn giao', num: STATE.pendingReceives.filter(function (p) { return p.status === 'PENDING_CONFIRM'; }).length, tone: 'amber', run: function () { STATE.e3Tab = 'receive'; goScreen('e3'); } },
+              { label: 'Chờ duyệt bàn giao đi', num: STATE.pendingOldApprovals.filter(function (o) { return o.status === 'PENDING_OLD_APPROVAL'; }).length, tone: 'blue', run: function () { STATE.e3Tab = 'oldApproval'; goScreen('e3'); } },
+              { label: 'Sự cố chờ xác nhận hoàn tất', num: STATE.myIncidents.filter(function (i) { return i.status === 'WAITING_CONFIRM'; }).length, tone: 'green', run: function () { STATE.e4Status = 'WAITING_CONFIRM'; goScreen('e4'); } }
+            ];
+          }
+          if (STATE.screen === 'a1') {
+            return [
+              { label: 'Chờ duyệt bước 1', num: STATE.approvals.filter(function (a) { return a.status === 'SUBMITTED'; }).length, tone: 'amber', run: function () { STATE.a1Tab = 'pending'; render(); } },
+              { label: 'Chờ duyệt cuối bước 2', num: STATE.approvals.filter(function (a) { return a.status === 'CONFIRMED'; }).length, tone: 'blue', run: function () { STATE.a1Tab = 'pending'; render(); } },
+              { label: 'Công nợ nghỉ việc chờ xử lý', num: STATE.wf08Cases.filter(function (c) { return c.status === 'WAITING_ACCOUNTING'; }).length, tone: 'red', run: function () { STATE.a2Tab = 'wf08'; goScreen('a2'); } },
+              { label: 'Kỳ kế toán đang mở', num: STATE.periods.filter(function (p) { return p.status === 'OPEN'; }).length, tone: 'green', run: function () { STATE.a2Tab = 'period'; goScreen('a2'); } }
+            ];
+          }
+        }
+        return null;
+      }
+
+      window._runTodayTask = function (idx) {
+        var list = todayTasksData();
+        if (list && list[idx]) list[idx].run();
+      };
+
+      window.injectTodayTasks = function () {
+        if (document.getElementById('todayTasksStrip')) return;
+        var items = todayTasksData();
+        if (!items) return;
+        var header = document.querySelector('#pageContent .page-header, #pageContent .page-head');
+        if (!header || !header.parentNode) return;
+        var sec = document.createElement('section');
+        sec.id = 'todayTasksStrip';
+        sec.className = 'today-strip';
+        sec.innerHTML = '<div class="today-strip-title">Việc cần làm hôm nay</div>' +
+          '<div class="today-grid">' +
+          items.map(function (it, i) {
+            return '<button type="button" class="today-card tone-' + it.tone + '" onclick="window._runTodayTask(' + i + ')">' +
+              '<span class="today-label">' + it.label + '</span>' +
+              '<span class="today-num">' + it.num + '</span>' +
+              '<span class="today-hint">Xem ngay →</span>' +
+              '</button>';
+          }).join('') +
+          '</div>';
+        header.parentNode.insertBefore(sec, header.nextSibling);
+      };
+
+      if (typeof enhanceCompactBanners === 'function') {
+        var _origEnhanceStep2 = enhanceCompactBanners;
+        enhanceCompactBanners = function () {
+          var r = _origEnhanceStep2.apply(this, arguments);
+          window.injectTodayTasks();
+          window.updateRoleSwitchActive();
+          return r;
+        };
+      }
+
+      document.addEventListener('click', function (e) {
+        var rw = document.getElementById('roleSwitchWrap');
+        if (rw && !rw.contains(e.target)) window.closeRoleMenu();
+        var qw = document.getElementById('quickCreateWrap');
+        if (qw && !qw.contains(e.target)) window.closeQuickCreate();
+      });
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') {
+          window.closeRoleMenu();
+          window.closeQuickCreate();
+        }
+      });
+
+      renderQuickCreateMenu();
+      window.updateRoleSwitchActive();
+      window.injectTodayTasks();
+    })();
+
   </script>
 </body>
 </html>
