@@ -1,0 +1,1338 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" href="data:," />
+  <title>ERP CORE · Kho &amp; Tài sản — Cổng vận hành tương tác</title>
+  <style>
+    :root {
+      --bg: #F4F6FB;
+      --surface: #FFFFFF;
+      --surface-alt: #F1F5F9;
+      --border: rgba(226, 232, 240, 0.85);
+      --border-hover: rgba(165, 180, 252, 0.9);
+      --text: #0F172A;
+      --text-secondary: #334155;
+      --text-muted: #64748B;
+      --primary: #4F46E5;
+      --primary-hover: #4338CA;
+      --primary-soft: #EEF2FF;
+      --primary-border: #C7D2FE;
+      --primary-gradient: linear-gradient(135deg, #4F46E5, #2563EB);
+      --sky-gradient: linear-gradient(135deg, #0284C7, #2563EB);
+      --emerald-gradient: linear-gradient(135deg, #059669, #0D9488);
+      --slate-gradient: linear-gradient(135deg, #334155, #0F172A);
+      --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.03), 0 8px 24px -6px rgba(15, 23, 42, 0.04);
+      --shadow-card-hover: 0 2px 6px rgba(15, 23, 42, 0.04), 0 14px 30px -8px rgba(79, 70, 229, 0.12);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      min-height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-size: 13.5px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 11.5px;
+      background: #F1F5F9;
+      padding: 1px 5px;
+      border-radius: 5px;
+      color: #0F172A;
+    }
+
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 9999px; }
+
+    /* Sticky Glassmorphic Topbar */
+    .glass-bar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(255, 255, 255, 0.9);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-inner {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .brand-logo {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: var(--primary-gradient);
+      color: #FFFFFF;
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      box-shadow: 0 4px 12px rgba(79, 70, 229, 0.28);
+    }
+
+    .brand-heading {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .brand-title {
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--text);
+      letter-spacing: -0.02em;
+      line-height: 1.25;
+    }
+
+    .brand-pill {
+      padding: 2px 10px;
+      border-radius: 9999px;
+      font-size: 11px;
+      font-weight: 700;
+      background: var(--primary-soft);
+      color: var(--primary-hover);
+      border: 1px solid var(--primary-border);
+      white-space: nowrap;
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 34px;
+      padding: 0 12px;
+      border-radius: 12px;
+      background: #ECFDF5;
+      color: #047857;
+      border: 1px solid #A7F3D0;
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 9999px;
+      background: #10B981;
+    }
+
+    .action-btn {
+      appearance: none;
+      text-decoration: none;
+      height: 34px;
+      padding: 0 13px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
+      white-space: nowrap;
+    }
+
+    .action-btn:hover {
+      background: #F8FAFC;
+      border-color: #CBD5E1;
+      transform: translateY(-1px);
+    }
+
+    .action-btn.primary {
+      background: var(--primary-gradient);
+      border-color: transparent;
+      color: #FFFFFF;
+      box-shadow: 0 2px 8px rgba(79, 70, 229, 0.25);
+    }
+
+    .action-btn.primary:hover {
+      background: linear-gradient(135deg, #4338CA, #1D4ED8);
+      box-shadow: 0 4px 12px rgba(79, 70, 229, 0.32);
+    }
+
+    .action-btn.demo-trigger {
+      background: var(--primary-soft);
+      border-color: var(--primary-border);
+      color: var(--primary);
+    }
+
+    .action-btn.demo-trigger:hover {
+      background: #E0E7FF;
+      border-color: #A5B4FC;
+      color: var(--primary-hover);
+    }
+
+    .action-btn.sky {
+      background: var(--sky-gradient);
+      border-color: transparent;
+      color: #FFFFFF;
+      box-shadow: 0 2px 8px rgba(2, 132, 199, 0.24);
+    }
+    .action-btn.sky:hover {
+      background: linear-gradient(135deg, #0369A1, #1D4ED8);
+      box-shadow: 0 4px 12px rgba(2, 132, 199, 0.32);
+    }
+
+    .action-btn.emerald {
+      background: var(--emerald-gradient);
+      border-color: transparent;
+      color: #FFFFFF;
+      box-shadow: 0 2px 8px rgba(5, 150, 105, 0.24);
+    }
+    .action-btn.emerald:hover {
+      background: linear-gradient(135deg, #047857, #0F766E);
+      box-shadow: 0 4px 12px rgba(5, 150, 105, 0.32);
+    }
+
+    .action-btn.slate {
+      background: var(--slate-gradient);
+      border-color: transparent;
+      color: #FFFFFF;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.22);
+    }
+    .action-btn.slate:hover {
+      background: linear-gradient(135deg, #1E293B, #020617);
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.3);
+    }
+
+    /* Main Container */
+    .container {
+      max-width: 1440px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+      flex: 1;
+    }
+
+    /* Cards */
+    .modern-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      box-shadow: var(--shadow-card);
+      transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+    }
+
+    .modern-card:hover {
+      box-shadow: var(--shadow-card-hover);
+      border-color: var(--border-hover);
+      transform: translateY(-2px);
+    }
+
+    /* KPI Summary Strip */
+    .kpi-strip {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .kpi-card {
+      padding: 18px 20px;
+    }
+
+    .kpi-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .kpi-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+    }
+
+    .kpi-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 11px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .kpi-icon svg { width: 17px; height: 17px; }
+    .kpi-icon.indigo { background: #EEF2FF; color: #4F46E5; }
+    .kpi-icon.sky { background: #E0F2FE; color: #0284C7; }
+    .kpi-icon.emerald { background: #ECFDF5; color: #059669; }
+    .kpi-icon.amber { background: #FFFBEB; color: #D97706; }
+
+    .kpi-value {
+      font-size: 28px;
+      font-weight: 800;
+      color: var(--text);
+      letter-spacing: -0.025em;
+      line-height: 1.15;
+      margin-top: 12px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .kpi-meta {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    /* Role Section */
+    .section-head {
+      margin-bottom: 14px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .section-heading {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--text);
+      letter-spacing: -0.015em;
+    }
+
+    .section-desc {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .role-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 20px;
+    }
+
+    .role-card {
+      padding: 22px 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 18px;
+    }
+
+    .role-top {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+    }
+
+    .role-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 15px;
+      color: #FFFFFF;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      box-shadow: 0 6px 14px -4px rgba(15, 23, 42, 0.22);
+    }
+
+    .role-icon svg { width: 22px; height: 22px; }
+    .role-icon.indigo { background: var(--primary-gradient); box-shadow: 0 6px 16px -4px rgba(79, 70, 229, 0.35); }
+    .role-icon.sky { background: var(--sky-gradient); box-shadow: 0 6px 16px -4px rgba(2, 132, 199, 0.35); }
+    .role-icon.emerald { background: var(--emerald-gradient); box-shadow: 0 6px 16px -4px rgba(5, 150, 105, 0.35); }
+    .role-icon.slate { background: var(--slate-gradient); box-shadow: 0 6px 16px -4px rgba(15, 23, 42, 0.32); }
+
+    .role-badge-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 5px;
+    }
+
+    .role-tag {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 9px;
+      border-radius: 9999px;
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .role-tag.green { background: #ECFDF5; color: #047857; border: 1px solid #A7F3D0; }
+    .role-tag.indigo { background: #EEF2FF; color: #4338CA; border: 1px solid #C7D2FE; }
+    .role-tag.amber { background: #FFFBEB; color: #B45309; border: 1px solid #FDE68A; }
+    .role-tag.slate { background: #F1F5F9; color: #334155; border: 1px solid #CBD5E1; }
+
+    .role-title {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--text);
+      letter-spacing: -0.015em;
+      line-height: 1.3;
+    }
+
+    .role-meta {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .role-desc {
+      font-size: 12.5px;
+      color: #475569;
+      line-height: 1.55;
+      margin-top: 14px;
+    }
+
+    .chip-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-top: 14px;
+    }
+
+    .quick-chip {
+      text-decoration: none;
+      padding: 5px 11px;
+      border-radius: 9999px;
+      font-size: 11.5px;
+      font-weight: 600;
+      border: 1px solid #E2E8F0;
+      background: #F8FAFC;
+      color: #475569;
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .quick-chip:hover {
+      border-color: #A5B4FC;
+      color: #4338CA;
+      background: #EEF2FF;
+      transform: translateY(-1px);
+    }
+
+    .role-foot {
+      padding-top: 14px;
+      border-top: 1px solid #F1F5F9;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .role-file {
+      font-size: 11.5px;
+      color: #94A3B8;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    .role-foot-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Lifecycle Strip */
+    .lifecycle-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 20px;
+    }
+
+    .lifecycle-card {
+      padding: 20px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .lifecycle-head {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .lifecycle-head svg {
+      width: 17px;
+      height: 17px;
+      color: var(--primary);
+      flex-shrink: 0;
+    }
+
+    .lifecycle-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .flow-steps {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      font-size: 11.5px;
+      font-weight: 700;
+    }
+
+    .step-pill {
+      padding: 4px 10px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      white-space: nowrap;
+    }
+    .step-pill.slate { background: #F1F5F9; color: #334155; border-color: #E2E8F0; }
+    .step-pill.amber { background: #FFFBEB; color: #B45309; border-color: #FDE68A; }
+    .step-pill.sky { background: #F0F9FF; color: #0369A1; border-color: #BAE6FD; }
+    .step-pill.indigo { background: #EEF2FF; color: #4338CA; border-color: #C7D2FE; }
+    .step-pill.emerald { background: #ECFDF5; color: #047857; border-color: #A7F3D0; }
+    .step-pill.purple { background: #F5F3FF; color: #6D28D9; border-color: #DDD6FE; }
+    .step-pill.rose { background: #FFF1F2; color: #BE123C; border-color: #FECDD3; }
+
+    .step-arrow { color: #94A3B8; font-weight: 700; font-size: 12px; }
+
+    .lifecycle-note {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    /* Footer */
+    .portal-footer {
+      border-top: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.78);
+      padding: 15px 24px;
+      margin-top: auto;
+    }
+
+    .portal-footer-inner {
+      max-width: 1440px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    /* Modal: Chú thích nhãn */
+    @keyframes popIn {
+      from { opacity: 0; transform: translateY(8px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    @keyframes slideInRight {
+      from { opacity: 0.45; transform: translateX(24px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+
+    .backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(15, 23, 42, 0.42);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .backdrop.show { display: flex; }
+
+    .modal {
+      width: 100%;
+      max-width: 720px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: var(--surface);
+      border-radius: 20px;
+      border: 1px solid var(--border);
+      box-shadow: 0 24px 60px -12px rgba(15, 23, 42, 0.22);
+      display: flex;
+      flex-direction: column;
+      animation: popIn 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .modal-head {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      background: #FFFFFF;
+    }
+
+    .modal-title {
+      font-size: 15.5px;
+      font-weight: 700;
+      color: var(--text);
+      letter-spacing: -0.015em;
+    }
+
+    .modal-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .icon-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 15px;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      transition: all 0.15s ease;
+      flex-shrink: 0;
+    }
+    .icon-btn:hover { background: var(--surface-alt); color: var(--text); border-color: var(--border); }
+
+    .modal-body { padding: 18px 20px; }
+
+    .legend-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 16px;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+    .legend-table th, .legend-table td {
+      text-align: left;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      font-size: 12.5px;
+      line-height: 1.5;
+      vertical-align: top;
+    }
+    .legend-table tr:last-child td { border-bottom: 0; }
+    .legend-table th {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      background: #F8FAFC;
+    }
+
+    .sm-tag {
+      display: inline-block;
+      font-size: 10.5px;
+      font-weight: 700;
+      line-height: 1.25;
+      padding: 3px 9px;
+      border-radius: 9999px;
+      white-space: nowrap;
+      letter-spacing: 0.01em;
+    }
+    body:not(.compare-mode) .sm-tag { display: none; }
+    .sm-kethua { background: #F1F5F9; color: #334155; border: 1px solid #E2E8F0; }
+    .sm-sua { background: #FFFBEB; color: #B45309; border: 1px solid #FDE68A; }
+    .sm-moi { background: #EEF2FF; color: #4338CA; border: 1px solid #C7D2FE; }
+    .sm-phase2 { background: #F5F3FF; color: #6D28D9; border: 1px solid #DDD6FE; }
+    .sm-po { background: #FFF1F2; color: #BE123C; border: 1px solid #FECDD3; }
+
+    .section-title {
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+
+    .boundary-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .boundary-card {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 14px;
+      background: #F8FAFC;
+    }
+    .boundary-card h4 {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 6px;
+    }
+    .boundary-card ul {
+      padding-left: 16px;
+      font-size: 12px;
+      line-height: 1.55;
+      color: #334155;
+    }
+
+    .note-box {
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: linear-gradient(90deg, #EEF2FF, #FFFFFF);
+      border: 1px solid #C7D2FE;
+      color: #312E81;
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    .modal-foot {
+      padding: 14px 20px;
+      border-top: 1px solid var(--border);
+      background: #FAFBFD;
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    /* Demo Walkthrough Drawer */
+    .backdrop.drawer-right {
+      justify-content: flex-end;
+      padding: 0;
+    }
+    .demo-drawer {
+      width: 100%;
+      max-width: 560px;
+      height: 100vh;
+      background: var(--surface);
+      border-left: 1px solid var(--border);
+      border-radius: 20px 0 0 20px;
+      box-shadow: 0 24px 60px -12px rgba(15, 23, 42, 0.24);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      animation: slideInRight 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .demo-body {
+      padding: 18px 20px;
+      overflow-y: auto;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      background: var(--bg);
+    }
+    .demo-sync-note {
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      background: #EEF2FF;
+      border: 1px solid #C7D2FE;
+      border-radius: 12px;
+      padding: 8px 12px;
+      line-height: 1.45;
+    }
+    .flow-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px 16px;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03), 0 6px 18px -6px rgba(15, 23, 42, 0.05);
+      transition: border-color 0.16s ease, box-shadow 0.16s ease, transform 0.16s ease;
+    }
+    .flow-card:hover {
+      border-color: var(--primary-border);
+      box-shadow: 0 10px 24px -8px rgba(79, 70, 229, 0.12);
+      transform: translateY(-1px);
+    }
+    .flow-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+      flex-wrap: wrap;
+    }
+    .flow-pill {
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 9999px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      border: 1px solid var(--primary-border);
+    }
+    .flow-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 6px;
+    }
+    .flow-list {
+      padding-left: 16px;
+      font-size: 12px;
+      line-height: 1.55;
+      color: #334155;
+      margin-bottom: 10px;
+    }
+    .flow-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    @media (max-width: 1024px) {
+      .kpi-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .role-grid, .lifecycle-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 640px) {
+      .topbar-inner, .container { padding: 14px 16px; }
+      .kpi-strip, .boundary-grid { grid-template-columns: 1fr; }
+      .role-foot { flex-direction: column; align-items: flex-start; }
+    }
+  </style>
+</head>
+<script src="./shared_state.js"></script>
+<body>
+  <!-- Sticky Glassmorphic Header -->
+  <header class="glass-bar" role="banner">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">EC</div>
+        <div>
+          <div class="brand-heading">
+            <h1 class="brand-title">ERP CORE — Kho &amp; Tài sản</h1>
+            <span class="brand-pill">Cổng vận hành tương tác</span>
+          </div>
+          <p class="brand-sub">Quản lý tồn kho 2 cấp, phân loại hàng bán / quà tặng / tài sản nội bộ / gói số, bàn giao &amp; đối soát</p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <button type="button" class="action-btn demo-trigger" id="openDemoBtn" onclick="openDemoDrawer()">▶ Kịch bản demo</button>
+        <button type="button" class="action-btn" onclick="openLegendModal()">Chú thích nhãn</button>
+        <span class="status-pill"><span class="status-dot"></span><span>Chạy offline · 22 màn hình</span></span>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Scope Summary Strip -->
+    <section class="kpi-strip" aria-label="Tóm tắt phạm vi">
+      <div class="modern-card kpi-card">
+        <div class="kpi-head">
+          <span class="kpi-label">Phân hệ / Vai trò</span>
+          <span class="kpi-icon indigo" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+          </span>
+        </div>
+        <div class="kpi-value">4</div>
+        <div class="kpi-meta">Kho trung tâm (A/B) · Đại lý · NV &amp; KT</div>
+      </div>
+
+      <div class="modern-card kpi-card">
+        <div class="kpi-head">
+          <span class="kpi-label">Màn hình tương tác</span>
+          <span class="kpi-icon sky" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+          </span>
+        </div>
+        <div class="kpi-value">22</div>
+        <div class="kpi-meta">Khung ngăn kéo &amp; điều hướng đồng bộ</div>
+      </div>
+
+      <div class="modern-card kpi-card">
+        <div class="kpi-head">
+          <span class="kpi-label">Nhóm nghiệp vụ</span>
+          <span class="kpi-icon emerald" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="18" r="3"/><circle cx="6" cy="6" r="3"/><path d="M13 6h3a2 2 0 0 1 2 2v7"/><line x1="6" y1="9" x2="6" y2="21"/></svg>
+          </span>
+        </div>
+        <div class="kpi-value">12</div>
+        <div class="kpi-meta">Nhập · Xuất · Cấp hàng · Tài sản · Kiểm kê</div>
+      </div>
+
+      <div class="modern-card kpi-card">
+        <div class="kpi-head">
+          <span class="kpi-label">Phân loại &amp; Gói số</span>
+          <span class="kpi-icon amber" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          </span>
+        </div>
+        <div class="kpi-value">3 + 1</div>
+        <div class="kpi-meta">Hàng bán / Quà tặng / Tài sản + Gói số</div>
+      </div>
+    </section>
+
+    <!-- 4 Role Card Grid -->
+    <section aria-label="Chọn nhanh 4 vai trò">
+      <div class="section-head">
+        <div>
+          <h2 class="section-heading">Chọn vai trò để trải nghiệm giao diện vận hành</h2>
+          <p class="section-desc">Mặc định hiển thị gọn như ứng dụng thực tế; chỉ bật chú thích đối chiếu khi cần so sánh thay đổi.</p>
+        </div>
+      </div>
+
+      <div class="role-grid">
+        <!-- ROLE 1: KHO CẤP 0 — VẬN HÀNH -->
+        <article class="modern-card role-card" data-role="cap0-a">
+          <div>
+            <div class="role-top">
+              <div class="role-icon indigo" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+              </div>
+              <div>
+                <div class="role-badge-row">
+                  <span class="role-tag green">Vận hành chính</span>
+                  <span class="role-tag indigo">Màn 1–6</span>
+                </div>
+                <h3 class="role-title">1. Kho trung tâm · Vận hành</h3>
+                <p class="role-meta">Thủ kho / Quản lý kho trung tâm · Tách quỹ &amp; quét mã</p>
+              </div>
+            </div>
+
+            <p class="role-desc">
+              Theo dõi tồn kho trung tâm, danh mục hàng hóa &amp; mã định danh (theo lô / đơn chiếc), nhập kho nhiều mục đích, xuất đơn khách hàng, xuất quà &amp; gói số, cấp hàng cho đại lý.
+            </p>
+
+            <div class="chip-group">
+              <a href="./cap0_part_a_wireframe.html#s1" class="quick-chip">1. Tổng quan &amp; Tồn kho</a>
+              <a href="./cap0_part_a_wireframe.html#s2" class="quick-chip">2. Hàng hóa &amp; Mã định danh</a>
+              <a href="./cap0_part_a_wireframe.html#s3" class="quick-chip">3. Nhập kho</a>
+              <a href="./cap0_part_a_wireframe.html#s4" class="quick-chip">4. Xuất đơn khách hàng</a>
+              <a href="./cap0_part_a_wireframe.html#s5" class="quick-chip">5. Quà tặng &amp; Gói số</a>
+              <a href="./cap0_part_a_wireframe.html#s6" class="quick-chip">6. Đại lý &amp; Cấp hàng</a>
+            </div>
+          </div>
+
+          <div class="role-foot">
+            <span class="role-file">cap0_part_a_wireframe.html</span>
+            <div class="role-foot-actions">
+              <a href="./cap0_part_a_wireframe.html" target="_blank" rel="noopener" class="action-btn">Mở tab mới ↗</a>
+              <a href="./cap0_part_a_wireframe.html" class="action-btn primary">Mở Kho trung tâm (A) →</a>
+            </div>
+          </div>
+        </article>
+
+        <!-- ROLE 2: KHO CẤP 0 — TÀI SẢN & KIỂM KÊ -->
+        <article class="modern-card role-card" data-role="cap0-b">
+          <div>
+            <div class="role-top">
+              <div class="role-icon sky" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M9 14l2 2 4-4"/></svg>
+              </div>
+              <div>
+                <div class="role-badge-row">
+                  <span class="role-tag green">Tài sản &amp; Kiểm kê</span>
+                  <span class="role-tag amber">Có mục mở rộng</span>
+                  <span class="role-tag indigo">Màn 7–11</span>
+                </div>
+                <h3 class="role-title">2. Kho trung tâm · Tài sản &amp; Kiểm kê</h3>
+                <p class="role-meta">Thủ kho / Hành chính / Quản lý kho · Chốt số dư &amp; sổ chứng từ</p>
+              </div>
+            </div>
+
+            <p class="role-desc">
+              Xử lý sự cố &amp; bảo hành, hồ sơ tài sản nội bộ, thu hồi khi nghỉ việc, kiểm kê 5 nhóm đối tượng, chuyển đổi mục đích sử dụng và sổ chứng từ / đảo bút toán.
+            </p>
+
+            <div class="chip-group">
+              <a href="./cap0_part_b_wireframe.html#s7" class="quick-chip">7. Sự cố &amp; Bảo hành</a>
+              <a href="./cap0_part_b_wireframe.html#s8" class="quick-chip">8. Tài sản &amp; Đề xuất</a>
+              <a href="./cap0_part_b_wireframe.html#s9" class="quick-chip">9. Kiểm kê 5 nhóm</a>
+              <a href="./cap0_part_b_wireframe.html#s10" class="quick-chip">10. Chuyển mục đích</a>
+              <a href="./cap0_part_b_wireframe.html#s11" class="quick-chip">11. Sổ chứng từ &amp; Đảo</a>
+            </div>
+          </div>
+
+          <div class="role-foot">
+            <span class="role-file">cap0_part_b_wireframe.html</span>
+            <div class="role-foot-actions">
+              <a href="./cap0_part_b_wireframe.html" target="_blank" rel="noopener" class="action-btn">Mở tab mới ↗</a>
+              <a href="./cap0_part_b_wireframe.html" class="action-btn sky">Mở Tài sản &amp; Kiểm kê →</a>
+            </div>
+          </div>
+        </article>
+
+        <!-- ROLE 3: KHO CẤP 1 — ĐẠI LÝ -->
+        <article class="modern-card role-card" data-role="cap1">
+          <div>
+            <div class="role-top">
+              <div class="role-icon emerald" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+              </div>
+              <div>
+                <div class="role-badge-row">
+                  <span class="role-tag amber">Đại lý khu vực</span>
+                  <span class="role-tag green">5 màn</span>
+                </div>
+                <h3 class="role-title">3. Kho đại lý khu vực</h3>
+                <p class="role-meta">Phạm vi chi nhánh · Nhận hàng &amp; xử lý thiếu/hỏng</p>
+              </div>
+            </div>
+
+            <p class="role-desc">
+              Theo dõi tồn chi nhánh, kiểm nhận hàng đang giao, hoàn trả hàng dư về trung tâm, xuất đơn khách hàng &amp; quà, tiếp nhận yêu cầu từ điểm bán phụ thuộc, kiểm kê.
+            </p>
+
+            <div class="chip-group">
+              <a href="./cap1_wireframe.html#c1" class="quick-chip">1. Tồn kho &amp; Thẻ kho</a>
+              <a href="./cap1_wireframe.html#c2" class="quick-chip">2. Nhận &amp; Hoàn trả</a>
+              <a href="./cap1_wireframe.html#c3" class="quick-chip">3. Xuất đơn &amp; Quà</a>
+              <a href="./cap1_wireframe.html#c4" class="quick-chip">4. Yêu cầu &amp; Sự cố</a>
+              <a href="./cap1_wireframe.html#c5" class="quick-chip">5. Kiểm kê &amp; Lịch sử</a>
+            </div>
+          </div>
+
+          <div class="role-foot">
+            <span class="role-file">cap1_wireframe.html</span>
+            <div class="role-foot-actions">
+              <a href="./cap1_wireframe.html" target="_blank" rel="noopener" class="action-btn">Mở tab mới ↗</a>
+              <a href="./cap1_wireframe.html" class="action-btn emerald">Mở Kho đại lý →</a>
+            </div>
+          </div>
+        </article>
+
+        <!-- ROLE 4: NHÂN VIÊN & PHÊ DUYỆT / KẾ TOÁN -->
+        <article class="modern-card role-card" data-role="nv-kt">
+          <div>
+            <div class="role-top">
+              <div class="role-icon slate" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+              </div>
+              <div>
+                <div class="role-badge-row">
+                  <span class="role-tag indigo">Đề xuất &amp; Duyệt</span>
+                  <span class="role-tag slate">Khóa kỳ</span>
+                  <span class="role-tag green">6 màn</span>
+                </div>
+                <h3 class="role-title">4. Nhân viên &amp; Phê duyệt / Kế toán</h3>
+                <p class="role-meta">Thiết bị cá nhân · Kiểm soát duyệt &amp; công nợ</p>
+              </div>
+            </div>
+
+            <p class="role-desc">
+              Nhân viên xem thiết bị đang giữ, gửi đề xuất cấp phát/mượn/sửa/hành chính, xác nhận bàn giao &amp; báo hỏng. Phê duyệt &amp; Kế toán xử lý hàng chờ, công nợ nghỉ việc và khóa kỳ.
+            </p>
+
+            <div class="chip-group">
+              <a href="./nv_pheduyet_ketoan_wireframe.html#e1" class="quick-chip">1. Thiết bị đang giữ</a>
+              <a href="./nv_pheduyet_ketoan_wireframe.html#e2" class="quick-chip">2. Gửi đề xuất (9 loại)</a>
+              <a href="./nv_pheduyet_ketoan_wireframe.html#e3" class="quick-chip">3. Bàn giao &amp; Thu hồi</a>
+              <a href="./nv_pheduyet_ketoan_wireframe.html#e4" class="quick-chip">4. Báo hỏng &amp; Đổi trả</a>
+              <a href="./nv_pheduyet_ketoan_wireframe.html#a1" class="quick-chip">5. Hàng chờ duyệt</a>
+              <a href="./nv_pheduyet_ketoan_wireframe.html#a2" class="quick-chip">6. Kế toán &amp; Khóa kỳ</a>
+            </div>
+          </div>
+
+          <div class="role-foot">
+            <span class="role-file">nv_pheduyet_ketoan_wireframe.html</span>
+            <div class="role-foot-actions">
+              <a href="./nv_pheduyet_ketoan_wireframe.html" target="_blank" rel="noopener" class="action-btn">Mở tab mới ↗</a>
+              <a href="./nv_pheduyet_ketoan_wireframe.html" class="action-btn slate">Mở NV &amp; Duyệt/KT →</a>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- Lifecycle Visual Reference -->
+    <section class="lifecycle-grid" aria-label="Tham chiếu vòng đời nghiệp vụ">
+      <div class="modern-card lifecycle-card">
+        <div class="lifecycle-head">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+          <h3 class="lifecycle-title">Vòng đời chứng từ kho &amp; khóa sổ</h3>
+        </div>
+        <div class="flow-steps">
+          <span class="step-pill slate">Nháp</span>
+          <span class="step-arrow">→</span>
+          <span class="step-pill amber">Chờ duyệt</span>
+          <span class="step-arrow">→</span>
+          <span class="step-pill sky">Đã xác nhận</span>
+          <span class="step-arrow">→</span>
+          <span class="step-pill indigo">Đã phê duyệt</span>
+          <span class="step-arrow">→</span>
+          <span class="step-pill emerald">Đã ghi sổ</span>
+          <span class="step-pill rose">Từ chối / Hủy</span>
+          <span class="step-pill purple">Chứng từ đảo</span>
+        </div>
+        <p class="lifecycle-note">
+          Chứng từ đã ghi sổ được khóa chỉnh sửa trực tiếp; điều chỉnh sai sót thực hiện qua chứng từ đảo gắn chứng từ gốc trong kỳ đang mở.
+        </p>
+      </div>
+
+      <div class="modern-card lifecycle-card">
+        <div class="lifecycle-head">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+          <h3 class="lifecycle-title">Vòng đời tài sản nội bộ &amp; 9 loại đề xuất</h3>
+        </div>
+        <div class="flow-steps">
+          <span class="step-pill emerald">Trong kho</span>
+          <span class="step-arrow">→</span>
+          <span class="step-pill indigo">Đang dùng</span>
+          <span class="step-arrow">/</span>
+          <span class="step-pill sky">Đang mượn (Quá hạn)</span>
+          <span class="step-arrow">→</span>
+          <span class="step-pill amber">Bảo trì</span>
+          <span class="step-arrow">/</span>
+          <span class="step-pill rose">Cách ly</span>
+          <span class="step-arrow">→</span>
+          <span class="step-pill slate">Thanh lý / Mất</span>
+        </div>
+        <p class="lifecycle-note">
+          Định danh chuẩn 2 cách: <strong>theo lô</strong> (vật tư tiêu hao, không gắn người giữ) và <strong>đơn chiếc</strong> (số seri nhà sản xuất hoặc mã tự sinh).
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="portal-footer">
+    <div class="portal-footer-inner">
+      <span><strong>ERP CORE · Kho &amp; Tài sản</strong> · Cổng vận hành tương tác (chạy offline)</span>
+      <span>Giao diện gọn mặc định · Chi tiết đối chiếu xem trong tài liệu bàn giao</span>
+    </div>
+  </footer>
+
+  <!-- Modal: Chú thích nhãn & Phạm vi -->
+  <div class="backdrop" id="legendBackdrop" role="dialog" aria-modal="true" aria-labelledby="legendTitle" onclick="if(event.target===this) closeLegendModal()">
+    <div class="modal" onclick="event.stopPropagation()">
+      <div class="modal-head">
+        <div>
+          <div class="modal-title" id="legendTitle">Chú thích nhãn đối chiếu &amp; phạm vi</div>
+          <div class="modal-sub">Chỉ hiển thị khi bật chế độ so sánh AS-IS vs TO-BE</div>
+        </div>
+        <button type="button" class="icon-btn" aria-label="Đóng" onclick="closeLegendModal()">✕</button>
+      </div>
+      <div class="modal-body">
+        <table class="legend-table">
+          <thead>
+            <tr>
+              <th style="width:140px;">Nhãn</th>
+              <th>Ý nghĩa áp dụng</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span class="sm-tag sm-kethua">[KẾ THỪA]</span></td>
+              <td>Giữ khung điều hướng, ngăn kéo, cách gom thiếu hàng hoặc cơ chế đối soát hiện có.</td>
+            </tr>
+            <tr>
+              <td><span class="sm-tag sm-sua">[SỬA]</span></td>
+              <td>Cập nhật quy tắc, tách trạng thái hoặc bổ sung bước kiểm tra.</td>
+            </tr>
+            <tr>
+              <td><span class="sm-tag sm-moi">[MỚI]</span></td>
+              <td>Màn hình, bộ kiểm soát quỹ, 9 loại đề xuất, thu hồi, xử lý sự cố và khóa kỳ.</td>
+            </tr>
+            <tr>
+              <td><span class="sm-tag sm-phase2">[PHASE 2]</span></td>
+              <td>Hạng mục mở rộng giai đoạn sau, hiển thị trước để thống nhất cấu trúc dữ liệu.</td>
+            </tr>
+            <tr>
+              <td><span class="sm-tag sm-po">[CHỜ PO CHỐT]</span></td>
+              <td>Chính sách nghiệp vụ cần xác nhận chính thức trước khi triển khai.</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="section-title">Phạm vi giai đoạn hiện tại vs giai đoạn sau</div>
+        <div class="boundary-grid">
+          <div class="boundary-card">
+            <h4>Giai đoạn hiện tại</h4>
+            <ul>
+              <li>Mô hình 2 cấp (kho trung tâm &amp; đại lý khu vực), tắt chuyển ngang giữa các đại lý.</li>
+              <li>Tách 3 nhóm vật lý (hàng bán, quà tặng, tài sản nội bộ) và sổ gói số.</li>
+              <li>Định danh theo lô và đơn chiếc (số seri hoặc mã tự sinh).</li>
+              <li>Kiểm kê ghi sổ trực tiếp trên biên bản, không sinh phiếu điều chỉnh phụ.</li>
+            </ul>
+          </div>
+          <div class="boundary-card">
+            <h4>Giai đoạn mở rộng</h4>
+            <ul>
+              <li>Chuyển đổi mục đích 6 hướng kèm định giá lại tài sản cũ.</li>
+              <li>Quản lý hàng ký gửi theo bên sở hữu tách biệt khỏi quà tặng.</li>
+              <li>Tự động nhả giữ chỗ cho đơn chờ xác nhận quá hạn.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="note-box">
+          <strong>Mẹo xem bản demo:</strong> Trong từng phân hệ, dùng bộ chuyển dữ liệu mẫu / trống / lỗi và nút chuyển chế độ so sánh trên thanh trên cùng. Nút quay lại cổng nằm ở cuối thanh điều hướng trái.
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="action-btn primary" onclick="closeLegendModal()">Đã hiểu</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Drawer: Kịch bản demo -->
+  <div class="backdrop drawer-right" id="demoBackdrop" role="dialog" aria-modal="true" aria-labelledby="demoTitle" onclick="if(event.target===this) closeDemoDrawer()">
+    <div class="demo-drawer" onclick="event.stopPropagation()">
+      <div class="modal-head">
+        <div>
+          <div class="modal-title" id="demoTitle">Kịch bản demo · 4 luồng vận hành</div>
+          <div class="modal-sub">Bấm “Mở màn này →” để nhảy thẳng đúng vai trò và màn hình tương ứng.</div>
+        </div>
+        <button type="button" class="icon-btn" aria-label="Đóng" onclick="closeDemoDrawer()">✕</button>
+      </div>
+      <div class="demo-body">
+        <p class="demo-sync-note">Mỗi phân hệ có bộ dữ liệu mẫu riêng; khi demo chéo giữa kho trung tâm và đại lý, nên đối chiếu lại trạng thái sau mỗi thao tác.</p>
+
+        <div class="flow-card">
+          <div class="flow-head">
+            <span class="flow-pill">Kịch bản 1 · Nhập kho</span>
+            <span class="sm-tag sm-moi">Kho trung tâm · Màn 3</span>
+          </div>
+          <div class="flow-title">Tạo phiếu nhập &amp; kiểm tra ràng buộc</div>
+          <ul class="flow-list">
+            <li>Chặn gửi duyệt nếu chưa sinh mã định danh hoặc thiếu số seri bắt buộc.</li>
+            <li>Phiếu đã ghi sổ khóa sửa/xóa/hủy; phiếu bị từ chối cho mở sửa lại hoặc hủy.</li>
+          </ul>
+          <div class="flow-actions">
+            <a class="action-btn primary" href="./cap0_part_a_wireframe.html#s3">Mở màn này →</a>
+          </div>
+        </div>
+
+        <div class="flow-card">
+          <div class="flow-head">
+            <span class="flow-pill">Kịch bản 2 · Đơn hàng</span>
+            <span class="sm-tag sm-sua">Kho trung tâm · Màn 4</span>
+          </div>
+          <div class="flow-title">Đơn thiếu hàng &amp; khóa hủy sau xuất</div>
+          <ul class="flow-list">
+            <li>Đơn thiếu tồn chuyển sang danh sách chờ bổ sung để giữ hàng hoặc cấp bù.</li>
+            <li>Tách thao tác kinh doanh và thủ kho; đơn đã xuất kho khóa hủy.</li>
+          </ul>
+          <div class="flow-actions">
+            <a class="action-btn primary" href="./cap0_part_a_wireframe.html#s4">Mở màn này →</a>
+          </div>
+        </div>
+
+        <div class="flow-card">
+          <div class="flow-head">
+            <span class="flow-pill">Kịch bản 3 · Cấp hàng</span>
+            <span class="sm-tag sm-moi">Kho đại lý · Màn 2</span>
+          </div>
+          <div class="flow-title">Kiểm nhận hàng giao &amp; xử lý lệch/hỏng</div>
+          <ul class="flow-list">
+            <li>Kiểm nhận giới hạn tổng tốt + hỏng không vượt quá số lượng đã xuất.</li>
+            <li>Lô có lệch/hỏng giữ ở trạng thái chờ xử lý ngoại lệ và mở biên bản theo dõi.</li>
+          </ul>
+          <div class="flow-actions">
+            <a class="action-btn primary" href="./cap1_wireframe.html#c2">Mở màn này →</a>
+            <a class="action-btn" href="./cap0_part_a_wireframe.html#s6">Đối chiếu trung tâm →</a>
+          </div>
+        </div>
+
+        <div class="flow-card">
+          <div class="flow-head">
+            <span class="flow-pill">Kịch bản 4 · Tài sản &amp; Duyệt</span>
+            <span class="sm-tag sm-moi">NV/KT &amp; Kho trung tâm</span>
+          </div>
+          <div class="flow-title">Đề xuất 9 loại, mượn quá hạn &amp; duyệt 2 bước</div>
+          <ul class="flow-list">
+            <li>Lọc thiết bị mượn quá hạn, đổi biểu mẫu theo 9 loại đề xuất và kiểm tra chặn tự duyệt.</li>
+            <li>Kiểm kê ghi sổ trực tiếp trên biên bản; thu hồi nghỉ việc đối chiếu công nợ kế toán.</li>
+          </ul>
+          <div class="flow-actions">
+            <a class="action-btn primary" href="./nv_pheduyet_ketoan_wireframe.html#e2">Mở màn này →</a>
+            <a class="action-btn" href="./nv_pheduyet_ketoan_wireframe.html#a1">Hàng chờ duyệt →</a>
+            <a class="action-btn" href="./cap0_part_b_wireframe.html#s8">Tài sản &amp; Kiểm kê →</a>
+          </div>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="action-btn" onclick="closeDemoDrawer()">Đóng</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function setCompareMode(enabled) {
+      document.body.classList.toggle('compare-mode', Boolean(enabled));
+    }
+
+    function openLegendModal() {
+      const el = document.getElementById('legendBackdrop');
+      if (el) el.classList.add('show');
+    }
+
+    function closeLegendModal() {
+      const el = document.getElementById('legendBackdrop');
+      if (el) el.classList.remove('show');
+    }
+
+    function openDemoDrawer() {
+      const el = document.getElementById('demoBackdrop');
+      if (el) el.classList.add('show');
+    }
+
+    function closeDemoDrawer() {
+      const el = document.getElementById('demoBackdrop');
+      if (el) el.classList.remove('show');
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        closeLegendModal();
+        closeDemoDrawer();
+      }
+    });
+  </script>
+</body>
+</html>
