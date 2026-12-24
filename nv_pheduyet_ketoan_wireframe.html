@@ -1333,153 +1333,6 @@
       accent-color: var(--primary);
       cursor: pointer;
     }
-  
-    /* Clean UI Demo Menu, ? Rule Toggle & Sim Tools */
-    .demo-menu-wrap { position: relative; }
-    .demo-menu-btn {
-      display: inline-flex; align-items: center; gap: 6px;
-      height: 34px; padding: 0 12px; border-radius: 10px;
-      border: 1px solid var(--border-strong); background: #FFFFFF;
-      color: var(--text-secondary); font-size: 12px; font-weight: 600;
-      cursor: pointer; transition: all 0.15s ease; white-space: nowrap;
-    }
-    .demo-menu-btn:hover, .demo-menu-btn[aria-expanded="true"] {
-      border-color: var(--primary-border); color: var(--primary); background: var(--primary-soft);
-    }
-    .demo-menu-panel {
-      display: none; position: absolute; top: calc(100% + 8px); right: 0;
-      width: 300px; background: #FFFFFF; border: 1px solid var(--border);
-      border-radius: 14px; padding: 12px; z-index: 80;
-      box-shadow: 0 16px 40px -10px rgba(15, 23, 42, 0.22);
-    }
-    .demo-menu-panel.open { display: block; }
-    .demo-menu-section { padding: 8px 0; border-bottom: 1px solid var(--border); }
-    .demo-menu-section:first-child { padding-top: 2px; }
-    .demo-menu-label {
-      font-size: 10.5px; font-weight: 700; text-transform: uppercase;
-      letter-spacing: 0.04em; color: var(--text-muted); margin-bottom: 6px;
-    }
-    .demo-seg-full { width: 100%; display: flex; }
-    .demo-seg-full > button, .demo-seg-full > label {
-      flex: 1; justify-content: center; text-align: center; white-space: nowrap; font-size: 11px;
-    }
-    .demo-menu-check {
-      display: flex; align-items: center; gap: 8px;
-      font-size: 12px; font-weight: 500; color: var(--text-secondary); cursor: pointer;
-    }
-    .demo-menu-check input { accent-color: var(--primary); margin: 0; cursor: pointer; }
-    .demo-reset-btn {
-      width: 100%; padding: 7px 10px; border-radius: 9px;
-      border: 1px solid #FECDD3; background: #FFF1F2; color: #BE123C;
-      font-size: 12px; font-weight: 600; cursor: pointer;
-    }
-    .demo-reset-btn:hover { background: #FFE4E6; }
-    body:not(.show-sim-tools) .demo-only { display: none !important; }
-    .rule-compact { display: none !important; }
-    .rule-compact.rule-open {
-      display: flex !important; align-items: flex-start !important;
-      padding: 10px 14px !important; margin-bottom: 14px !important;
-    }
-    .rule-compact.rule-open .banner-body,
-    .rule-compact.rule-open > .rule-text-wrap {
-      white-space: normal !important; overflow: visible !important; text-overflow: clip !important;
-    }
-    .rule-help-btn {
-      display: inline-flex; align-items: center; justify-content: center;
-      width: 22px; height: 22px; border-radius: 9999px;
-      border: 1px solid var(--border-strong); background: #FFFFFF;
-      color: var(--text-muted); font-size: 12px; font-weight: 700;
-      cursor: pointer; vertical-align: middle; transition: all 0.15s ease;
-      padding: 0; line-height: 1; flex-shrink: 0;
-    }
-    .rule-help-btn:hover, .rule-help-btn.active {
-      border-color: var(--primary); background: var(--primary-soft); color: var(--primary);
-    }
-
-  
-    /* UPGRADE_DEMO_UX_STEP2_CSS */
-    .topbar-left .role-pill { display: none !important; }
-    .role-switch-wrap { position: relative; }
-    .role-switch-btn {
-      display: inline-flex; align-items: center; gap: 7px;
-      height: 34px; padding: 0 12px; border-radius: 9999px;
-      border: 1px solid var(--primary-border); background: var(--primary-soft);
-      color: var(--primary); font-size: 12px; font-weight: 600;
-      cursor: pointer; white-space: nowrap; transition: all 0.15s ease;
-    }
-    .role-switch-btn:hover, .role-switch-btn[aria-expanded="true"] {
-      background: #E0E7FF; border-color: #A5B4FC;
-    }
-    .role-switch-menu {
-      display: none; position: absolute; top: calc(100% + 8px); right: 0;
-      width: 280px; background: #FFFFFF; border: 1px solid var(--border);
-      border-radius: 14px; padding: 6px; z-index: 90;
-      box-shadow: 0 16px 40px -10px rgba(15, 23, 42, 0.22);
-    }
-    .role-switch-menu.open { display: block; }
-    .role-switch-item {
-      width: 100%; border: 0; background: transparent; color: var(--text-secondary);
-      text-align: left; padding: 8px 10px; border-radius: 9px;
-      display: flex; align-items: center; justify-content: space-between; gap: 8px;
-      cursor: pointer; font-family: inherit; font-size: 12.5px; transition: background 0.14s ease;
-    }
-    .role-switch-item:hover { background: var(--surface-alt); color: var(--text); }
-    .role-switch-item.active { background: var(--primary-soft); color: var(--primary); font-weight: 600; }
-    .role-switch-sub { display: block; font-size: 11px; font-weight: 400; color: var(--text-muted); margin-top: 1px; }
-
-    .quick-create-wrap { position: relative; padding: 12px 12px 6px; flex-shrink: 0; }
-    .quick-create-btn {
-      width: 100%; height: 38px; border: 0; border-radius: 11px;
-      background: var(--primary-gradient); color: #FFFFFF;
-      font-family: inherit; font-size: 13px; font-weight: 700;
-      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-      cursor: pointer; box-shadow: 0 3px 10px rgba(79, 70, 229, 0.25);
-      transition: filter 0.15s ease;
-    }
-    .quick-create-btn:hover { filter: brightness(0.95); }
-    .quick-create-menu {
-      display: none; position: absolute; top: calc(100% + 2px); left: 12px; right: 12px;
-      background: #FFFFFF; border: 1px solid var(--border); border-radius: 12px;
-      padding: 6px; z-index: 95;
-      box-shadow: 0 16px 36px -8px rgba(15, 23, 42, 0.22);
-    }
-    .quick-create-menu.open { display: block; }
-    .quick-create-item {
-      width: 100%; border: 0; background: transparent; color: var(--text-secondary);
-      text-align: left; padding: 8px 10px; border-radius: 8px;
-      display: flex; align-items: center; justify-content: space-between;
-      font-family: inherit; font-size: 12.5px; font-weight: 500; cursor: pointer;
-    }
-    .quick-create-item:hover { background: var(--primary-soft); color: var(--primary); }
-
-    .today-strip { margin-bottom: 16px; }
-    .today-strip-title {
-      font-size: 12px; font-weight: 700; text-transform: uppercase;
-      letter-spacing: 0.04em; color: var(--text-muted); margin-bottom: 8px;
-    }
-    .today-grid {
-      display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px;
-    }
-    .today-card {
-      border: 1px solid var(--border); background: #FFFFFF;
-      border-radius: 14px; padding: 12px 15px; text-align: left;
-      cursor: pointer; transition: all 0.15s ease; font-family: inherit;
-      box-shadow: var(--shadow-sm); display: flex; flex-direction: column; gap: 3px;
-    }
-    .today-card:hover {
-      border-color: var(--primary-border); background: #F8FAFF;
-      transform: translateY(-1px);
-    }
-    .today-card.tone-red { border-left: 3px solid #E11D48; }
-    .today-card.tone-amber { border-left: 3px solid #D97706; }
-    .today-card.tone-blue { border-left: 3px solid #4F46E5; }
-    .today-card.tone-green { border-left: 3px solid #059669; }
-    .today-label { font-size: 12px; font-weight: 600; color: var(--text-secondary); }
-    .today-num { font-size: 22px; font-weight: 800; color: var(--text); font-variant-numeric: tabular-nums; line-height: 1.2; }
-    .today-hint { font-size: 11px; color: var(--primary); font-weight: 600; margin-top: 2px; }
-    @media (max-width: 1000px) { .today-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-    @media (max-width: 560px) { .today-grid { grid-template-columns: 1fr; } }
-
   </style>
 </head>
 <script src="./shared_state.js"></script>
@@ -1490,15 +1343,11 @@
       <div class="brand">
         <div class="brand-logo">EC</div>
         <div>
-          <div class="brand-title">ERP CORE</div>
-          <div class="brand-sub">Nhân viên &amp; Kế toán</div>
+          <div class="brand-title">ERP CORE — Kho TO-BE</div>
+          <div class="brand-sub">NV Nội bộ &amp; Duyệt / KT · Menu 7 nhóm</div>
         </div>
       </div>
 
-      <div class="quick-create-wrap" id="quickCreateWrap">
-        <button type="button" class="quick-create-btn" id="quickCreateBtn" aria-expanded="false" onclick="toggleQuickCreate(event)">+ Tạo nhanh</button>
-        <div class="quick-create-menu" id="quickCreateMenu" onclick="event.stopPropagation()"></div>
-      </div>
       <nav class="nav-list" id="sidebarNavEmp"></nav>
       <nav class="nav-list" id="sidebarNavApp" style="display:none;"></nav>
 
@@ -1513,46 +1362,17 @@
           <span class="badge b-blue" id="topbarScopeBadge">Custody &amp; HRM Sync</span>
         </div>
         <div class="topbar-controls">
-          <div class="role-switch-wrap" id="roleSwitchWrap">
-            <button type="button" class="role-switch-btn" id="roleSwitchBtn" aria-expanded="false" onclick="toggleRoleMenu(event)">
-              <span id="roleSwitchLabel">Vai trò</span>
-              <span style="font-size:10px;opacity:.75;">▾</span>
-            </button>
-            <div class="role-switch-menu" id="roleSwitchMenu" onclick="event.stopPropagation()"></div>
+          <div class="seg-control" title="Chuyển trạng thái hiển thị toàn cục để kiểm thử">
+            <button id="modeNormal" class="active" onclick="setViewMode('normal')">Dữ liệu mẫu</button>
+            <button id="modeEmpty" onclick="setViewMode('empty')">Empty State</button>
+            <button id="modeError" class="err" onclick="setViewMode('error')">Error State</button>
           </div>
-          <div class="demo-menu-wrap" id="demoMenuWrap">
-            <button type="button" class="demo-menu-btn" id="demoMenuBtn" aria-expanded="false" onclick="toggleDemoMenu(event)">
-              Tùy chọn demo <span style="font-size:10px;opacity:.75;">▾</span>
-            </button>
-            <div class="demo-menu-panel" id="demoMenuPanel" onclick="event.stopPropagation()">
-              <div class="demo-menu-section">
-                <div class="demo-menu-label">Trạng thái dữ liệu</div>
-                <div class="seg-control demo-seg-full">
-                  <button id="modeNormal" class="active" onclick="setViewMode('normal')">Mẫu</button>
-                  <button id="modeEmpty" onclick="setViewMode('empty')">Trống</button>
-                  <button id="modeError" class="err" onclick="setViewMode('error')">Lỗi tải</button>
-                </div>
-              </div>
-              <div class="demo-menu-section">
-                <div class="demo-menu-label">Chế độ hiển thị</div>
-                <div class="seg-control sm-mode-pill demo-seg-full" role="group" aria-label="Chế độ hiển thị nhãn">
-                  <button type="button" id="btnModeClean" class="active" onclick="toggleSmTags(false)">App gọn</button>
-                  <label class="seg-pill-check" id="btnModeCompare" title="Bật/tắt nhãn đối chiếu AS-IS và TO-BE">
-                    <input type="checkbox" id="toggleTags" onchange="toggleSmTags(this.checked)" />
-                    <span>So sánh AS-IS / TO-BE</span>
-                  </label>
-                </div>
-              </div>
-              <div class="demo-menu-section">
-                <label class="demo-menu-check">
-                  <input type="checkbox" id="toggleSimTools" onchange="toggleSimTools(this.checked)" />
-                  <span>Hiện nút giả lập tình huống lỗi</span>
-                </label>
-              </div>
-              <div class="demo-menu-section" style="border-bottom:0;padding-bottom:2px;">
-                <button type="button" class="demo-reset-btn" onclick="resetDemoData()">Khôi phục dữ liệu mẫu</button>
-              </div>
-            </div>
+          <div class="seg-control sm-mode-pill" role="group" aria-label="Chế độ hiển thị nhãn Sitemap">
+            <button type="button" id="btnModeClean" class="active" onclick="toggleSmTags(false)">Mặc định: App gọn</button>
+            <label class="seg-pill-check" id="btnModeCompare" title="Bật/tắt nhãn đối chiếu [KẾ THỪA] [SỬA] [MỚI] [PHASE 2] [CHỜ PO CHỐT]">
+              <input type="checkbox" id="toggleTags" onchange="toggleSmTags(this.checked)" />
+              <span>So sánh AS-IS vs TO-BE</span>
+            </label>
           </div>
         </div>
       </header>
@@ -1571,84 +1391,6 @@
   <div class="toast-stack" id="toastStack"></div>
 
   <script>
-
-    function uiStatusText(st) {
-      const m = {
-        DRAFT: 'Nháp', SUBMITTED: 'Chờ duyệt', CONFIRMED: 'Đã xác nhận',
-        APPROVED: 'Đã duyệt', POSTED: 'Đã ghi sổ', COMPLETED: 'Hoàn tất',
-        REJECTED: 'Từ chối', CANCELLED: 'Đã hủy', PENDING_CONFIRM: 'Chờ xác nhận',
-        PENDING_OLD_APPROVAL: 'Chờ người giữ cũ duyệt', PENDING_SIGN: 'Chờ ký',
-        WAITING_STOCK: 'Thiếu tồn', HANDOVER_PENDING: 'Chờ bàn giao',
-        WAITING_CONFIRM: 'Chờ xác nhận hoàn tất', WAITING_ACCOUNTING: 'Chờ kế toán',
-        SHIPPED: 'Đã xuất kho', IN_STOCK: 'Trong kho', IN_TRANSIT: 'Đang vận chuyển',
-        IN_USE: 'Đang sử dụng', BORROWED: 'Đang mượn', IN_MAINTENANCE: 'Đang bảo trì',
-        QUARANTINE: 'Đang cách ly', SOLD: 'Đã bán', GIFTED: 'Đã tặng',
-        DISPOSED: 'Đã thanh lý', LOST: 'Thất lạc', ACTIVE: 'Đang hiệu lực',
-        AVAILABLE: 'Khả dụng', ISSUED: 'Đã cấp', EXPIRED: 'Hết hạn',
-        REVOKED: 'Đã thu hồi', EXCEPTION_HOLD: 'Tạm giữ ngoại lệ',
-        PARTIALLY_RECEIVED: 'Nhận một phần', PARTIALLY_RETURNED: 'Trả một phần',
-        PENDING_RETURN: 'Chờ thu hồi', OVERDUE: 'Quá hạn',
-        NO_ASSET_DEBT: 'Không nợ tài sản', OPEN: 'Đang mở',
-        RESOLVED: 'Đã xử lý', CLOSED: 'Đã đóng', NO_CONTRACT: 'Không yêu cầu HĐ',
-        WET_INK: 'Ký giấy', ONLINE: 'Ký điện tử'
-      };
-      return m[st] || st;
-    }
-    function uiIssueTypeText(t) {
-      return ({ WARRANTY: 'Bảo hành', EXCHANGE: 'Đổi trả', RECALL: 'Thu hồi', LOST: 'Báo mất' })[t] || t;
-    }
-    function uiDocTypeText(t) {
-      return ({
-        OPENING_BALANCE: 'Tồn đầu kỳ', PURCHASE: 'Nhập kho', ISSUE: 'Xuất điều chuyển',
-        TRANSFER: 'Điều chuyển', SALE: 'Xuất bán', GIFT_ISSUE: 'Xuất quà',
-        RETURN: 'Hoàn trả', DAMAGE: 'Hư hỏng', COUNT: 'Kiểm kê',
-        RECLASSIFICATION: 'Chuyển mục đích', REVERSAL: 'Chứng từ đảo'
-      })[t] || t;
-    }
-    function uiBundleText(b) {
-      return ({ WITH_USB: 'Kèm USB', WITHOUT_USB: 'Không kèm USB', REPLACE_USB: 'Đổi USB' })[b] || b;
-    }
-    function uiExTypeText(t) {
-      return ({ 'PARTIAL + DAMAGED': 'Thiếu & hư hỏng', PARTIAL: 'Thiếu hàng', DAMAGED: 'Hư hỏng' })[t] || t;
-    }
-    function uiContractText(c) {
-      return ({ DRAFT: 'Nháp', PENDING_SIGN: 'Chờ ký', ACTIVE: 'Đang hiệu lực', NO_CONTRACT: 'Không yêu cầu HĐ' })[c] || c;
-    }
-    function uiExStatusText(s) {
-      return ({ '-': 'Không có', OPEN: 'Đang mở', RESOLVED: 'Đã xử lý', CLOSED: 'Đã đóng' })[s] || s;
-    }
-    function toggleDemoMenu(e) {
-      if (e) e.stopPropagation();
-      const panel = document.getElementById('demoMenuPanel');
-      const btn = document.getElementById('demoMenuBtn');
-      if (!panel || !btn) return;
-      const open = panel.classList.toggle('open');
-      btn.setAttribute('aria-expanded', String(open));
-    }
-    function closeDemoMenu() {
-      const panel = document.getElementById('demoMenuPanel');
-      const btn = document.getElementById('demoMenuBtn');
-      if (panel) panel.classList.remove('open');
-      if (btn) btn.setAttribute('aria-expanded', 'false');
-    }
-    function toggleSimTools(enabled) {
-      document.body.classList.toggle('show-sim-tools', Boolean(enabled));
-    }
-    function resetDemoData() {
-      closeDemoMenu();
-      if (window.ErpSharedState && typeof window.ErpSharedState.resetMockState === 'function') {
-        window.ErpSharedState.resetMockState();
-      }
-      location.reload();
-    }
-    document.addEventListener('click', function (e) {
-      const wrap = document.getElementById('demoMenuWrap');
-      if (wrap && !wrap.contains(e.target)) closeDemoMenu();
-    });
-    document.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape') closeDemoMenu();
-    });
-
     /* =====================================================================
        ERP CORE — ĐỢT 4: NHÂN VIÊN NỘI BỘ & NGƯỜI PHÊ DUYỆT / KẾ TOÁN
        Bám 100% 04_Output/SITEMAP_KHO_TO_BE_CHUAN_DGNL_MASTER.mm (Role 4 & 5)
@@ -1727,7 +1469,7 @@
       return `<span class="badge ${cls}">${esc(txt)}</span>`;
     }
 
-    // ---------- 9 loại yêu cầu Kho tài sản nội bộ ----------
+    // ---------- 9 loại yêu cầu Kho tài sản nội bộ (WF-11 mở rộng) ----------
     const WF11_TYPES = [
       { code: 'ISSUE_ASSET', label: 'Cấp phát tài sản', short: 'Cấp phát TS', badge: 'b-blue', tier: 'Cấp 1: Quản lý trực tiếp' },
       { code: 'ISSUE_SUPPLY', label: 'Cấp phát vật tư', short: 'Vật tư tiêu hao', badge: 'b-gray', tier: 'Cấp 1: Quản lý trực tiếp' },
@@ -1956,7 +1698,7 @@
           originalValue: 24500000,
           timeline: [
             { date: '12/05/2025 10:15', event: 'Bàn giao cấp mới (WF-04 / AR-2025-0041)', note: 'Lê Hoàng Nam đã xác nhận nhận thực tế — gắn Custody.' },
-            { date: '10/11/2025 14:20', event: 'Kiểm kê định kỳ Q4/2025', note: 'Trạng thái thực tế: Tốt — khớp sổ.' }
+            { date: '10/11/2025 14:20', event: 'Kiểm kê định kỳ Q4/2025 (WF-09)', note: 'Trạng thái thực tế: Tốt — khớp sổ.' }
           ]
         },
         {
@@ -1977,7 +1719,7 @@
           wf08Flag: '',
           originalValue: 6400000,
           timeline: [
-            { date: '18/08/2024 09:30', event: 'Bàn giao cấp mới', note: 'Không có Serial NSX — hệ thống tự sinh mã TS-MON-2024-0102.' }
+            { date: '18/08/2024 09:30', event: 'Bàn giao cấp mới (WF-04)', note: 'Không có Serial NSX — hệ thống tự sinh mã TS-MON-2024-0102.' }
           ]
         },
         {
@@ -1998,8 +1740,8 @@
           wf08Flag: '',
           originalValue: 850000,
           timeline: [
-            { date: '03/02/2025 11:00', event: 'Bàn giao cấp mới', note: 'Đã ánh xạ USB Token nội bộ.' },
-            { date: '11/04/2026 09:05', event: 'Mở phiếu sự cố INC-2026-028', note: 'Bộ phận kỹ thuật đang kiểm tra cổng tiếp xúc.' }
+            { date: '03/02/2025 11:00', event: 'Bàn giao cấp mới (WF-04)', note: 'Đã ánh xạ USB Token nội bộ.' },
+            { date: '11/04/2026 09:05', event: 'Mở phiếu sự cố INC-2026-028 (WF-12)', note: 'Bộ phận kỹ thuật đang kiểm tra cổng tiếp xúc.' }
           ]
         },
         {
@@ -2020,7 +1762,7 @@
           wf08Flag: 'Có mục liên quan hồ sơ thu hồi REC-2026-005 (hạn 20/04/2026)',
           originalValue: 690000,
           timeline: [
-            { date: '10/06/2024 08:45', event: 'Bàn giao cấp mới', note: 'Gắn Custody NV-0102.' },
+            { date: '10/06/2024 08:45', event: 'Bàn giao cấp mới (WF-04)', note: 'Gắn Custody NV-0102.' },
             { date: '12/04/2026 15:10', event: 'Lên lịch thu hồi phụ kiện', note: 'Đưa vào danh sách chờ thu hồi kiểm tra.' }
           ]
         },
@@ -2045,7 +1787,7 @@
           wf08Flag: '',
           originalValue: 13800000,
           timeline: [
-            { date: '01/04/2026 08:30', event: 'Xuất cho mượn', note: 'Ngày hẹn trả: 10/04/2026 — đang quá hạn OVERDUE.' }
+            { date: '01/04/2026 08:30', event: 'Xuất cho mượn (WF-11 → WF-04)', note: 'Ngày hẹn trả: 10/04/2026 — đang quá hạn OVERDUE.' }
           ]
         },
         {
@@ -2069,7 +1811,7 @@
           wf08Flag: '',
           originalValue: 4950000,
           timeline: [
-            { date: '12/04/2026 14:00', event: 'Xuất cho mượn', note: 'Ngày hẹn trả: 25/04/2026 (còn hạn).' }
+            { date: '12/04/2026 14:00', event: 'Xuất cho mượn (WF-11 → WF-04)', note: 'Ngày hẹn trả: 25/04/2026 (còn hạn).' }
           ]
         }
       ],
@@ -2089,7 +1831,7 @@
       ],
       // Danh mục loại thiết bị hợp lệ cho WF-11 (đã tự lọc ẩn IN_USE / QUARANTINE)
       assetCatalogForRequest: [
-        { code: 'GRP-LAP-DEV', name: 'Laptop Dev 16GB RAM (Cấp mới)', fund: 'internal', availableQty: 3, quotaNote: '1 máy / NV (Định mức)' },
+        { code: 'GRP-LAP-DEV', name: 'Laptop Dev 16GB RAM (Cấp mới)', fund: 'internal', availableQty: 3, quotaNote: '1 máy / NV (Định mức [CHỜ PO CHỐT])' },
         { code: 'GRP-MON-24', name: 'Màn hình văn phòng 24" Full HD', fund: 'internal', availableQty: 5, quotaNote: 'Tối đa 2 màn / Kỹ sư IT' },
         { code: 'GRP-DOCK-C', name: 'Docking Station USB-C đa cổng', fund: 'internal', availableQty: 0, quotaNote: 'Hết tồn quỹ internal — sẽ vào WAITING_STOCK' },
         { code: 'GRP-CHAIR', name: 'Ghế công thái học Ergonomic', fund: 'internal', availableQty: 2, quotaNote: 'Theo đề xuất Trưởng phòng' },
@@ -2124,7 +1866,7 @@
           tierNote: 'Cấp 1: QL trực tiếp (HRM)',
           status: 'WAITING_STOCK',
           handoverRef: '',
-          stockCheck: 'Thiếu tồn quỹ internal (Tồn khả dụng: 0) — đang chờ bổ sung qua WF-01 / WF-05',
+          stockCheck: 'Thiếu tồn quỹ internal (Tồn khả dụng: 0) — đang chờ bổ sung qua WF-01 / WF-05 [PHASE 2]',
           note: 'Tự động tạo tín hiệu báo Hành chính / Mua hàng bổ sung kho.'
         },
         {
@@ -2199,8 +1941,8 @@
           vendorSuggest: 'Công ty CP Phân phối ICT Việt Nam',
           neededDate: '30/04/2026',
           purpose: 'Mở rộng hạ tầng mạng lab triển khai ERP CORE',
-          approver: 'Nguyễn Đức Anh (NV-0018) → Kế toán ngân sách',
-          tierNote: 'Cấp 1 HRM → Cấp 2 Ngân sách / Kế toán',
+          approver: 'Nguyễn Đức Anh (NV-0018) → Kế toán ngân sách [CHỜ PO CHỐT]',
+          tierNote: 'Cấp 1 HRM → Cấp 2 Ngân sách / Kế toán [CHỜ PO CHỐT]',
           status: 'SUBMITTED',
           handoverRef: '',
           stockCheck: 'Chờ duyệt mua sắm & nối WF-01 internal khi hàng về',
@@ -2254,7 +1996,7 @@
           tierNote: 'Cấp 1: QL trực tiếp (HRM) → Hành chính xử lý',
           status: 'SUBMITTED',
           handoverRef: '',
-          stockCheck: 'Ticket hành chính — KHÔNG biến động tồn kho',
+          stockCheck: 'Ticket hành chính — KHÔNG biến động tồn kho [CHỜ PO CHỐT]',
           note: ''
         }
       ],
@@ -2262,7 +2004,7 @@
       pendingReceives: [
         {
           id: 'AT-2026-009',
-          type: 'Cấp phát mới',
+          type: 'Cấp phát mới (WF-11 → WF-04)',
           refReq: 'AR-2026-021',
           assetCode: 'TS-MON-2026-0045',
           serial: 'Không Serial NSX (Tự sinh)',
@@ -2275,7 +2017,7 @@
         },
         {
           id: 'AT-2026-010',
-          type: 'Nhận điều chuyển nội bộ',
+          type: 'Nhận điều chuyển nội bộ (WF-04)',
           refReq: '—',
           assetCode: 'TS-TAB-2025-0011',
           serial: 'SN-IPAD-99104',
@@ -2290,7 +2032,7 @@
       pendingOldApprovals: [
         {
           id: 'AT-2026-011',
-          type: 'Điều chuyển nội bộ đi',
+          type: 'Điều chuyển nội bộ đi (WF-04)',
           assetCode: 'TS-MON-2024-0102',
           serial: 'Không Serial NSX (Tự sinh)',
           assetName: 'Màn hình Dell UltraSharp U2424H 24"',
@@ -2390,7 +2132,7 @@
           status: 'COMPLETED'
         }
       ],
-      // Cụm 2 — Màn 5: Hàng chờ phê duyệt tập trung
+      // Cụm 2 — Màn 5: Hàng chờ phê duyệt tập trung (Maker–Checker)
       approvals: [
         {
           id: 'GR-2026-041',
@@ -2451,7 +2193,7 @@
         {
           id: 'CONV-2026-003',
           wf: 'WF-05',
-          wfLabel: 'WF-05 · Chuyển đổi mục đích',
+          wfLabel: 'WF-05 · Chuyển đổi mục đích [PHASE 2]',
           phase2: true,
           wh: 'WH-ROOT-00',
           fund: 'MULTI',
@@ -2461,7 +2203,7 @@
           summary: 'Thanh lý chuyển quỹ internal → sale: 1 Laptop cũ định giá lại 9.500.000 ₫',
           amount: 9500000,
           status: 'SUBMITTED',
-          stepLabel: '1 cấp: Chờ phê duyệt định giá lại & đóng Hồ sơ TS',
+          stepLabel: '1 cấp [PHASE 2]: Chờ phê duyệt định giá lại & đóng Hồ sơ TS',
           items: [
             { sku: 'TS-LAP-2022-0019', name: 'Laptop Dell Latitude 5420 (Cũ)', idMethod: 'Đơn chiếc', qty: 1, note: 'Giá trị khai báo lại: 9.500.000 ₫ (nguyên giá 22.000.000 ₫)' }
           ],
@@ -2485,12 +2227,12 @@
             { sku: 'SKU-QT-AOMUA', name: 'Áo mưa thương hiệu ERP CORE', idMethod: 'Theo lô', qty: -2, note: 'Thiếu 2 chiếc (sổ 100, thực tế 98)' },
             { sku: 'TS-MON-2024-0088', name: 'Màn hình Dell 24" (Hỏng)', idMethod: 'Đơn chiếc', qty: 1, note: 'Trạng thái thực tế: Hỏng → đẩy thẳng QUARANTINE' }
           ],
-          impact: 'Ghi sổ TRỰC TIẾP trên chính biên bản kiểm kê STK-2026-012, đẩy hàng hỏng vào QUARANTINE & cập nhật Hồ sơ Tài sản. KHÔNG tạo phiếu điều chỉnh con.'
+          impact: 'Ghi sổ TRỰC TIẾP trên chính biên bản kiểm kê STK-2026-012 (POSTED), đẩy hàng hỏng vào QUARANTINE & cập nhật Hồ sơ Tài sản. KHÔNG tạo phiếu điều chỉnh con.'
         },
         {
           id: 'REV-2026-004',
           wf: 'WF-10',
-          wfLabel: 'WF-10 · Chứng từ đảo',
+          wfLabel: 'WF-10 · Chứng từ đảo (REVERSAL)',
           wh: 'WH-ROOT-00',
           fund: 'sale',
           mode: '1 cấp',
@@ -2499,11 +2241,11 @@
           summary: 'Đảo chứng từ xuất nhầm ref: PX-2026-0192 (Posting Date: 14/04/2026 — kỳ đang mở)',
           amount: 3400000,
           status: 'SUBMITTED',
-          stepLabel: '1 cấp: Chờ duyệt chứng từ đảo (ngày ghi sổ thuộc kỳ mở)',
+          stepLabel: '1 cấp: Chờ duyệt chứng từ đảo (posting_date thuộc kỳ mở)',
           items: [
-            { sku: 'SKU-TOK-STD', name: 'USB Token ERP CORE CA Tiêu chuẩn', idMethod: 'Đơn chiếc', qty: 10, note: 'chứng từ gốc = PX-2026-0192' }
+            { sku: 'SKU-TOK-STD', name: 'USB Token ERP CORE CA Tiêu chuẩn', idMethod: 'Đơn chiếc', qty: 10, note: 'reference_doc_id = PX-2026-0192' }
           ],
-          impact: 'Đảo ngược bút toán tồn kho của PX-2026-0192. Bị chặn tự động nếu ngày ghi sổ rơi vào kỳ đã khóa.'
+          impact: 'Đảo ngược bút toán tồn kho của PX-2026-0192. Bị chặn tự động nếu posting_date rơi vào kỳ đã khóa.'
         },
         {
           id: 'AR-2026-025',
@@ -2529,7 +2271,7 @@
           id: 'AR-2026-028',
           wf: 'WF-11',
           wf11Type: 'PROCUREMENT',
-          wf11Tier: 'Cấp 2: Ngân sách / Kế toán',
+          wf11Tier: 'Cấp 2: Ngân sách / Kế toán [CHỜ PO CHỐT]',
           wfLabel: 'WF-11 · Mua sắm tài sản',
           wh: 'WH-ROOT-00',
           fund: 'internal',
@@ -2540,7 +2282,7 @@
           amount: 14500000,
           status: 'CONFIRMED',
           confirmedBy: 'Nguyễn Đức Anh (NV-0018 · QL trực tiếp HRM — 13/04/2026 15:20)',
-          stepLabel: 'Đã qua Cấp 1 QL trực tiếp HRM → Chờ Cấp 2 duyệt ngân sách / Kế toán',
+          stepLabel: 'Đã qua Cấp 1 QL trực tiếp HRM → Chờ Cấp 2 duyệt ngân sách / Kế toán [CHỜ PO CHỐT]',
           budgetMeta: {
             budget: 14500000,
             specLink: 'https://cisco.com/cbs350-24t-4g',
@@ -2549,13 +2291,13 @@
           items: [
             { sku: 'DE-XUAT-MUA', name: 'Switch Cisco CBS350 24-Port Gigabit', idMethod: 'Đơn chiếc (sau nhập)', qty: 1, note: 'Dự toán 14.500.000 ₫ · Hàng về nối WF-01 internal' }
           ],
-          impact: 'Sau duyệt ngân sách / Kế toán: chuyển Mua hàng & nối phiếu nhập WF-01 quỹ internal.'
+          impact: 'Sau duyệt ngân sách / Kế toán [CHỜ PO CHỐT]: chuyển Mua hàng & nối phiếu nhập WF-01 quỹ internal.'
         },
         {
           id: 'AR-2026-032',
           wf: 'WF-11',
           wf11Type: 'REPAIR_MAINT',
-          wf11Tier: 'Cấp 2: Ngân sách / Kế toán',
+          wf11Tier: 'Cấp 2: Ngân sách / Kế toán [CHỜ PO CHỐT]',
           wfLabel: 'WF-11 · Sửa chữa có phí',
           wh: 'WH-ROOT-00',
           fund: 'internal',
@@ -2566,7 +2308,7 @@
           amount: 2800000,
           status: 'CONFIRMED',
           confirmedBy: 'Trưởng phòng QA (QL trực tiếp HRM — 14/04/2026 09:30)',
-          stepLabel: 'Đã qua Cấp 1 QL trực tiếp HRM → Chờ Cấp 2 duyệt chi phí sửa chữa / Kế toán',
+          stepLabel: 'Đã qua Cấp 1 QL trực tiếp HRM → Chờ Cấp 2 duyệt chi phí sửa chữa / Kế toán [CHỜ PO CHỐT]',
           items: [
             { sku: 'TS-LAP-2024-0033', name: 'Laptop Dell Latitude 5430', idMethod: 'Đơn chiếc', qty: 1, note: 'Hết bảo hành · Dự toán sửa 2.800.000 ₫' }
           ],
@@ -2620,10 +2362,10 @@
           mode: '1 cấp',
           createdBy: 'Trần Văn Minh',
           createdAt: '14/04/2026 10:45',
-          summary: 'Phiếu nhập văn phòng phẩm mẫu (kiểm thử chặn Kiểm soát 2 người)',
+          summary: 'Phiếu nhập văn phòng phẩm mẫu (kiểm thử chặn Maker–Checker)',
           amount: 1200000,
           status: 'SUBMITTED',
-          stepLabel: 'BỊ KHÓA DUYỆT — Người lập trùng Người phê duyệt',
+          stepLabel: 'BỊ KHÓA DUYỆT — Người lập trùng Người phê duyệt (Maker–Checker)',
           items: [
             { sku: 'SKU-VPP-01', name: 'Giấy in A4 & Mực in', idMethod: 'Theo lô', qty: 20, note: 'Minh họa chặn tự duyệt phiếu của chính mình' }
           ],
@@ -2765,22 +2507,22 @@
       ],
       // Cụm 2 — Màn 6 Tab 2: Báo cáo Giá vốn / Chi phí
       cogsRows: [
-        { wh: 'WH-ROOT-00', sku: 'SKU-TOK-PRO', name: 'USB Token ERP CORE CA Pro', fund: 'sale', openQty: 120, inQty: 50, outQty: 68, closeQty: 102, avgCost: 430000, outValue: 29240000, note: 'Giá vốn hàng bán' },
-        { wh: 'WH-C1-MB01', sku: 'SKU-TOK-STD', name: 'USB Token ERP CORE CA Tiêu chuẩn', fund: 'sale', openQty: 45, inQty: 30, outQty: 40, closeQty: 35, avgCost: 340000, outValue: 13600000, note: 'Giá vốn đại lý Cấp 1' },
-        { wh: 'WH-ROOT-00', sku: 'SKU-QT-BINH', name: 'Bình giữ nhiệt Lock&Lock', fund: 'gift', openQty: 100, inQty: 0, outQty: 30, closeQty: 70, avgCost: 180000, outValue: 5400000, note: 'Chi phí quà tặng' },
-        { wh: 'WH-ROOT-00', sku: 'SKU-QT-AOMUA', name: 'Áo mưa thương hiệu ERP CORE', fund: 'gift', openQty: 120, inQty: 0, outQty: 22, closeQty: 98, avgCost: 100000, outValue: 2200000, note: 'Chi phí quà tặng & lệch kiểm kê -2' },
-        { wh: 'WH-ROOT-00', sku: 'TS-LAP-5440', name: 'Laptop Dell Latitude 5440', fund: 'internal', openQty: 18, inQty: 2, outQty: 3, closeQty: 17, avgCost: 24500000, outValue: 73500000, note: 'Cấp phát / luân chuyển TS nội bộ' }
+        { wh: 'WH-ROOT-00', sku: 'SKU-TOK-PRO', name: 'USB Token ERP CORE CA Pro', fund: 'sale', openQty: 120, inQty: 50, outQty: 68, closeQty: 102, avgCost: 430000, outValue: 29240000, note: 'Giá vốn hàng bán (COGS)' },
+        { wh: 'WH-C1-MB01', sku: 'SKU-TOK-STD', name: 'USB Token ERP CORE CA Tiêu chuẩn', fund: 'sale', openQty: 45, inQty: 30, outQty: 40, closeQty: 35, avgCost: 340000, outValue: 13600000, note: 'Giá vốn đại lý Cấp 1 (COGS)' },
+        { wh: 'WH-ROOT-00', sku: 'SKU-QT-BINH', name: 'Bình giữ nhiệt Lock&Lock', fund: 'gift', openQty: 100, inQty: 0, outQty: 30, closeQty: 70, avgCost: 180000, outValue: 5400000, note: 'Chi phí quà tặng (WF-03)' },
+        { wh: 'WH-ROOT-00', sku: 'SKU-QT-AOMUA', name: 'Áo mưa thương hiệu ERP CORE', fund: 'gift', openQty: 120, inQty: 0, outQty: 22, closeQty: 98, avgCost: 100000, outValue: 2200000, note: 'Chi phí quà tặng & lệch kiểm kê -2 (WF-09 POSTED)' },
+        { wh: 'WH-ROOT-00', sku: 'TS-LAP-5440', name: 'Laptop Dell Latitude 5440', fund: 'internal', openQty: 18, inQty: 2, outQty: 3, closeQty: 17, avgCost: 24500000, outValue: 73500000, note: 'Cấp phát / luân chuyển TS nội bộ (WF-04/11)' }
       ],
       consignmentRows: [
-        { code: 'CS-2026-03-MB', partner: 'ĐL Miền Bắc (DL-MB01)', period: 'Tháng 03/2026', qtySold: 18, value: 6120000, status: 'CONFIRMED', ownerNote: 'Tách biệt quyền sở hữu đối tác (Phase 2)' },
+        { code: 'CS-2026-03-MB', partner: 'ĐL Miền Bắc (DL-MB01)', period: 'Tháng 03/2026', qtySold: 18, value: 6120000, status: 'CONFIRMED', ownerNote: 'AS-IS — chuẩn hóa owner_partner_id ở [PHASE 2]' },
         { code: 'CS-2026-03-MN', partner: 'ĐL Miền Nam (DL-MN02)', period: 'Tháng 03/2026', qtySold: 24, value: 8160000, status: 'POSTED', ownerNote: 'Tách biệt hoàn toàn khỏi quỹ Quà tặng (gift)' }
       ],
       // Cụm 2 — Màn 6 Tab 3: Kỳ kế toán & Đối soát Sổ cái
       reconciliations: [
         { item: 'Inventory Ledger ↔ Bảng tồn Balances', checked: '1.482 bút toán', status: 'MATCHED', diff: '0 ₫', note: 'Khớp tuyệt đối theo (Kho, SKU, Quỹ)' },
-        { item: 'Quỹ internal ↔ Hồ sơ Tài sản', checked: '214 tài sản Đơn chiếc', status: 'MATCHED', diff: '0 TS', note: 'Đủ mã Serial NSX hoặc TS-... tự sinh' },
+        { item: 'Quỹ internal ↔ Hồ sơ Tài sản (Asset Register)', checked: '214 tài sản Đơn chiếc', status: 'MATCHED', diff: '0 TS', note: 'Đủ mã Serial NSX hoặc TS-... tự sinh' },
         { item: 'Biên bản kiểm kê WF-09 POSTED ↔ Nhật ký biến động', checked: '12 biên bản', status: 'MATCHED', diff: '0 dòng', note: 'Ghi sổ trực tiếp trên biên bản kiểm kê POSTED' },
-        { item: 'Chứng từ đảo REVERSAL ↔ chứng từ gốc', checked: '4 chứng từ đảo', status: 'WARNING', diff: '1 chờ duyệt', note: 'REV-2026-004 đang nằm trong hàng chờ phê duyệt' }
+        { item: 'Chứng từ đảo REVERSAL ↔ reference_doc_id', checked: '4 chứng từ đảo', status: 'WARNING', diff: '1 chờ duyệt', note: 'REV-2026-004 đang nằm trong hàng chờ phê duyệt' }
       ],
       periods: [
         { code: '2026-02', label: 'Tháng 02/2026', range: '01/02/2026 – 28/02/2026', postedCount: 184, lockDate: '05/03/2026', lockedBy: 'Trần Văn Minh (NV-0005)', status: 'LOCKED', note: 'Đã chốt sổ cái & khóa ghi sổ lùi ngày.' },
@@ -2877,7 +2619,7 @@
                 <span class="nav-label">${n.label}</span>
                 <span class="nav-meta">${n.meta}</span>
               </span>
-              <span class="nav-ext-arrow" title="Tra cứu danh mục">↗</span>
+              <span class="nav-ext-arrow" title="Mở Danh mục Cấp 0 (${n.href})">↗</span>
             </a>`;
           }
           const badge = n.primary === false ? null : getScreenBadge(n.id);
@@ -2912,8 +2654,8 @@
       }
       if (foot) {
         foot.innerHTML = isApprover
-          ? `<div><strong>${CURRENT_APPROVER.id}</strong> · Khối Tài chính — Kế toán</div><a href="./index.html" class="sidebar-back-btn">← Đổi không gian làm việc</a>`
-          : `<div><strong>${CURRENT_EMP.id}</strong> · ${CURRENT_EMP.dept}</div><a href="./index.html" class="sidebar-back-btn">← Đổi không gian làm việc</a>`;
+          ? `<div><strong>${CURRENT_APPROVER.id}</strong> · Khối Tài chính — Kế toán</div><a href="./index.html" class="sidebar-back-btn">← Về Cổng chọn 4 Role</a>`
+          : `<div><strong>${CURRENT_EMP.id}</strong> · ${CURRENT_EMP.dept}</div><a href="./index.html" class="sidebar-back-btn">← Về Cổng chọn 4 Role</a>`;
       }
 
       document.getElementById('modeNormal')?.classList.toggle('active', STATE.viewMode === 'normal');
@@ -2999,7 +2741,7 @@
           <div class="card">
             <div class="toolbar">
               <div class="toolbar-left">
-                <input class="input" style="min-width:250px;" placeholder="Tìm mã TS-..., Serial NSX, tên thiết bị..." value="${esc(STATE.e1Search)}" oninput="STATE.e1Search=this.value; renderKeepFocus(this);" />
+                <input class="input" style="min-width:250px;" placeholder="Tìm mã TS-..., Serial NSX, tên thiết bị..." value="${esc(STATE.e1Search)}" oninput="STATE.e1Search=this.value; render();" />
                 <select class="select" onchange="STATE.e1Group=this.value; render();">
                   <option value="">Tất cả nhóm thiết bị</option>
                   <option value="Laptop" ${STATE.e1Group==='Laptop'?'selected':''}>Laptop</option>
@@ -3010,11 +2752,11 @@
                 </select>
                 <select id="e1StatusFilter" class="select" onchange="STATE.e1Status=this.value; render();">
                   <option value="">Tất cả trạng thái</option>
-                  <option value="IN_USE" ${STATE.e1Status==='IN_USE'?'selected':''}>Đang sử dụng</option>
-                  <option value="BORROWED" ${STATE.e1Status==='BORROWED'?'selected':''}>Đang mượn</option>
-                  <option value="OVERDUE" ${STATE.e1Status==='OVERDUE'?'selected':''}>Mượn quá hạn</option>
-                  <option value="IN_MAINTENANCE" ${STATE.e1Status==='IN_MAINTENANCE'?'selected':''}>Đang bảo trì</option>
-                  <option value="PENDING_RETURN" ${STATE.e1Status==='PENDING_RETURN'?'selected':''}>Chờ thu hồi</option>
+                  <option value="IN_USE" ${STATE.e1Status==='IN_USE'?'selected':''}>IN_USE (Đang sử dụng)</option>
+                  <option value="BORROWED" ${STATE.e1Status==='BORROWED'?'selected':''}>BORROWED (Đang mượn)</option>
+                  <option value="OVERDUE" ${STATE.e1Status==='OVERDUE'?'selected':''}>OVERDUE (Mượn quá hạn)</option>
+                  <option value="IN_MAINTENANCE" ${STATE.e1Status==='IN_MAINTENANCE'?'selected':''}>IN_MAINTENANCE (Bảo hành)</option>
+                  <option value="PENDING_RETURN" ${STATE.e1Status==='PENDING_RETURN'?'selected':''}>Chờ thu hồi (WF-08)</option>
                 </select>
               </div>
               <div class="toolbar-right">
@@ -3082,7 +2824,7 @@
       return `
         <div class="page-head">
           <div>
-            <div class="page-title">Tài sản đang giữ ${smTag('M', 'Màn hình mới cho Nhân viên nội bộ')}</div>
+            <div class="page-title">1. Tài sản đang giữ &amp; Lịch sử ${smTag('M', 'Màn hình mới cho Nhân viên nội bộ')}</div>
             <div class="page-sub">Danh sách thiết bị gắn Custody từ HRM (<code>IN_USE</code>, <code>BORROWED</code> kèm cảnh báo <code>OVERDUE</code>, <code>IN_MAINTENANCE</code>, chờ thu hồi). Phương thức định danh chuẩn: <strong>Đơn chiếc</strong> (dùng Serial NSX hoặc hệ thống tự sinh mã nội bộ <code>TS-...</code>).</div>
           </div>
         </div>
@@ -3114,7 +2856,7 @@
           ${a.status==='BORROWED' ? `
             <div class="callout ${a.isOverdue ? 'err' : 'warn'}" style="margin-bottom:14px;">
               <strong>Thông tin cho mượn:</strong> Ngày mượn <strong>${esc(a.borrowDate || a.handoverDate)}</strong> · Ngày hẹn trả <strong>${esc(a.dueDate || '-')}</strong>
-              ${a.isOverdue ? ' — <strong>ĐÃ QUÁ HẠN TRẢ</strong>. Vui lòng tạo phiếu Hoàn trả tài sản.' : ' — Còn hạn trả.'}
+              ${a.isOverdue ? ' — <strong>ĐÃ QUÁ HẠN TRẢ (OVERDUE)</strong>. Vui lòng tạo phiếu Hoàn trả tài sản (WF-11).' : ' — Còn hạn trả.'}
             </div>
           ` : ''}
           <div class="detail-grid">
@@ -3128,7 +2870,7 @@
             <div class="detail-item" style="grid-column:span 2;"><div class="k">Biên bản bàn giao PDF</div><div class="v"><a href="javascript:void(0)" onclick="showToast('Đang mở bản xem trước ${esc(a.handoverDoc)} (mock PDF)','info')" style="color:var(--primary);">${esc(a.handoverDoc)}</a></div></div>
           </div>
 
-          ${a.wf08Flag ? `<div class="callout warn" style="margin-top:14px;"><strong>Trạng thái công nợ thu hồi:</strong> ${esc(a.wf08Flag)}</div>` : ''}
+          ${a.wf08Flag ? `<div class="callout warn" style="margin-top:14px;"><strong>Trạng thái công nợ thu hồi (WF-08):</strong> ${esc(a.wf08Flag)}</div>` : ''}
 
           <div class="section-title" style="margin-top:16px;">Timeline bàn giao / điều chuyển / bảo trì</div>
           <div class="timeline">
@@ -3195,14 +2937,14 @@
           <div class="card">
             <div class="toolbar">
               <div class="toolbar-left">
-                <input class="input" style="min-width:220px;" placeholder="Tìm mã AR-..., loại yêu cầu, thiết bị..." value="${esc(STATE.e2Search)}" oninput="STATE.e2Search=this.value; renderKeepFocus(this);" />
+                <input class="input" style="min-width:220px;" placeholder="Tìm mã AR-..., loại yêu cầu, thiết bị..." value="${esc(STATE.e2Search)}" oninput="STATE.e2Search=this.value; render();" />
                 <select id="e2TypeFilter" class="select" onchange="STATE.e2Type=this.value; render();">
                   <option value="">Tất cả loại yêu cầu (9 loại)</option>
                   ${WF11_TYPES.map(t => `<option value="${t.code}" ${STATE.e2Type===t.code?'selected':''}>${esc(t.label)}</option>`).join('')}
                 </select>
                 <select class="select" onchange="STATE.e2Status=this.value; render();">
                   <option value="">Tất cả trạng thái</option>
-                  ${['DRAFT','SUBMITTED','APPROVED','WAITING_STOCK','HANDOVER_PENDING','BORROWED','OVERDUE','COMPLETED','REJECTED','CANCELLED'].map(s => `<option value="${s}" ${STATE.e2Status===s?'selected':''}>${uiStatusText(s)}</option>`).join('')}
+                  ${['DRAFT','SUBMITTED','APPROVED','WAITING_STOCK','HANDOVER_PENDING','BORROWED','OVERDUE','COMPLETED','REJECTED','CANCELLED'].map(s => `<option value="${s}" ${STATE.e2Status===s?'selected':''}>${s}</option>`).join('')}
                 </select>
               </div>
               <div class="toolbar-right">
@@ -3251,7 +2993,7 @@
             </div>
             <div class="pagination">
               <span>Hiển thị ${filtered.length} / ${list.length} yêu cầu</span>
-              <span>Chỉ cho phép <strong>Hủy</strong> từ <code>DRAFT</code> hoặc <code>REJECTED</code> ${smTag('PO', 'Rút phiếu từ SUBMITTED chờ PO chốt')}</span>
+              <span>Chỉ cho phép <strong>Hủy (CANCELLED)</strong> từ <code>DRAFT</code> hoặc <code>REJECTED</code> ${smTag('PO', 'Rút phiếu từ SUBMITTED chờ PO chốt')}</span>
             </div>
           </div>
         `;
@@ -3260,7 +3002,7 @@
       return `
         <div class="page-head">
           <div>
-            <div class="page-title">Yêu cầu cấp phát &amp; Hỗ trợ ${smTag('M', '9 loại yêu cầu nội bộ')} ${smTag('PO', 'Duyệt ngân sách & Hỗ trợ hành chính chờ PO chốt')}</div>
+            <div class="page-title">2. Yêu cầu Tài sản, Vật tư &amp; Hành chính ${smTag('M', '9 loại yêu cầu nội bộ')} ${smTag('PO', 'Duyệt ngân sách & Hỗ trợ hành chính chờ PO chốt')}</div>
             <div class="page-sub">Luồng chung: <strong>Nhân viên tạo yêu cầu → Quản lý trực tiếp (HRM) duyệt → Kho / Hành chính xử lý</strong>. Riêng <em>Mua sắm tài sản</em> &amp; <em>Sửa chữa có phí</em> bổ sung bước duyệt ngân sách / Kế toán <code>[CHỜ PO CHỐT]</code>.</div>
           </div>
         </div>
@@ -3280,13 +3022,13 @@
       openModal(`
         <div class="modal-head">
           <div>
-            <div class="modal-title">${existing ? `Sửa yêu cầu ${esc(existing.id)}` : 'Tạo yêu cầu Tài sản, Vật tư &amp; Hành chính'}</div>
+            <div class="modal-title">${existing ? `Sửa yêu cầu ${esc(existing.id)}` : 'Tạo yêu cầu Tài sản, Vật tư &amp; Hành chính (WF-11)'}</div>
             <div class="modal-sub">Chọn đúng 1 trong 9 <strong>Loại yêu cầu</strong> để hiển thị trường dữ liệu động tương ứng ${smTag('M', 'WF-11 mở rộng')}</div>
           </div>
           <button class="icon-btn" onclick="closeModal()">✕</button>
         </div>
         <div class="modal-body">
-          <div class="section-title">Thông tin nhân viên &amp; Loại yêu cầu (Đồng bộ HRM)</div>
+          <div class="section-title">Section 1 — Thông tin nhân viên &amp; Loại yêu cầu (Đồng bộ HRM)</div>
           <div class="form-grid" style="margin-bottom:14px;">
             <div class="form-field">
               <label>Nhân viên (tự đồng bộ HRM)</label>
@@ -3308,7 +3050,7 @@
             </div>
           </div>
 
-          <div class="section-title">Field động theo Loại yêu cầu</div>
+          <div class="section-title">Section 2 — Field động theo Loại yêu cầu</div>
           <div id="arDynamicSection"></div>
 
           <div class="form-grid" style="margin-top:12px;">
@@ -3325,8 +3067,8 @@
         </div>
         <div class="modal-foot">
           <button class="btn" onclick="closeModal()">Đóng</button>
-          <button class="btn" onclick="saveAssetRequest(${existing ? `'${existing.id}'` : 'null'}, 'DRAFT')">Lưu nháp</button>
-          <button class="btn btn-primary" onclick="saveAssetRequest(${existing ? `'${existing.id}'` : 'null'}, 'SUBMITTED')">Gửi duyệt</button>
+          <button class="btn" onclick="saveAssetRequest(${existing ? `'${existing.id}'` : 'null'}, 'DRAFT')">Lưu nháp (DRAFT)</button>
+          <button class="btn btn-primary" onclick="saveAssetRequest(${existing ? `'${existing.id}'` : 'null'}, 'SUBMITTED')">Gửi duyệt (SUBMITTED)</button>
         </div>
       `, 'modal');
       renderArDynamicFields();
@@ -3400,9 +3142,9 @@
       } else if (reqType === 'REPAIR_MAINT') {
         html = `
           <div class="form-grid">
-            <div class="form-field span-2"><label>Chọn tài sản đang giữ <span class="req">*</span></label><select id="arTargetAsset" class="select">${assetOpts(inUseAssets, preAsset || existing?.targetAssetCode || '')}</select></div>
+            <div class="form-field span-2"><label>Chọn tài sản đang giữ (IN_USE) <span class="req">*</span></label><select id="arTargetAsset" class="select">${assetOpts(inUseAssets, preAsset || existing?.targetAssetCode || '')}</select></div>
             <div class="form-field span-2">
-              <label>Mô tả lỗi / Tình trạng thiết bị (tối đa 60 ký tự) <span class="req">*</span> <span id="arRepairCondCount" class="muted" style="font-weight:400;">0/60</span></label>
+              <label>Mô tả lỗi / Tình trạng thiết bị (deviceCondition ≤ 60 ký tự) <span class="req">*</span> <span id="arRepairCondCount" class="muted" style="font-weight:400;">0/60</span></label>
               <input id="arRepairCond" class="input" maxlength="60" value="${esc(existing?.deviceCondition || '')}" oninput="updateArRepairCondCounter()" placeholder="VD: Quạt kêu to, máy nóng khi chạy Docker..." />
             </div>
             <div class="form-field"><label>Ảnh minh chứng hiện trạng lỗi</label><input id="arRepairEvidence" class="input" value="${esc(existing?.evidenceName || 'anh_loi_thiet_bi.jpg')}" placeholder="Tải lên hoặc nhập tên file ảnh..." /></div>
@@ -3498,20 +3240,20 @@
         extra.budget = budget;
         extra.specLink = specLink;
         extra.vendorSuggest = vendorSuggest || '-';
-        extra.stockCheck = 'Đề xuất mua sắm — sau duyệt QL + Kế toán → nối WF-01 internal';
+        extra.stockCheck = 'Đề xuất mua sắm — sau duyệt QL + Kế toán [CHỜ PO CHỐT] → nối WF-01 internal';
       } else if (reqType === 'REPAIR_MAINT') {
         const assetCode = document.getElementById('arTargetAsset')?.value || '';
         const cond = (document.getElementById('arRepairCond')?.value || '').trim();
         const hasCost = !!document.getElementById('arRepairHasCost')?.checked;
-        if (!cond) { showErr('Vui lòng nhập Mô tả lỗi.'); return; }
-        if (cond.length > 60) { showErr(`Mô tả tình trạng vượt giới hạn 60 ký tự (hiện ${cond.length}/60).`); return; }
+        if (!cond) { showErr('Vui lòng nhập Mô tả lỗi (deviceCondition).'); return; }
+        if (cond.length > 60) { showErr(`deviceCondition vượt giới hạn 60 ký tự (hiện ${cond.length}/60).`); return; }
         itemGroup = `${assetCode} — Sửa chữa, bảo trì`;
         qty = 1;
         extra.targetAssetCode = assetCode;
         extra.deviceCondition = cond;
         extra.evidenceName = (document.getElementById('arRepairEvidence')?.value || '').trim();
         extra.hasCost = hasCost;
-        extra.stockCheck = hasCost ? 'Có phát sinh phí → QL trực tiếp + Kế toán → nối WF-04 / WF-12' : 'Nối WF-04 / WF-12 sau duyệt';
+        extra.stockCheck = hasCost ? 'Có phát sinh phí → QL trực tiếp + Kế toán [CHỜ PO CHỐT] → nối WF-04 / WF-12' : 'Nối WF-04 / WF-12 sau duyệt';
       } else if (reqType === 'REPLACE_ASSET') {
         const assetCode = document.getElementById('arTargetAsset')?.value || '';
         const newGrp = document.getElementById('arItemGroup')?.value || '';
@@ -3526,7 +3268,7 @@
         const rDate = document.getElementById('arReturnDueDate')?.value || '';
         if (!bDate || !rDate) { showErr('Vui lòng nhập đầy đủ Ngày mượn và Ngày hẹn trả.'); return; }
         if (rDate < bDate) { showErr('Ngày hẹn trả phải lớn hơn hoặc bằng Ngày mượn.'); return; }
-        neededDate = bDate.includes('-') ? bDate.split('-').reverse().join('/') : bDate;
+        neededDate = bDate;
         extra.borrowDate = bDate;
         extra.returnDueDate = rDate;
         extra.stockCheck = `Cho mượn BORROWED · Hạn trả ${rDate} (cảnh báo OVERDUE nếu quá hạn)`;
@@ -3551,7 +3293,7 @@
         itemGroup = document.getElementById('arAdminCat')?.value || 'Hỗ trợ hành chính';
         qty = 1;
         extra.adminCategory = itemGroup;
-        extra.stockCheck = 'Ticket hành chính — KHÔNG biến động tồn kho';
+        extra.stockCheck = 'Ticket hành chính — KHÔNG biến động tồn kho [CHỜ PO CHỐT]';
       }
 
       const tierNote = wf11TypeMeta(reqType).tier;
@@ -3590,12 +3332,12 @@
       const footBtns = [];
       footBtns.push(`<button class="btn" onclick="closeModal()">Đóng</button>`);
       if (r.status === 'DRAFT') {
-        footBtns.push(`<button class="btn btn-danger" onclick="cancelAssetRequest('${r.id}')">Hủy phiếu</button>`);
+        footBtns.push(`<button class="btn btn-danger" onclick="cancelAssetRequest('${r.id}')">Hủy phiếu (CANCELLED)</button>`);
         footBtns.push(`<button class="btn" onclick="closeModal(); openAssetRequestModal('${r.id}')">Chỉnh sửa</button>`);
-        footBtns.push(`<button class="btn btn-primary" onclick="submitAssetRequest('${r.id}')">Gửi duyệt</button>`);
+        footBtns.push(`<button class="btn btn-primary" onclick="submitAssetRequest('${r.id}')">Gửi duyệt (SUBMITTED)</button>`);
       } else if (r.status === 'REJECTED') {
-        footBtns.push(`<button class="btn btn-danger" onclick="cancelAssetRequest('${r.id}')">Hủy phiếu</button>`);
-        footBtns.push(`<button class="btn btn-primary" onclick="reopenAssetRequest('${r.id}')">Mở sửa lại &amp; Gửi lại</button>`);
+        footBtns.push(`<button class="btn btn-danger" onclick="cancelAssetRequest('${r.id}')">Hủy phiếu (CANCELLED)</button>`);
+        footBtns.push(`<button class="btn btn-primary" onclick="reopenAssetRequest('${r.id}')">Mở sửa lại &amp; Gửi lại (DRAFT)</button>`);
       } else if (r.status === 'HANDOVER_PENDING') {
         footBtns.push(`<button class="btn btn-primary" onclick="closeModal(); STATE.e3Tab='receive'; goScreen('e3')">Đi tới xác nhận nhận (Màn 3)</button>`);
       }
@@ -3616,14 +3358,14 @@
           ${r.status === 'REJECTED' ? `
             <div class="callout err">
               <strong>Lý do từ chối:</strong> ${esc(r.rejectReason || 'Chưa đạt điều kiện duyệt.')}<br/>
-              <span style="font-size:11.5px;">Bạn có thể bấm <strong>Mở sửa lại &amp; Gửi lại</strong> để bổ sung giải trình hoặc <strong>Hủy phiếu</strong>.</span>
+              <span style="font-size:11.5px;">Bạn có thể bấm <strong>Mở sửa lại &amp; Gửi lại (DRAFT)</strong> để bổ sung giải trình hoặc <strong>Hủy phiếu (CANCELLED)</strong>.</span>
             </div>
           ` : ''}
           ${r.status === 'WAITING_STOCK' ? `
-            <div class="callout warn"><strong>Đang chờ bổ sung kho:</strong> ${esc(r.stockCheck)}.</div>
+            <div class="callout warn"><strong>Đang chờ bổ sung kho (WAITING_STOCK):</strong> ${esc(r.stockCheck)}.</div>
           ` : ''}
           ${r.reqType === 'ADMIN_SUPPORT' ? `
-            <div class="callout warn">${smTag('PO', 'Giữ chung hay tách module')} Ticket hành chính không biến động tồn kho hay Hồ sơ tài sản.</div>
+            <div class="callout warn">${smTag('PO', 'Giữ chung hay tách module')} Ticket hành chính không biến động tồn kho hay Asset Register.</div>
           ` : ''}
           <div class="detail-grid">
             <div class="detail-item"><div class="k">Nhân viên yêu cầu</div><div class="v">${CURRENT_EMP.name} (${CURRENT_EMP.id})</div></div>
@@ -3633,7 +3375,7 @@
             ${r.budget ? `<div class="detail-item"><div class="k">Dự toán chi phí</div><div class="v" style="font-weight:700;">${vnd(r.budget)}</div></div>` : ''}
             ${r.vendorSuggest ? `<div class="detail-item"><div class="k">Nhà cung cấp gợi ý</div><div class="v">${esc(r.vendorSuggest)}</div></div>` : ''}
             ${r.specLink ? `<div class="detail-item" style="grid-column:span 2;"><div class="k">Thông số / Link đề xuất</div><div class="v">${esc(r.specLink)}</div></div>` : ''}
-            ${r.deviceCondition ? `<div class="detail-item" style="grid-column:span 2;"><div class="k">Mô tả lỗi</div><div class="v">${esc(r.deviceCondition)} (${r.deviceCondition.length}/60)</div></div>` : ''}
+            ${r.deviceCondition ? `<div class="detail-item" style="grid-column:span 2;"><div class="k">Mô tả lỗi (deviceCondition)</div><div class="v">${esc(r.deviceCondition)} (${r.deviceCondition.length}/60)</div></div>` : ''}
             ${r.newHolder ? `<div class="detail-item" style="grid-column:span 2;"><div class="k">Người nhận mới (Điều chuyển)</div><div class="v">${esc(r.newHolder)}</div></div>` : ''}
             <div class="detail-item" style="grid-column:span 2;"><div class="k">Mục đích sử dụng</div><div class="v">${esc(r.purpose)}</div></div>
             <div class="detail-item" style="grid-column:span 2;"><div class="k">Ghi chú kho / xử lý</div><div class="v">${esc(r.stockCheck)}</div></div>
@@ -3643,7 +3385,7 @@
           <div class="timeline">
             <div class="tl-item"><div class="tl-title">1. Nhân viên tạo yêu cầu (${r.id} — ${esc(wf11TypeLabel(r.reqType))})</div><div class="tl-note">Tự kéo NV/PB &amp; Quản lý trực tiếp từ HRM</div></div>
             <div class="tl-item"><div class="tl-title">2. Quản lý trực tiếp (HRM) duyệt cấp 1</div><div class="tl-note">${r.status==='DRAFT'?'Chưa gửi duyệt':r.status==='SUBMITTED'?'Đang chờ duyệt':r.status==='REJECTED'?'Đã từ chối':'Đã phê duyệt'}</div></div>
-            ${needsTier2 ? `<div class="tl-item"><div class="tl-title">3. Mua hàng / Kế toán duyệt ngân sách</div><div class="tl-note">Thẩm định dự toán chi phí / chi phí sửa chữa phát sinh</div></div>` : ''}
+            ${needsTier2 ? `<div class="tl-item"><div class="tl-title">3. Mua hàng / Kế toán duyệt ngân sách [CHỜ PO CHỐT]</div><div class="tl-note">Thẩm định dự toán chi phí / chi phí sửa chữa phát sinh</div></div>` : ''}
             <div class="tl-item"><div class="tl-title">${needsTier2?'4':'3'}. Kho / Hành chính xử lý</div><div class="tl-note">${esc(r.stockCheck)}</div></div>
             <div class="tl-item"><div class="tl-title">${needsTier2?'5':'4'}. Xác nhận nhận / Hoàn tất</div><div class="tl-note">${r.status==='COMPLETED'?'Đã hoàn tất':r.status==='BORROWED'?'Đang mượn — theo dõi hạn trả':'Chưa hoàn tất'}</div></div>
           </div>
@@ -3688,7 +3430,7 @@
           r.note = `Lý do hủy: ${reason}`;
           STATE.auditLogs.unshift({ time: nowStr(), actor: `${CURRENT_EMP.name} (${CURRENT_EMP.id})`, action: `Hủy yêu cầu ${id}`, detail: reason });
           closeModal();
-          showToast(`Đã hủy yêu cầu ${id}.`, 'info');
+          showToast(`Đã hủy yêu cầu ${id} (CANCELLED).`, 'info');
           render();
         }
       });
@@ -3750,7 +3492,7 @@
         tabHtml = `
           <div class="card">
             <div class="callout warn" style="margin-bottom:12px;">
-              <strong>Vai trò Người giữ cũ / Quản lý cũ:</strong> Điều chuyển tài sản nội bộ bắt buộc đi qua bước kiểm tra &amp; duyệt bàn giao đi tại đây <strong>trước khi</strong> đẩy sang người nhận mới xác nhận. Từ chối bắt buộc nhập lý do &amp; giữ nguyên Custody cũ.
+              <strong>Vai trò Người giữ cũ / Quản lý cũ (WF-04):</strong> Điều chuyển tài sản nội bộ bắt buộc đi qua bước kiểm tra &amp; duyệt bàn giao đi tại đây <strong>trước khi</strong> đẩy sang người nhận mới xác nhận. Từ chối bắt buộc nhập lý do &amp; giữ nguyên Custody cũ.
             </div>
             <div class="table-wrap">
               <table>
@@ -3791,7 +3533,7 @@
         tabHtml = `
           <div class="card">
             <div class="callout info" style="margin-bottom:12px;">
-              <strong>Hồ sơ thu hồi tài sản &amp; Công nợ nghỉ việc:</strong> Khi nhân viên làm mất hoặc hỏng hẳn tài sản, hồ sơ chuyển sang <code>WAITING_ACCOUNTING</code> để <strong>Kế toán</strong> chốt 1 trong 2 nhánh (<em>Bồi thường / Khấu trừ lương</em> hoặc <em>Miễn trừ / Ghi nhận chi phí công ty</em>) rồi mới đồng bộ <code>COMPLETED</code> về HRM.
+              <strong>Hồ sơ thu hồi tài sản &amp; Công nợ nghỉ việc (WF-08):</strong> Khi nhân viên làm mất hoặc hỏng hẳn tài sản, hồ sơ chuyển sang <code>WAITING_ACCOUNTING</code> để <strong>Kế toán</strong> chốt 1 trong 2 nhánh (<em>Bồi thường / Khấu trừ lương</em> hoặc <em>Miễn trừ / Ghi nhận chi phí công ty</em>) rồi mới đồng bộ <code>COMPLETED</code> về HRM.
             </div>
             <div class="table-wrap">
               <table>
@@ -3826,14 +3568,14 @@
       return `
         <div class="page-head">
           <div>
-            <div class="page-title">Bàn giao, Điều chuyển &amp; Thu hồi ${smTag('M', 'WF-04 / WF-08 / WF-11')}</div>
+            <div class="page-title">3. Xác nhận bàn giao, Duyệt điều chuyển đi &amp; Thu hồi ${smTag('M', 'WF-04 / WF-08 / WF-11')}</div>
             <div class="page-sub">Thực hiện 2 chiều bàn giao cho nhân viên: (1) Xác nhận nhận thực tế khi được cấp mới/nhận chuyển, (2) Kiểm tra &amp; duyệt bàn giao đi với vai trò <strong>Người giữ cũ / Quản lý cũ</strong>, và (3) Theo dõi thu hồi nghỉ việc <code>WF-08</code>.</div>
           </div>
         </div>
         <div class="kpi-grid-3" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:14px;">
-          ${kpiCard('Chờ tôi xác nhận nhận', fmt(cRec), 'Xác nhận nhận hoặc Từ chối (có lý do)', 'amber')}
-          ${kpiCard('Chờ duyệt bàn giao đi', fmt(cOld), 'Vai trò Người giữ cũ / Quản lý cũ', 'blue')}
-          ${kpiCard('Mục thu hồi &amp; Công nợ', fmt(cRecall), 'Đồng bộ hai chiều HRM ↔ Kế toán', 'red')}
+          ${kpiCard('Chờ tôi xác nhận nhận (PENDING_CONFIRM)', fmt(cRec), 'Xác nhận nhận hoặc Từ chối (có lý do)', 'amber')}
+          ${kpiCard('Chờ duyệt bàn giao đi (PENDING_OLD_APPROVAL)', fmt(cOld), 'Vai trò Người giữ cũ / Quản lý cũ', 'blue')}
+          ${kpiCard('Mục thu hồi &amp; Công nợ (WF-08)', fmt(cRecall), 'Đồng bộ hai chiều HRM ↔ Kế toán', 'red')}
         </div>
         <div class="tabs">
           <button class="tab-btn ${STATE.e3Tab==='receive'?'active':''}" onclick="STATE.e3Tab='receive'; render();">1. Chờ xác nhận nhận (${cRec})</button>
@@ -3865,14 +3607,14 @@
         handoverDoc: `BB-BG-${p.id}.pdf`,
         wf08Flag: '',
         originalValue: 6400000,
-        timeline: [{ date: nowStr(), event: `Đã xác nhận nhận bàn giao (${p.id})`, note: 'Cập nhật Custody = NV-0102.' }]
+        timeline: [{ date: nowStr(), event: `Đã xác nhận nhận bàn giao (${p.id})`, note: 'Cập nhật Custody = NV-0102 (IN_USE).' }]
       });
       if (p.refReq && p.refReq !== '—') {
         const req = STATE.assetRequests.find(r => r.id === p.refReq);
         if (req) req.status = 'COMPLETED';
       }
       STATE.auditLogs.unshift({ time: nowStr(), actor: `${CURRENT_EMP.name} (${CURRENT_EMP.id})`, action: `Xác nhận nhận ${id}`, detail: `Gắn Custody ${p.assetCode} → IN_USE.` });
-      showToast(`Đã xác nhận nhận ${p.assetCode}. Tài sản đã xuất hiện trong Màn 1.`, 'success');
+      showToast(`Đã xác nhận nhận ${p.assetCode}. Tài sản đã xuất hiện trong Màn 1 (IN_USE).`, 'success');
       render();
     }
 
@@ -3887,7 +3629,7 @@
           p.status = 'REJECTED';
           p.rejectReason = reason;
           STATE.auditLogs.unshift({ time: nowStr(), actor: `${CURRENT_EMP.name} (${CURRENT_EMP.id})`, action: `Từ chối nhận ${id}`, detail: reason });
-          showToast(`Đã từ chối nhận ${id} & ghi Audit Log.`, 'info');
+          showToast(`Đã từ chối nhận ${id} (REJECTED) & ghi Audit Log.`, 'info');
           render();
         }
       });
@@ -3913,14 +3655,14 @@
           o.status = 'REJECTED';
           o.rejectReason = reason;
           STATE.auditLogs.unshift({ time: nowStr(), actor: `${CURRENT_EMP.name} (${CURRENT_EMP.id})`, action: `Từ chối điều chuyển ${id}`, detail: reason });
-          showToast(`Đã từ chối điều chuyển ${id} — giữ nguyên Custody cũ.`, 'info');
+          showToast(`Đã từ chối điều chuyển ${id} (REJECTED) — giữ nguyên Custody cũ.`, 'info');
           render();
         }
       });
     }
 
     /* =====================================================================
-       CỤM 1 — MÀN 4 (e4): BÁO HỎNG, BẢO HÀNH & ĐỔI TRẢ
+       CỤM 1 — MÀN 4 (e4): BÁO HỎNG, BẢO HÀNH & ĐỔI TRẢ (WF-12)
        ===================================================================== */
     function renderE4() {
       const list = STATE.myIncidents;
@@ -3952,16 +3694,16 @@
           <div class="card">
             <div class="toolbar">
               <div class="toolbar-left">
-                <input class="input" style="min-width:250px;" placeholder="Tìm INC-..., mã TS-..., mô tả tình trạng..." value="${esc(STATE.e4Search)}" oninput="STATE.e4Search=this.value; renderKeepFocus(this);" />
+                <input class="input" style="min-width:250px;" placeholder="Tìm INC-..., mã TS-..., mô tả tình trạng..." value="${esc(STATE.e4Search)}" oninput="STATE.e4Search=this.value; render();" />
                 <select class="select" onchange="STATE.e4Status=this.value; render();">
                   <option value="">Tất cả trạng thái</option>
-                  <option value="DRAFT" ${STATE.e4Status==='DRAFT'?'selected':''}>Nháp</option>
-                  <option value="SUBMITTED" ${STATE.e4Status==='SUBMITTED'?'selected':''}>Chờ duyệt</option>
-                  <option value="APPROVED" ${STATE.e4Status==='APPROVED'?'selected':''}>Đã duyệt</option>
-                  <option value="WAITING_CONFIRM" ${STATE.e4Status==='WAITING_CONFIRM'?'selected':''}>Chờ xác nhận hoàn tất</option>
-                  <option value="COMPLETED" ${STATE.e4Status==='COMPLETED'?'selected':''}>Hoàn tất</option>
-                  <option value="REJECTED" ${STATE.e4Status==='REJECTED'?'selected':''}>Từ chối</option>
-                  <option value="CANCELLED" ${STATE.e4Status==='CANCELLED'?'selected':''}>Đã hủy</option>
+                  <option value="DRAFT" ${STATE.e4Status==='DRAFT'?'selected':''}>DRAFT</option>
+                  <option value="SUBMITTED" ${STATE.e4Status==='SUBMITTED'?'selected':''}>SUBMITTED</option>
+                  <option value="APPROVED" ${STATE.e4Status==='APPROVED'?'selected':''}>APPROVED</option>
+                  <option value="WAITING_CONFIRM" ${STATE.e4Status==='WAITING_CONFIRM'?'selected':''}>WAITING_CONFIRM</option>
+                  <option value="COMPLETED" ${STATE.e4Status==='COMPLETED'?'selected':''}>COMPLETED</option>
+                  <option value="REJECTED" ${STATE.e4Status==='REJECTED'?'selected':''}>REJECTED</option>
+                  <option value="CANCELLED" ${STATE.e4Status==='CANCELLED'?'selected':''}>CANCELLED</option>
                 </select>
               </div>
               <div class="toolbar-right">
@@ -4007,7 +3749,7 @@
       return `
         <div class="page-head">
           <div>
-            <div class="page-title">Báo hỏng &amp; Đổi trả ${smTag('M', 'Chuẩn 2 giai đoạn & WAITING_CONFIRM')}</div>
+            <div class="page-title">4. Báo hỏng, Bảo hành &amp; Đổi trả ${smTag('M', 'Chuẩn 2 giai đoạn & WAITING_CONFIRM')}</div>
             <div class="page-sub">Nhân viên gửi phiếu sự cố (tự tra cứu lịch sử &amp; hạn bảo hành; mô tả <code>deviceCondition</code> tối đa <strong>60 ký tự</strong>). Sau 2 giai đoạn xử lý (<em>Người duyệt / Bộ phận kỹ thuật</em> → <em>Thủ kho</em>), nhân viên xác nhận tại <code>WAITING_CONFIRM</code> để đóng <code>COMPLETED</code>.</div>
           </div>
         </div>
@@ -4022,8 +3764,8 @@
       openModal(`
         <div class="modal-head">
           <div>
-            <div class="modal-title">${existing ? `Sửa phiếu sự cố ${esc(existing.id)}` : 'Tạo phiếu báo hỏng / bảo hành / báo mất'}</div>
-            <div class="modal-sub">Hệ thống tự tra cứu lịch sử &amp; hạn bảo hành gốc · Validate <code>Mô tả tối đa 60 ký tự</code></div>
+            <div class="modal-title">${existing ? `Sửa phiếu sự cố ${esc(existing.id)}` : 'Tạo phiếu báo hỏng / bảo hành / báo mất (WF-12)'}</div>
+            <div class="modal-sub">Hệ thống tự tra cứu lịch sử &amp; hạn bảo hành gốc · Validate <code>deviceCondition ≤ 60 ký tự</code></div>
           </div>
           <button class="icon-btn" onclick="closeModal()">✕</button>
         </div>
@@ -4067,8 +3809,8 @@
         </div>
         <div class="modal-foot">
           <button class="btn" onclick="closeModal()">Đóng</button>
-          <button class="btn" onclick="saveIncident(${existing ? `'${existing.id}'` : 'null'}, 'DRAFT')">Lưu nháp</button>
-          <button class="btn btn-primary" onclick="saveIncident(${existing ? `'${existing.id}'` : 'null'}, 'SUBMITTED')">Gửi yêu cầu</button>
+          <button class="btn" onclick="saveIncident(${existing ? `'${existing.id}'` : 'null'}, 'DRAFT')">Lưu nháp (DRAFT)</button>
+          <button class="btn btn-primary" onclick="saveIncident(${existing ? `'${existing.id}'` : 'null'}, 'SUBMITTED')">Gửi yêu cầu (SUBMITTED)</button>
         </div>
       `, 'modal');
       updateIncWarrantyPreview();
@@ -4102,7 +3844,7 @@
         return;
       }
       if (cond.length > 60) {
-        showToast('Mô tả tình trạng thiết bị không được vượt quá 60 ký tự.', 'error');
+        showToast('Mô tả tình trạng thiết bị (deviceCondition) không được vượt quá 60 ký tự.', 'error');
         return;
       }
       const asset = STATE.myAssets.find(a => a.code === assetCode);
@@ -4148,11 +3890,11 @@
       if (!inc) return;
       const footBtns = [`<button class="btn" onclick="closeModal()">Đóng</button>`];
       if (inc.status === 'DRAFT') {
-        footBtns.push(`<button class="btn btn-danger" onclick="cancelIncident('${inc.id}')">Hủy phiếu</button>`);
+        footBtns.push(`<button class="btn btn-danger" onclick="cancelIncident('${inc.id}')">Hủy phiếu (CANCELLED)</button>`);
         footBtns.push(`<button class="btn btn-primary" onclick="closeModal(); openIncidentModal('${inc.id}')">Chỉnh sửa</button>`);
       } else if (inc.status === 'REJECTED') {
-        footBtns.push(`<button class="btn btn-danger" onclick="cancelIncident('${inc.id}')">Hủy phiếu</button>`);
-        footBtns.push(`<button class="btn btn-primary" onclick="reopenIncident('${inc.id}')">Mở sửa lại &amp; Gửi lại</button>`);
+        footBtns.push(`<button class="btn btn-danger" onclick="cancelIncident('${inc.id}')">Hủy phiếu (CANCELLED)</button>`);
+        footBtns.push(`<button class="btn btn-primary" onclick="reopenIncident('${inc.id}')">Mở sửa lại &amp; Gửi lại (DRAFT)</button>`);
       } else if (inc.status === 'WAITING_CONFIRM') {
         footBtns.push(`<button class="btn btn-primary" onclick="confirmIncidentComplete('${inc.id}')">Xác nhận hoàn tất (→ COMPLETED)</button>`);
       }
@@ -4171,7 +3913,7 @@
           </div>
           ${inc.status === 'WAITING_CONFIRM' ? `
             <div class="callout info">
-              <strong>Chờ nhân viên xác nhận hoàn tất:</strong> Thủ kho đã thu hồi máy cũ vào <code>QUARANTINE</code> và xuất đổi mã thay thế <code>${esc(inc.replacementCode)}</code>. Vui lòng kiểm tra và bấm <strong>Xác nhận hoàn tất</strong> để cập nhật Custody mới &amp; đóng phiếu <code>COMPLETED</code>.
+              <strong>Chờ nhân viên xác nhận hoàn tất (WAITING_CONFIRM):</strong> Thủ kho đã thu hồi máy cũ vào <code>QUARANTINE</code> và xuất đổi mã thay thế <code>${esc(inc.replacementCode)}</code>. Vui lòng kiểm tra và bấm <strong>Xác nhận hoàn tất</strong> để cập nhật Custody mới &amp; đóng phiếu <code>COMPLETED</code>.
             </div>
           ` : ''}
           ${inc.status === 'REJECTED' ? `
@@ -4216,7 +3958,7 @@
           inc.stage = `Đã hủy: ${reason}`;
           STATE.auditLogs.unshift({ time: nowStr(), actor: `${CURRENT_EMP.name} (${CURRENT_EMP.id})`, action: `Hủy phiếu WF-12 ${id}`, detail: reason });
           closeModal();
-          showToast(`Đã hủy phiếu ${id}.`, 'info');
+          showToast(`Đã hủy phiếu ${id} (CANCELLED).`, 'info');
           render();
         }
       });
@@ -4275,34 +4017,34 @@
           <div class="card">
             <div class="toolbar">
               <div class="toolbar-left">
-                <input class="input" style="min-width:240px;" placeholder="Tìm mã phiếu, người lập, nội dung..." value="${esc(STATE.a1Search)}" oninput="STATE.a1Search=this.value; renderKeepFocus(this);" />
+                <input class="input" style="min-width:240px;" placeholder="Tìm mã phiếu, người lập, nội dung..." value="${esc(STATE.a1Search)}" oninput="STATE.a1Search=this.value; render();" />
                 <select class="select" onchange="STATE.a1Wf=this.value; render();">
-                  <option value="">Tất cả nghiệp vụ</option>
-                  <option value="WF-01" ${STATE.a1Wf==='WF-01'?'selected':''}>Nhập kho nhà cung cấp</option>
-                  <option value="WF-02" ${STATE.a1Wf==='WF-02'?'selected':''}>Đơn hàng lớn</option>
-                  <option value="WF-03" ${STATE.a1Wf==='WF-03'?'selected':''}>Xuất quà tặng</option>
-                  <option value="WF-04" ${STATE.a1Wf==='WF-04'?'selected':''}>Điều chuyển tài sản nội bộ</option>
-                  <option value="WF-05" ${STATE.a1Wf==='WF-05'?'selected':''}>Chuyển đổi mục đích</option>
-                  <option value="WF-09" ${STATE.a1Wf==='WF-09'?'selected':''}>Kiểm kê kho</option>
-                  <option value="WF-10" ${STATE.a1Wf==='WF-10'?'selected':''}>Chứng từ đảo</option>
-                  <option value="WF-11" ${STATE.a1Wf==='WF-11'?'selected':''}>Yêu cầu nội bộ (9 loại)</option>
-                  <option value="WF-12" ${STATE.a1Wf==='WF-12'?'selected':''}>Báo hỏng & bảo hành</option>
+                  <option value="">Tất cả quy trình (WF)</option>
+                  <option value="WF-01" ${STATE.a1Wf==='WF-01'?'selected':''}>WF-01 · Nhập kho NCC</option>
+                  <option value="WF-02" ${STATE.a1Wf==='WF-02'?'selected':''}>WF-02 · Đơn lớn [CHỜ PO CHỐT]</option>
+                  <option value="WF-03" ${STATE.a1Wf==='WF-03'?'selected':''}>WF-03 · Xuất quà tặng</option>
+                  <option value="WF-04" ${STATE.a1Wf==='WF-04'?'selected':''}>WF-04 · Điều chuyển TS nội bộ</option>
+                  <option value="WF-05" ${STATE.a1Wf==='WF-05'?'selected':''}>WF-05 · Chuyển đổi mục đích [PHASE 2]</option>
+                  <option value="WF-09" ${STATE.a1Wf==='WF-09'?'selected':''}>WF-09 · Kiểm kê 5 đối tượng</option>
+                  <option value="WF-10" ${STATE.a1Wf==='WF-10'?'selected':''}>WF-10 · Chứng từ đảo REVERSAL</option>
+                  <option value="WF-11" ${STATE.a1Wf==='WF-11'?'selected':''}>WF-11 · 9 loại yêu cầu nội bộ (HRM)</option>
+                  <option value="WF-12" ${STATE.a1Wf==='WF-12'?'selected':''}>WF-12 · Báo hỏng / Bảo hành</option>
                 </select>
                 <select id="a1Wf11TypeFilter" class="select" onchange="STATE.a1Wf11Type=this.value; if(this.value) STATE.a1Wf='WF-11'; render();">
-                  <option value="">Loại yêu cầu (9 loại)</option>
+                  <option value="">Loại WF-11 (9 loại)</option>
                   ${WF11_TYPES.map(t => `<option value="${t.code}" ${STATE.a1Wf11Type===t.code?'selected':''}>${esc(t.label)}</option>`).join('')}
                 </select>
                 <select class="select" onchange="STATE.a1Fund=this.value; render();">
                   <option value="">Tất cả quỹ</option>
-                  <option value="sale" ${STATE.a1Fund==='sale'?'selected':''}>Hàng bán</option>
-                  <option value="gift" ${STATE.a1Fund==='gift'?'selected':''}>Quà tặng</option>
-                  <option value="internal" ${STATE.a1Fund==='internal'?'selected':''}>Tài sản nội bộ</option>
+                  <option value="sale" ${STATE.a1Fund==='sale'?'selected':''}>sale</option>
+                  <option value="gift" ${STATE.a1Fund==='gift'?'selected':''}>gift</option>
+                  <option value="internal" ${STATE.a1Fund==='internal'?'selected':''}>internal</option>
                   <option value="MULTI" ${STATE.a1Fund==='MULTI'?'selected':''}>Đa quỹ</option>
                 </select>
                 <select class="select" onchange="STATE.a1Mode=this.value; render();">
                   <option value="">Mọi chế độ duyệt</option>
                   <option value="1 cấp" ${STATE.a1Mode==='1 cấp'?'selected':''}>1 cấp</option>
-                  <option value="2 bước" ${STATE.a1Mode==='2 bước'?'selected':''}>2 bước duyệt</option>
+                  <option value="2 bước" ${STATE.a1Mode==='2 bước'?'selected':''}>2 bước (CONFIRMED → APPROVED)</option>
                 </select>
               </div>
             </div>
@@ -4330,7 +4072,7 @@
                         <td class="mono" style="font-weight:700;">${esc(item.id)}<div class="muted" style="font-size:11px;font-weight:400;">${esc(item.createdAt)}</div></td>
                         <td>
                           <div style="font-weight:600;">${esc((item.wfLabel || '').split('·')[1]?.trim() || item.wfLabel || '')}</div>
-                          <div class="muted" style="font-size:11.5px;">${item.phase2 ? smTag('P2', 'Phase 2') : item.wf11Type ? wf11TypeBadge(item.wf11Type) : ''}</div>
+                          <div class="muted" style="font-size:11.5px;">${item.phase2 ? smTag('P2', 'Phase 2') : item.wf11Type ? wf11TypeBadge(item.wf11Type) : esc(item.wfLabel.split('·')[1] || '')}</div>
                         </td>
                         <td><div class="mono" style="font-size:11.5px;">${esc(item.wh)}</div><div style="margin-top:2px;">${purposeBadge(item.fund)}</div></td>
                         <td><span class="badge ${item.mode==='2 bước'?'b-purple':'b-slate'}">${esc(item.mode)}</span></td>
@@ -4360,12 +4102,12 @@
       return `
         <div class="page-head">
           <div>
-            <div class="page-title">Hàng chờ phê duyệt ${smTag('M', 'Gom duyệt tập trung')} ${smTag('PO', 'Ngưỡng duyệt đơn lớn & số cấp duyệt chờ PO chốt')}</div>
+            <div class="page-title">5. Hàng chờ phê duyệt tập trung ${smTag('M', 'Gom duyệt tập trung')} ${smTag('PO', 'Ngưỡng duyệt đơn lớn & số cấp duyệt chờ PO chốt')}</div>
             <div class="page-sub">Phân tách rõ <strong>duyệt 1 cấp</strong> vs <strong>2 bước</strong> (<code>SUBMITTED → CONFIRMED → APPROVED → POSTED</code>). Cho phép <strong>Từ chối</strong> (bắt buộc nhập lý do) từ cả <code>SUBMITTED</code> lẫn <code>CONFIRMED</code>.</div>
           </div>
         </div>
         <div class="callout info">
-          <strong>Nguyên tắc Kiểm soát 2 người:</strong> Người lập phiếu không thể tự duyệt chính phiếu của mình (xem dòng mẫu <code>GR-2026-042</code> bị khóa nút duyệt). Với <strong>WF-11</strong> tuyến duyệt là <em>Quản lý trực tiếp (theo sơ đồ tổ chức HRM)</em>; với <strong>WF-12</strong> đây là giai đoạn <em>Người duyệt / Bộ phận kỹ thuật</em>; với <strong>WF-09</strong> duyệt lệch/hỏng sẽ <strong>ghi sổ trực tiếp trên chính biên bản kiểm kê <code>POSTED</code></strong>.
+          <strong>Nguyên tắc Maker–Checker:</strong> Người lập phiếu không thể tự duyệt chính phiếu của mình (xem dòng mẫu <code>GR-2026-042</code> bị khóa nút duyệt). Với <strong>WF-11</strong> tuyến duyệt là <em>Quản lý trực tiếp (theo sơ đồ tổ chức HRM)</em>; với <strong>WF-12</strong> đây là giai đoạn <em>Người duyệt / Bộ phận kỹ thuật</em>; với <strong>WF-09</strong> duyệt lệch/hỏng sẽ <strong>ghi sổ trực tiếp trên chính biên bản kiểm kê <code>POSTED</code></strong>.
         </div>
         ${bodyHtml}
       `;
@@ -4381,7 +4123,7 @@
       if (item.wf === 'WF-09') {
         extraBlock = `
           <div class="callout warn" style="margin-top:12px;">
-            <strong>Quy tắc kiểm kê WF-09:</strong> Khi phê duyệt biên bản có lệch/hỏng này, hệ thống sẽ <strong>ghi sổ trực tiếp ngay trên chính biên bản kiểm kê <code>${esc(item.id)}</code></strong>, đẩy máy hỏng sang <code>QUARANTINE</code> &amp; cập nhật Hồ sơ Tài sản — <strong>KHÔNG tạo phiếu điều chỉnh con</strong>.
+            <strong>Quy tắc kiểm kê WF-09:</strong> Khi phê duyệt biên bản có lệch/hỏng này, hệ thống sẽ <strong>ghi sổ trực tiếp ngay trên chính biên bản kiểm kê <code>${esc(item.id)}</code> (POSTED)</strong>, đẩy máy hỏng sang <code>QUARANTINE</code> &amp; cập nhật Hồ sơ Tài sản — <strong>KHÔNG tạo phiếu điều chỉnh con</strong>.
           </div>
         `;
       } else if (item.wf === 'WF-12') {
@@ -4393,7 +4135,7 @@
               <select id="wf12BranchSel" class="select" ${!isPending?'disabled':''}>
                 <option ${item.wf12Branch==='Còn BH / Lỗi NSX'?'selected':''}>Còn BH / Lỗi NSX → Thu hồi QUARANTINE &amp; Xuất đổi mới</option>
                 <option ${item.wf12Branch==='Hết hạn / Lỗi người dùng'?'selected':''}>Hết hạn / Lỗi người dùng → Báo phí sửa chữa</option>
-                <option ${item.wf12Branch==='Mất / Hỏng hẳn'?'selected':''}>Mất / Hỏng hẳn → Đóng TS &amp; Chuyển Kế toán</option>
+                <option ${item.wf12Branch==='Mất / Hỏng hẳn'?'selected':''}>Mất / Hỏng hẳn → Đóng TS &amp; Chuyển Kế toán (WF-08)</option>
               </select>
             </div>
           </div>
@@ -4411,13 +4153,13 @@
       } else if (item.wf === 'WF-05') {
         extraBlock = `
           <div class="callout info" style="margin-top:12px;">
-            <strong>Phạm vi — WF-05:</strong> Xác nhận giá trị định giá lại thủ công <strong>${vnd(item.amount)}</strong> cho tài sản cũ khi chuyển <code>internal → sale</code>, sau ghi sổ sẽ đóng Hồ sơ Tài sản cũ.
+            <strong>Phạm vi [PHASE 2] — WF-05:</strong> Xác nhận giá trị định giá lại thủ công <strong>${vnd(item.amount)}</strong> cho tài sản cũ khi chuyển <code>internal → sale</code>, sau ghi sổ sẽ đóng Hồ sơ Tài sản cũ.
           </div>
         `;
       } else if (item.wf === 'WF-10') {
         extraBlock = `
           <div class="callout warn" style="margin-top:12px;">
-            <strong>Kiểm tra khóa kỳ kế toán (WF-10 REVERSAL):</strong> Ngày ghi sổ phải thuộc kỳ đang mở (Tháng 04/2026). Nếu kỳ đã khóa, hệ thống sẽ chặn duyệt &amp; chặn ghi sổ đảo.
+            <strong>Kiểm tra khóa kỳ kế toán (WF-10 REVERSAL):</strong> Ngày ghi sổ <code>posting_date</code> phải thuộc kỳ đang mở (Tháng 04/2026). Nếu kỳ đã khóa, hệ thống sẽ chặn duyệt &amp; chặn ghi sổ đảo.
           </div>
         `;
       }
@@ -4433,7 +4175,7 @@
           footBtns.push(`<button class="btn btn-primary" onclick="advanceApproval('${item.id}', 'POSTED')">Phê duyệt &amp; Ghi sổ (1 cấp)</button>`);
         }
       } else if (isPending && isSelfMaker) {
-        footBtns.push(`<button class="btn" disabled style="opacity:.55;cursor:not-allowed;">Khóa duyệt</button>`);
+        footBtns.push(`<button class="btn" disabled style="opacity:.55;cursor:not-allowed;">Khóa duyệt (Maker–Checker)</button>`);
       }
 
       openModal(`
@@ -4450,7 +4192,7 @@
             <span class="badge ${item.mode==='2 bước'?'b-purple':'b-slate'}">${esc(item.mode)}</span>
             ${item.phase2 ? smTag('P2', 'Phase 2') : ''}
           </div>
-          ${isSelfMaker && isPending ? `<div class="callout err"><strong>Vi phạm Kiểm soát 2 người:</strong> Bạn chính là người lập phiếu này (<code>${esc(item.createdBy)}</code>). Vui lòng chuyển Người phê duyệt khác xem xét.</div>` : ''}
+          ${isSelfMaker && isPending ? `<div class="callout err"><strong>Vi phạm Maker–Checker:</strong> Bạn chính là người lập phiếu này (<code>${esc(item.createdBy)}</code>). Vui lòng chuyển Người phê duyệt khác xem xét.</div>` : ''}
           ${item.status === 'REJECTED' ? `<div class="callout err"><strong>Lý do từ chối:</strong> ${esc(item.rejectReason || '—')}</div>` : ''}
           <div class="detail-grid">
             <div class="detail-item" style="grid-column:span 2;"><div class="k">Nội dung tóm tắt</div><div class="v">${esc(item.summary)}</div></div>
@@ -4503,7 +4245,7 @@
         item.decidedAt = nowStr();
         item.stepLabel = item.wf === 'WF-09'
           ? 'Đã duyệt & ghi sổ trực tiếp trên biên bản kiểm kê POSTED (không tạo phiếu con)'
-          : 'Đã phê duyệt & ghi sổ';
+          : 'Đã phê duyệt (APPROVED) & ghi sổ (POSTED)';
         STATE.auditLogs.unshift({ time: nowStr(), actor: `${CURRENT_APPROVER.name}`, action: `Phê duyệt cuối ${id}`, detail: `→ APPROVED → POSTED (${item.wf})` });
         showToast(`Đã phê duyệt ${id} → APPROVED → POSTED thành công.`, 'success');
       }
@@ -4516,17 +4258,16 @@
       if (!item) return;
       openReasonModal({
         title: `Từ chối chứng từ ${id}`,
-        subtitle: `Cho phép từ chối từ trạng thái ${uiStatusText(item.status)} (bắt buộc nhập lý do & nhả giữ tạm).`,
+        subtitle: `Cho phép từ chối từ trạng thái ${item.status} (bắt buộc nhập lý do & nhả giữ tạm).`,
         confirmText: 'Xác nhận từ chối',
         onConfirm: (reason) => {
-          const prevStatus = item.status;
           item.status = 'REJECTED';
           item.rejectReason = reason;
           item.decidedAt = nowStr();
-          item.stepLabel = `Đã từ chối từ ${uiStatusText(prevStatus)} (có Audit Log)`;
+          item.stepLabel = `Đã từ chối từ ${item.status} (có Audit Log)`;
           STATE.auditLogs.unshift({ time: nowStr(), actor: `${CURRENT_APPROVER.name}`, action: `Từ chối ${id}`, detail: reason });
           closeModal();
-          showToast(`Đã từ chối ${id} & ghi Audit Log.`, 'info');
+          showToast(`Đã từ chối ${id} (REJECTED) & ghi Audit Log.`, 'info');
           render();
         }
       });
@@ -4560,9 +4301,9 @@
               <div class="toolbar-left">
                 <select class="select" onchange="STATE.a2Wf08Status=this.value; render();">
                   <option value="">Tất cả trạng thái hồ sơ</option>
-                  <option value="WAITING_ACCOUNTING" ${STATE.a2Wf08Status==='WAITING_ACCOUNTING'?'selected':''}>Chờ kế toán</option>
-                  <option value="COMPLETED" ${STATE.a2Wf08Status==='COMPLETED'?'selected':''}>Hoàn tất</option>
-                  <option value="NO_ASSET_DEBT" ${STATE.a2Wf08Status==='NO_ASSET_DEBT'?'selected':''}>Không nợ tài sản</option>
+                  <option value="WAITING_ACCOUNTING" ${STATE.a2Wf08Status==='WAITING_ACCOUNTING'?'selected':''}>WAITING_ACCOUNTING</option>
+                  <option value="COMPLETED" ${STATE.a2Wf08Status==='COMPLETED'?'selected':''}>COMPLETED</option>
+                  <option value="NO_ASSET_DEBT" ${STATE.a2Wf08Status==='NO_ASSET_DEBT'?'selected':''}>NO_ASSET_DEBT (0 TS)</option>
                 </select>
                 <select class="select" onchange="STATE.a2Wf08Sync=this.value; render();">
                   <option value="">Tất cả trạng thái HRM</option>
@@ -4622,7 +4363,7 @@
         });
         tabHtml = `
           <div class="kpi-grid-4" style="margin-bottom:12px;">
-            ${kpiCard('1. Giá vốn hàng bán', vnd(totalCogs), 'Quỹ sale (bình quân gia quyền)', 'blue')}
+            ${kpiCard('1. Giá vốn hàng bán (COGS)', vnd(totalCogs), 'Quỹ sale (bình quân gia quyền)', 'blue')}
             ${kpiCard('2. Chi phí quà tặng (gift)', vnd(totalGift), 'Xuất quà độc lập WF-03', 'amber')}
             ${kpiCard('3. Tài sản nội bộ (internal)', vnd(73500000), 'Cấp phát / luân chuyển WF-04/11')}
             ${kpiCard('4. Lệch kiểm kê WF-09 POSTED', vnd(200000), 'Ghi sổ trực tiếp (không phiếu con)', 'red')}
@@ -4638,9 +4379,9 @@
                 </select>
                 <select class="select" onchange="STATE.a2ReportFund=this.value; render();">
                   <option value="">Tất cả quỹ</option>
-                  <option value="sale" ${STATE.a2ReportFund==='sale'?'selected':''}>Hàng bán</option>
-                  <option value="gift" ${STATE.a2ReportFund==='gift'?'selected':''}>Quà tặng</option>
-                  <option value="internal" ${STATE.a2ReportFund==='internal'?'selected':''}>Tài sản nội bộ</option>
+                  <option value="sale" ${STATE.a2ReportFund==='sale'?'selected':''}>sale (COGS)</option>
+                  <option value="gift" ${STATE.a2ReportFund==='gift'?'selected':''}>gift (Quà tặng)</option>
+                  <option value="internal" ${STATE.a2ReportFund==='internal'?'selected':''}>internal (TS nội bộ)</option>
                 </select>
                 <select class="select" onchange="STATE.a2ReportPeriod=this.value; render();">
                   <option value="2026-04" ${STATE.a2ReportPeriod==='2026-04'?'selected':''}>Kỳ Tháng 04/2026 (Đang mở)</option>
@@ -4682,7 +4423,7 @@
           </div>
 
           <div class="card" style="margin-top:14px;">
-            <div class="section-title" style="margin-bottom:8px;">Kỳ đối soát hàng ký gửi (<code>đối soát ký gửi</code>) ${smTag('K', 'Kế thừa AS-IS')} ${smTag('P2', 'Chuẩn hóa đối tác sở hữu ở Phase 2')}</div>
+            <div class="section-title" style="margin-bottom:8px;">Kỳ đối soát hàng ký gửi (<code>consignment_settlement</code>) ${smTag('K', 'Kế thừa AS-IS')} ${smTag('P2', 'Chuẩn hóa owner_partner_id ở Phase 2')}</div>
             <div class="table-wrap">
               <table>
                 <thead><tr><th>Mã kỳ đối soát</th><th>Đại lý</th><th>Kỳ</th><th class="right">SL đã bán</th><th class="right">Giá trị đối soát</th><th>Trạng thái</th><th>Ghi chú phân tách</th></tr></thead>
@@ -4728,7 +4469,7 @@
           <div class="card">
             <div class="section-title" style="margin-bottom:8px;">Quản lý Khóa kỳ kế toán ${smTag('M', 'Chặn ghi sổ lùi ngày & REVERSAL kỳ đã khóa')} ${smTag('PO', 'Quy chế khóa kỳ chờ PO & Kế toán trưởng chốt')}</div>
             <div class="callout info" style="margin-bottom:12px;">
-              <strong>Quy tắc bảo vệ sổ cái:</strong> Khi một kỳ kế toán ở trạng thái <strong>Đã khóa kỳ</strong>, hệ thống tự động <strong>chặn ghi sổ lùi ngày</strong> và <strong>chặn lập / duyệt Chứng từ đảo (<code>REVERSAL</code>)</strong> có <code>ngày ghi sổ &lt;= ngày khóa kỳ</code>. Mở khóa kỳ đặc biệt bắt buộc nhập lý do &amp; ghi Audit Log.
+              <strong>Quy tắc bảo vệ sổ cái:</strong> Khi một kỳ kế toán ở trạng thái <strong>Đã khóa kỳ</strong>, hệ thống tự động <strong>chặn ghi sổ lùi ngày</strong> và <strong>chặn lập / duyệt Chứng từ đảo (<code>REVERSAL</code>)</strong> có <code>posting_date &lt;= ngày khóa kỳ</code>. Mở khóa kỳ đặc biệt bắt buộc nhập lý do &amp; ghi Audit Log.
             </div>
             <div class="table-wrap">
               <table>
@@ -4759,20 +4500,20 @@
       return `
         <div class="page-head">
           <div>
-            <div class="page-title">Công nợ, Giá vốn &amp; Khóa kỳ ${smTag('M', 'WF-08 Kế toán & Khóa kỳ')}</div>
+            <div class="page-title">6. Kế toán: Công nợ thu hồi, Giá vốn &amp; Khóa kỳ kế toán ${smTag('M', 'WF-08 Kế toán & Khóa kỳ')}</div>
             <div class="page-sub">Quản lý 2 nhánh xử lý công nợ mất/hỏng tài sản nghỉ việc (<code>WF-08</code>), báo cáo giá vốn (<code>COGS</code>) / quà tặng / tài sản nội bộ / kiểm kê (<code>WF-09 POSTED</code>), đối soát sổ cái &amp; khóa kỳ kế toán.</div>
           </div>
         </div>
         <div class="kpi-grid-5">
           ${kpiCard('WF-08 chờ Kế toán', fmt(waitAcct), 'WAITING_ACCOUNTING', waitAcct>0?'red':'green')}
           ${kpiCard('Tổng bồi thường kỳ này', vnd(totalComp), 'Khấu trừ lương / Thu tiền', 'blue')}
-          ${kpiCard('Tổng giá vốn', vnd(totalCogs), 'Quỹ sale')}
+          ${kpiCard('Tổng giá vốn (COGS)', vnd(totalCogs), 'Quỹ sale')}
           ${kpiCard('Chi phí quà tặng (gift)', vnd(totalGift), 'Tách khỏi ký gửi', 'amber')}
           ${kpiCard('Kỳ kế toán đang mở', openPeriod ? openPeriod.label : 'Đã khóa hết', 'Chặn ghi sổ lùi ngày', 'green')}
         </div>
         <div class="tabs">
           <button class="tab-btn ${STATE.a2Tab==='wf08'?'active':''}" onclick="STATE.a2Tab='wf08'; render();">1. Xử lý công nợ thu hồi nghỉ việc WF-08 (${waitAcct} chờ)</button>
-          <button class="tab-btn ${STATE.a2Tab==='report'?'active':''}" onclick="STATE.a2Tab='report'; render();">2. Báo cáo Giá vốn, Quà tặng &amp; Ký gửi</button>
+          <button class="tab-btn ${STATE.a2Tab==='report'?'active':''}" onclick="STATE.a2Tab='report'; render();">2. Báo cáo Giá vốn (COGS), Quà tặng &amp; Ký gửi</button>
           <button class="tab-btn ${STATE.a2Tab==='period'?'active':''}" onclick="STATE.a2Tab='period'; render();">3. Đối soát Sổ cái &amp; Khóa kỳ kế toán</button>
         </div>
         ${tabHtml}
@@ -4958,7 +4699,7 @@
       if (!p) return;
       openReasonModal({
         title: `Xác nhận Khóa kỳ kế toán ${p.label}`,
-        subtitle: 'Sau khi khóa, hệ thống chặn ghi sổ lùi ngày & chặn lập chứng từ đảo vào kỳ này.',
+        subtitle: 'Sau khi khóa, hệ thống chặn ghi sổ lùi ngày & chặn lập chứng từ đảo (REVERSAL) vào kỳ này.',
         label: 'Ghi chú chốt sổ kỳ kế toán',
         placeholder: 'VD: Đã hoàn tất đối soát NXT, giá vốn bình quân và công nợ WF-08...',
         confirmText: 'Xác nhận Khóa kỳ',
@@ -4996,35 +4737,26 @@
     }
 
     function enhanceCompactBanners() {
-      const boxes = document.querySelectorAll('#pageContent > .banner, #pageContent > .callout');
-      if (!boxes.length) return;
+      const boxes = document.querySelectorAll('#pageContent > .callout');
       boxes.forEach((b) => {
         if (b.dataset.enhanced === '1') return;
         b.dataset.enhanced = '1';
-        if (!b.querySelector('.banner-body') && !b.querySelector('.rule-text-wrap')) {
-          const wrap = document.createElement('div');
-          wrap.className = 'rule-text-wrap';
-          while (b.firstChild) wrap.appendChild(b.firstChild);
-          b.appendChild(wrap);
-        }
+        const wrap = document.createElement('div');
+        wrap.className = 'rule-text-wrap';
+        while (b.firstChild) wrap.appendChild(b.firstChild);
+        wrap.title = (wrap.textContent || '').replace(/\s+/g, ' ').trim();
+        b.appendChild(wrap);
         b.classList.add('rule-compact');
-      });
-      const titleEl = document.querySelector('#pageContent .page-title');
-      if (titleEl && !titleEl.querySelector('.rule-help-btn')) {
-        const qBtn = document.createElement('button');
-        qBtn.type = 'button';
-        qBtn.className = 'rule-help-btn';
-        qBtn.textContent = '?';
-        qBtn.title = 'Xem lưu ý nghiệp vụ';
-        qBtn.setAttribute('aria-label', 'Xem lưu ý nghiệp vụ');
-        qBtn.setAttribute('aria-expanded', 'false');
-        qBtn.onclick = () => {
-          const open = qBtn.classList.toggle('active');
-          qBtn.setAttribute('aria-expanded', String(open));
-          boxes.forEach((b) => b.classList.toggle('rule-open', open));
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'rule-toggle-btn';
+        btn.textContent = 'Chi tiết rule ▾';
+        btn.onclick = () => {
+          const exp = b.classList.toggle('expanded');
+          btn.textContent = exp ? 'Thu gọn ▴' : 'Chi tiết rule ▾';
         };
-        titleEl.appendChild(qBtn);
-      }
+        b.appendChild(btn);
+      });
     }
 
     /* =====================================================================
@@ -5048,20 +4780,6 @@
       enhanceCompactBanners();
     }
 
-    function renderKeepFocus(inputEl) {
-      const pos = inputEl.selectionStart;
-      const val = inputEl.value;
-      const ph = inputEl.placeholder;
-      render();
-      for (const c of document.querySelectorAll('.toolbar input.input')) {
-        if (c.placeholder === ph && c.value === val) {
-          c.focus();
-          try { c.setSelectionRange(pos, pos); } catch (e) {}
-          break;
-        }
-      }
-    }
-
     // Init
     const VALID_SCREENS = [...EMP_NAV, ...APP_NAV].map(n => n.id);
     STATE.screen = resolveScreenFromUrl(VALID_SCREENS, 'e1');
@@ -5074,286 +4792,6 @@
       }
     });
     render();
-  
-
-    /* UPGRADE_DEMO_UX_STEP3_NVKT */
-    (function () {
-      var _lastSharedSig = '';
-
-      function syncNvktFromShared(shouldRender) {
-        if (!window.ErpSharedState || typeof window.ErpSharedState.getState !== 'function') return;
-        var sh = window.ErpSharedState.getState();
-        var props = Array.isArray(sh.reversalProposals) ? sh.reversalProposals : [];
-        var sig = JSON.stringify(props);
-        if (shouldRender && sig === _lastSharedSig) return;
-        _lastSharedSig = sig;
-
-        var changed = false;
-        props.slice().reverse().forEach(function (p) {
-          if (!p || !p.id) return;
-          if (STATE.approvals.some(function (a) { return a.id === p.id; })) return;
-          STATE.approvals.unshift({
-            id: p.id,
-            wf: 'WF-10',
-            wfLabel: 'WF-10 · Chứng từ đảo',
-            wh: p.warehouse || 'WH-C1-MB01',
-            fund: 'sale',
-            mode: '1 cấp',
-            createdBy: 'Đỗ Hải Yến (Kho đại lý)',
-            createdAt: p.createdAt || nowStr(),
-            summary: 'Đề xuất đảo chứng từ ' + (p.refDoc || '-') + ' — ' + (p.reason || 'Cần kiểm tra'),
-            amount: 0,
-            status: 'SUBMITTED',
-            stepLabel: '1 cấp: Chờ duyệt đề xuất đảo từ Kho đại lý',
-            items: [{ sku: p.refDoc || '-', name: 'Đề xuất đảo chứng từ gốc', idMethod: 'Theo chứng từ', qty: 1, note: p.reason || '-' }],
-            impact: 'Tham chiếu chứng từ gốc ' + (p.refDoc || '-') + ' (đồng bộ từ Kho đại lý).'
-          });
-          changed = true;
-        });
-
-        if (shouldRender && changed && !document.querySelector('#modalRoot.open') && !document.querySelector('#reasonRoot.open')) {
-          render();
-        }
-      }
-
-      syncNvktFromShared(false);
-      render();
-      if (window.ErpSharedState && typeof window.ErpSharedState.onChange === 'function') {
-        window.ErpSharedState.onChange(function () { syncNvktFromShared(true); });
-      }
-      window.addEventListener('focus', function () { syncNvktFromShared(true); });
-    })();
-
-  
-
-    /* UPGRADE_DEMO_UX_STEP2_JS */
-    (function () {
-      var FILE_KEY = 'nvkt';
-      var ROLE_OPTIONS = [
-        { key: 'cap0a', label: 'Thủ kho trung tâm', sub: 'Nhập, xuất & cấp hàng đại lý', url: './cap0_part_a_wireframe.html#s1' },
-        { key: 'cap0b', label: 'Quản lý tài sản & kiểm kê', sub: 'Sự cố, tài sản nội bộ & sổ cái', url: './cap0_part_b_wireframe.html#s8' },
-        { key: 'cap1', label: 'Đại lý Miền Bắc', sub: 'WH-C1-MB01 · Nhận & xuất hàng', url: './cap1_wireframe.html#c1' },
-        { key: 'emp', label: 'Nhân viên (Lê Hoàng Nam)', sub: 'Thiết bị đang giữ & gửi đề xuất', url: './nv_pheduyet_ketoan_wireframe.html#e1' },
-        { key: 'acct', label: 'Kế toán / Duyệt (Trần Văn Minh)', sub: 'Hàng chờ duyệt, công nợ & khóa kỳ', url: './nv_pheduyet_ketoan_wireframe.html#a1' }
-      ];
-
-      function activeRoleKey() {
-        if (FILE_KEY === 'nvkt') return (typeof STATE !== 'undefined' && String(STATE.screen || '').startsWith('a')) ? 'acct' : 'emp';
-        return FILE_KEY;
-      }
-
-      window.updateRoleSwitchActive = function () {
-        var cur = activeRoleKey();
-        var curObj = ROLE_OPTIONS.find(function (x) { return x.key === cur; }) || ROLE_OPTIONS[0];
-        var lbl = document.getElementById('roleSwitchLabel');
-        if (lbl) lbl.textContent = curObj.label;
-        var menu = document.getElementById('roleSwitchMenu');
-        if (menu) {
-          menu.innerHTML = ROLE_OPTIONS.map(function (r) {
-            return '<button type="button" class="role-switch-item ' + (r.key === cur ? 'active' : '') + '" onclick="window.switchDemoRole(\'' + r.key + '\')">' +
-              '<span>' + r.label + '<span class="role-switch-sub">' + r.sub + '</span></span>' +
-              '<span>' + (r.key === cur ? '✓' : '→') + '</span>' +
-              '</button>';
-          }).join('');
-        }
-      };
-
-      window.switchDemoRole = function (key) {
-        window.closeRoleMenu();
-        var target = ROLE_OPTIONS.find(function (x) { return x.key === key; });
-        if (!target) return;
-        if (FILE_KEY === 'nvkt' && (key === 'emp' || key === 'acct')) {
-          goScreen(key === 'acct' ? 'a1' : 'e1');
-          return;
-        }
-        window.location.href = target.url;
-      };
-
-      window.toggleRoleMenu = function (e) {
-        if (e) e.stopPropagation();
-        if (typeof closeDemoMenu === 'function') closeDemoMenu();
-        window.closeQuickCreate();
-        var m = document.getElementById('roleSwitchMenu');
-        var b = document.getElementById('roleSwitchBtn');
-        if (!m || !b) return;
-        var open = m.classList.toggle('open');
-        b.setAttribute('aria-expanded', String(open));
-      };
-      window.closeRoleMenu = function () {
-        var m = document.getElementById('roleSwitchMenu');
-        var b = document.getElementById('roleSwitchBtn');
-        if (m) m.classList.remove('open');
-        if (b) b.setAttribute('aria-expanded', 'false');
-      };
-
-      window.toggleQuickCreate = function (e) {
-        if (e) e.stopPropagation();
-        if (typeof closeDemoMenu === 'function') closeDemoMenu();
-        window.closeRoleMenu();
-        var m = document.getElementById('quickCreateMenu');
-        var b = document.getElementById('quickCreateBtn');
-        if (!m || !b) return;
-        var open = m.classList.toggle('open');
-        b.setAttribute('aria-expanded', String(open));
-      };
-      window.closeQuickCreate = function () {
-        var m = document.getElementById('quickCreateMenu');
-        var b = document.getElementById('quickCreateBtn');
-        if (m) m.classList.remove('open');
-        if (b) b.setAttribute('aria-expanded', 'false');
-      };
-
-      function quickActions() {
-        if (FILE_KEY === 'cap0a') {
-          return [
-            { label: 'Tạo phiếu nhập kho', run: function () { goScreen('s3'); setTimeout(function () { openReceiptFormModal(null); }, 40); } },
-            { label: 'Tạo đơn nháp khách hàng', run: function () { goScreen('s4', { s4Tab: 'draftSim' }); } },
-            { label: 'Tạo phiếu xuất quà', run: function () { goScreen('s5', { s5Tab: 'physical' }); setTimeout(function () { openNewGiftModal(); }, 40); } },
-            { label: 'Thêm hàng hóa mới', run: function () { goScreen('s2'); setTimeout(function () { state.s2.tab = 'sku'; renderCurrent(); openSkuModal(null); }, 40); } },
-            { label: 'Tạo đợt kiểm kê', run: function () { window.location.href = './cap0_part_b_wireframe.html#s9'; } }
-          ];
-        }
-        if (FILE_KEY === 'cap0b') {
-          return [
-            { label: 'Ghi nhận sự cố / bảo hành', run: function () { goScreen('s7', { s7Tab: 'incoming' }); setTimeout(function () { openIssueCreateModal(null); }, 40); } },
-            { label: 'Lập phiếu bàn giao tài sản', run: function () { goScreen('s8', { s8Tab: 'wf04' }); setTimeout(function () { openWf04FormModal('handover'); }, 40); } },
-            { label: 'Lập điều chuyển nội bộ', run: function () { goScreen('s8', { s8Tab: 'wf04' }); setTimeout(function () { openWf04FormModal('transfer'); }, 40); } },
-            { label: 'Tạo đợt kiểm kê', run: function () { goScreen('s9'); setTimeout(function () { openCountFormModal(null); }, 40); } },
-            { label: 'Tạo phiếu nhập kho', run: function () { window.location.href = './cap0_part_a_wireframe.html#s3'; } }
-          ];
-        }
-        if (FILE_KEY === 'cap1') {
-          return [
-            { label: 'Tạo yêu cầu nhập gửi Cấp 0', run: function () { goScreen('c2', { c2Tab: 'requests' }); setTimeout(function () { openC1ReqModal(); }, 40); } },
-            { label: 'Tạo phiếu hoàn trả Cấp 0', run: function () { goScreen('c2', { c2Tab: 'returns' }); setTimeout(function () { openC1ReturnModal(); }, 40); } },
-            { label: 'Báo sự cố gửi Cấp 0', run: function () { goScreen('c4', { c4Tab: 'mine' }); setTimeout(function () { openC1IssueCreateModal(null); }, 40); } },
-            { label: 'Tạo đợt kiểm kê Cấp 1', run: function () { goScreen('c5', { c5Tab: 'counts' }); setTimeout(function () { openC1CountModal(null); }, 40); } }
-          ];
-        }
-        return [
-          { label: 'Gửi đề xuất tài sản / vật tư', run: function () { goScreen('e2'); setTimeout(function () { openAssetRequestModal(); }, 40); } },
-          { label: 'Báo hỏng / đổi trả thiết bị', run: function () { goScreen('e4'); setTimeout(function () { openIncidentModal(); }, 40); } },
-          { label: 'Mở hàng chờ phê duyệt', run: function () { goScreen('a1'); } },
-          { label: 'Xử lý công nợ nghỉ việc', run: function () { STATE.a2Tab = 'wf08'; goScreen('a2'); } }
-        ];
-      }
-
-      window._runQuickCreate = function (idx) {
-        window.closeQuickCreate();
-        var list = quickActions();
-        if (list[idx]) list[idx].run();
-      };
-
-      function renderQuickCreateMenu() {
-        var el = document.getElementById('quickCreateMenu');
-        if (!el) return;
-        el.innerHTML = quickActions().map(function (a, i) {
-          return '<button type="button" class="quick-create-item" onclick="window._runQuickCreate(' + i + ')">' +
-            '<span>' + a.label + '</span><span style="opacity:.6;">+</span></button>';
-        }).join('');
-      }
-
-      function todayTasksData() {
-        if (FILE_KEY === 'cap0a' && state.screen === 's1' && state.viewMode === 'normal') {
-          return [
-            { label: 'Đơn chờ xuất kho', num: state.orders.filter(function (o) { return o.status === 'CONFIRMED' && o.shortageQty === 0; }).length, tone: 'blue', run: function () { goScreen('s4', { s4Tab: 'orders' }); } },
-            { label: 'Đơn thiếu tồn cần bù', num: state.orders.filter(function (o) { return o.waitingStock; }).length, tone: 'red', run: function () { goScreen('s4', { s4Tab: 'waiting' }); } },
-            { label: 'Phiếu nhập chờ duyệt', num: state.receipts.filter(function (r) { return r.status === 'SUBMITTED'; }).length, tone: 'amber', run: function () { goScreen('s3'); } },
-            { label: 'Ngoại lệ đại lý đang mở', num: state.exceptions.filter(function (e) { return e.status === 'OPEN'; }).length, tone: 'red', run: function () { goScreen('s6', { s6Tab: 'exceptions' }); } }
-          ];
-        }
-        if (FILE_KEY === 'cap0b' && state.screen === 's7' && state.viewMode === 'normal') {
-          return [
-            { label: 'Sự cố chờ duyệt kỹ thuật', num: state.issues.filter(function (i) { return i.status === 'SUBMITTED'; }).length, tone: 'amber', run: function () { state.s7.tab = 'incoming'; renderCurrent(); } },
-            { label: 'Yêu cầu nhân viên chờ thực hiện', num: state.wf11Reqs.filter(function (r) { return r.status === 'APPROVED'; }).length, tone: 'blue', run: function () { goScreen('s8', { s8Tab: 'wf11' }); } },
-            { label: 'Thu hồi quá hạn / chờ kế toán', num: state.recalls.filter(function (r) { return r.status === 'OVERDUE' || r.status === 'WAITING_ACCOUNTING'; }).length, tone: 'red', run: function () { goScreen('s8', { s8Tab: 'wf08' }); } },
-            { label: 'Đợt kiểm kê chờ duyệt', num: state.counts.filter(function (c) { return c.status === 'SUBMITTED'; }).length, tone: 'green', run: function () { goScreen('s9'); } }
-          ];
-        }
-        if (FILE_KEY === 'cap1' && state.screen === 'c1' && state.viewMode === 'normal') {
-          return [
-            { label: 'Lô đang giao chờ kiểm nhận', num: state.wf06Reqs.filter(function (r) { return r.status === 'IN_TRANSIT'; }).length, tone: 'blue', run: function () { goScreen('c2', { c2Tab: 'requests' }); } },
-            { label: 'Ngoại lệ đang mở', num: state.wf06Reqs.filter(function (r) { return r.exStatus === 'OPEN'; }).length, tone: 'red', run: function () { goScreen('c2', { c2Tab: 'requests' }); } },
-            { label: 'Đơn bán sẵn sàng xuất', num: state.orders.filter(function (o) { return o.status === 'CONFIRMED' && o.shortageQty === 0; }).length, tone: 'green', run: function () { goScreen('c3', { c3Tab: 'orders' }); } },
-            { label: 'Yêu cầu tuyến dưới chờ xử lý', num: state.c2Reqs.filter(function (r) { return r.status === 'Chờ xử lý'; }).length, tone: 'amber', run: function () { goScreen('c4', { c4Tab: 'c2in' }); } }
-          ];
-        }
-        if (FILE_KEY === 'nvkt' && STATE.viewMode === 'normal') {
-          if (STATE.screen === 'e1') {
-            return [
-              { label: 'Thiết bị mượn quá hạn', num: STATE.myAssets.filter(function (a) { return a.status === 'BORROWED' && a.isOverdue; }).length, tone: 'red', run: function () { STATE.e1Status = 'OVERDUE'; render(); } },
-              { label: 'Chờ xác nhận nhận bàn giao', num: STATE.pendingReceives.filter(function (p) { return p.status === 'PENDING_CONFIRM'; }).length, tone: 'amber', run: function () { STATE.e3Tab = 'receive'; goScreen('e3'); } },
-              { label: 'Chờ duyệt bàn giao đi', num: STATE.pendingOldApprovals.filter(function (o) { return o.status === 'PENDING_OLD_APPROVAL'; }).length, tone: 'blue', run: function () { STATE.e3Tab = 'oldApproval'; goScreen('e3'); } },
-              { label: 'Sự cố chờ xác nhận hoàn tất', num: STATE.myIncidents.filter(function (i) { return i.status === 'WAITING_CONFIRM'; }).length, tone: 'green', run: function () { STATE.e4Status = 'WAITING_CONFIRM'; goScreen('e4'); } }
-            ];
-          }
-          if (STATE.screen === 'a1') {
-            return [
-              { label: 'Chờ duyệt bước 1', num: STATE.approvals.filter(function (a) { return a.status === 'SUBMITTED'; }).length, tone: 'amber', run: function () { STATE.a1Tab = 'pending'; render(); } },
-              { label: 'Chờ duyệt cuối bước 2', num: STATE.approvals.filter(function (a) { return a.status === 'CONFIRMED'; }).length, tone: 'blue', run: function () { STATE.a1Tab = 'pending'; render(); } },
-              { label: 'Công nợ nghỉ việc chờ xử lý', num: STATE.wf08Cases.filter(function (c) { return c.status === 'WAITING_ACCOUNTING'; }).length, tone: 'red', run: function () { STATE.a2Tab = 'wf08'; goScreen('a2'); } },
-              { label: 'Kỳ kế toán đang mở', num: STATE.periods.filter(function (p) { return p.status === 'OPEN'; }).length, tone: 'green', run: function () { STATE.a2Tab = 'period'; goScreen('a2'); } }
-            ];
-          }
-        }
-        return null;
-      }
-
-      window._runTodayTask = function (idx) {
-        var list = todayTasksData();
-        if (list && list[idx]) list[idx].run();
-      };
-
-      window.injectTodayTasks = function () {
-        if (document.getElementById('todayTasksStrip')) return;
-        var items = todayTasksData();
-        if (!items) return;
-        var header = document.querySelector('#pageContent .page-header, #pageContent .page-head');
-        if (!header || !header.parentNode) return;
-        var sec = document.createElement('section');
-        sec.id = 'todayTasksStrip';
-        sec.className = 'today-strip';
-        sec.innerHTML = '<div class="today-strip-title">Việc cần làm hôm nay</div>' +
-          '<div class="today-grid">' +
-          items.map(function (it, i) {
-            return '<button type="button" class="today-card tone-' + it.tone + '" onclick="window._runTodayTask(' + i + ')">' +
-              '<span class="today-label">' + it.label + '</span>' +
-              '<span class="today-num">' + it.num + '</span>' +
-              '<span class="today-hint">Xem ngay →</span>' +
-              '</button>';
-          }).join('') +
-          '</div>';
-        header.parentNode.insertBefore(sec, header.nextSibling);
-      };
-
-      if (typeof enhanceCompactBanners === 'function') {
-        var _origEnhanceStep2 = enhanceCompactBanners;
-        enhanceCompactBanners = function () {
-          var r = _origEnhanceStep2.apply(this, arguments);
-          window.injectTodayTasks();
-          window.updateRoleSwitchActive();
-          return r;
-        };
-      }
-
-      document.addEventListener('click', function (e) {
-        var rw = document.getElementById('roleSwitchWrap');
-        if (rw && !rw.contains(e.target)) window.closeRoleMenu();
-        var qw = document.getElementById('quickCreateWrap');
-        if (qw && !qw.contains(e.target)) window.closeQuickCreate();
-      });
-      document.addEventListener('keydown', function (e) {
-        if (e.key === 'Escape') {
-          window.closeRoleMenu();
-          window.closeQuickCreate();
-        }
-      });
-
-      renderQuickCreateMenu();
-      window.updateRoleSwitchActive();
-      window.injectTodayTasks();
-    })();
-
   </script>
 </body>
 </html>
