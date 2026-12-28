@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <link rel="icon" href="data:," />
-  <title>ERP CORE · Kho &amp; Tài sản — Cổng vận hành tương tác</title>
+  <title>ERP CORE - Kho và Tài sản</title>
   <style>
     :root {
       --bg: #F4F6FB;
@@ -855,295 +855,95 @@
         <div class="brand-logo" aria-hidden="true">EC</div>
         <div>
           <div class="brand-heading">
-            <h1 class="brand-title">ERP CORE — Kho &amp; Tài sản</h1>
-            <span class="brand-pill">Cổng vận hành tương tác</span>
+            <h1 class="brand-title">ERP CORE - Kho và Tài sản</h1>
+            <span class="brand-pill">Bản dựng thử</span>
           </div>
-          <p class="brand-sub">Quản lý tồn kho 2 cấp, phân loại hàng bán / quà tặng / tài sản nội bộ / gói số, bàn giao &amp; đối soát</p>
+          <p class="brand-sub">Tồn kho hai cấp, hàng bán, quà tặng, tài sản nội bộ và quyền lợi số</p>
         </div>
       </div>
 
       <div class="topbar-actions">
-        <button type="button" class="action-btn demo-trigger" id="openDemoBtn" onclick="openDemoDrawer()">▶ Kịch bản demo</button>
+        <button type="button" class="action-btn demo-trigger" id="openDemoBtn" onclick="openDemoDrawer()">Kịch bản thử</button>
         <button type="button" class="action-btn" onclick="openLegendModal()">Chú thích nhãn</button>
-        <span class="status-pill"><span class="status-dot"></span><span>Chạy offline · 22 màn hình</span></span>
+        <span class="status-pill"><span class="status-dot"></span><span>Dữ liệu mẫu</span></span>
       </div>
     </div>
   </header>
 
   <main class="container">
-    <!-- Scope Summary Strip -->
-    <section class="kpi-strip" aria-label="Tóm tắt phạm vi">
-      <div class="modern-card kpi-card">
-        <div class="kpi-head">
-          <span class="kpi-label">Phân hệ / Vai trò</span>
-          <span class="kpi-icon indigo" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
-          </span>
-        </div>
-        <div class="kpi-value">4</div>
-        <div class="kpi-meta">Kho trung tâm (A/B) · Đại lý · NV &amp; KT</div>
-      </div>
-
-      <div class="modern-card kpi-card">
-        <div class="kpi-head">
-          <span class="kpi-label">Màn hình tương tác</span>
-          <span class="kpi-icon sky" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
-          </span>
-        </div>
-        <div class="kpi-value">22</div>
-        <div class="kpi-meta">Khung ngăn kéo &amp; điều hướng đồng bộ</div>
-      </div>
-
-      <div class="modern-card kpi-card">
-        <div class="kpi-head">
-          <span class="kpi-label">Nhóm nghiệp vụ</span>
-          <span class="kpi-icon emerald" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="18" r="3"/><circle cx="6" cy="6" r="3"/><path d="M13 6h3a2 2 0 0 1 2 2v7"/><line x1="6" y1="9" x2="6" y2="21"/></svg>
-          </span>
-        </div>
-        <div class="kpi-value">12</div>
-        <div class="kpi-meta">Nhập · Xuất · Cấp hàng · Tài sản · Kiểm kê</div>
-      </div>
-
-      <div class="modern-card kpi-card">
-        <div class="kpi-head">
-          <span class="kpi-label">Phân loại &amp; Gói số</span>
-          <span class="kpi-icon amber" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-          </span>
-        </div>
-        <div class="kpi-value">3 + 1</div>
-        <div class="kpi-meta">Hàng bán / Quà tặng / Tài sản + Gói số</div>
-      </div>
-    </section>
-
-    <!-- 4 Role Card Grid -->
-    <section aria-label="Chọn nhanh 4 vai trò">
-      <div class="section-head">
-        <div>
-          <h2 class="section-heading">Chọn vai trò để trải nghiệm giao diện vận hành</h2>
-          <p class="section-desc">Mặc định hiển thị gọn như ứng dụng thực tế; chỉ bật chú thích đối chiếu khi cần so sánh thay đổi.</p>
-        </div>
-      </div>
-
+    <section aria-label="Chọn vai trò">
+      <div class="section-head"><div><h2 class="section-heading">Chọn vai trò</h2><p class="section-desc">Phiếu, mã và cấu hình dùng chung giữa sáu vai trò, nên phiếu lập ở vai này sẽ thấy ở vai kia.</p></div></div>
       <div class="role-grid">
-        <!-- ROLE 1: KHO CẤP 0 — VẬN HÀNH -->
-        <article class="modern-card role-card" data-role="cap0-a">
+        <article class="modern-card role-card" data-role="cap0">
           <div>
-            <div class="role-top">
-              <div class="role-icon indigo" aria-hidden="true">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
-              </div>
-              <div>
-                <div class="role-badge-row">
-                  <span class="role-tag green">Vận hành chính</span>
-                  <span class="role-tag indigo">Màn 1–6</span>
-                </div>
-                <h3 class="role-title">1. Kho trung tâm · Vận hành</h3>
-                <p class="role-meta">Thủ kho / Quản lý kho trung tâm · Tách quỹ &amp; quét mã</p>
-              </div>
-            </div>
-
-            <p class="role-desc">
-              Theo dõi tồn kho trung tâm, danh mục hàng hóa &amp; mã định danh (theo lô / đơn chiếc), nhập kho nhiều mục đích, xuất đơn khách hàng, xuất quà &amp; gói số, cấp hàng cho đại lý.
-            </p>
-
-            <div class="chip-group">
-              <a href="./cap0_part_a_wireframe.html#s1" class="quick-chip">1. Tổng quan &amp; Tồn kho</a>
-              <a href="./cap0_part_a_wireframe.html#s2" class="quick-chip">2. Hàng hóa &amp; Mã định danh</a>
-              <a href="./cap0_part_a_wireframe.html#s3" class="quick-chip">3. Nhập kho</a>
-              <a href="./cap0_part_a_wireframe.html#s4" class="quick-chip">4. Xuất đơn khách hàng</a>
-              <a href="./cap0_part_a_wireframe.html#s5" class="quick-chip">5. Quà tặng &amp; Gói số</a>
-              <a href="./cap0_part_a_wireframe.html#s6" class="quick-chip">6. Đại lý &amp; Cấp hàng</a>
-            </div>
+            <div class="role-top"><div class="role-icon indigo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg></div><div><h3 class="role-title">Kho cấp 0</h3><p class="role-meta">Thủ kho, Hành chính</p></div></div>
+            <p class="role-desc">Nhập, xuất, cấp hàng, tài sản, kiểm kê và sửa sai tại kho trung tâm.</p>
+            <div class="chip-group"><a href="./cap0_part_a_wireframe.html#s1" class="quick-chip">Tồn kho</a><a href="./cap0_part_a_wireframe.html#s2" class="quick-chip">In tem và tra mã</a><a href="./cap0_part_a_wireframe.html#s3" class="quick-chip">Nhập kho</a><a href="./cap0_part_a_wireframe.html#s4" class="quick-chip">Xuất bán</a><a href="./cap0_part_a_wireframe.html#s5" class="quick-chip">Quà tặng và quyền lợi số</a><a href="./cap0_part_a_wireframe.html#s6" class="quick-chip">Cấp hàng, trả hàng</a><a href="./cap0_part_b_wireframe.html#s8" class="quick-chip">Tài sản</a><a href="./cap0_part_b_wireframe.html#s10" class="quick-chip">Chuyển đổi mục đích</a><a href="./cap0_part_b_wireframe.html#s7" class="quick-chip">Sự cố, bảo hành</a><a href="./cap0_part_b_wireframe.html#s9" class="quick-chip">Kiểm kê</a><a href="./cap0_part_b_wireframe.html#s11" class="quick-chip">Lịch sử phiếu và sửa sai</a></div>
           </div>
-
-          <div class="role-foot">
-            <span class="role-file">cap0_part_a_wireframe.html</span>
-            <div class="role-foot-actions">
-              <a href="./cap0_part_a_wireframe.html" target="_blank" rel="noopener" class="action-btn">Mở tab mới ↗</a>
-              <a href="./cap0_part_a_wireframe.html" class="action-btn primary">Mở Kho trung tâm (A) →</a>
-            </div>
-          </div>
+          <div class="role-foot"><div class="role-foot-actions"><a href="./cap0_part_a_wireframe.html#s1" target="_blank" rel="noopener" class="action-btn">Mở tab mới</a><a href="./cap0_part_a_wireframe.html#s1" class="action-btn primary">Vào Kho cấp 0</a></div></div>
         </article>
-
-        <!-- ROLE 2: KHO CẤP 0 — TÀI SẢN & KIỂM KÊ -->
-        <article class="modern-card role-card" data-role="cap0-b">
-          <div>
-            <div class="role-top">
-              <div class="role-icon sky" aria-hidden="true">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M9 14l2 2 4-4"/></svg>
-              </div>
-              <div>
-                <div class="role-badge-row">
-                  <span class="role-tag green">Tài sản &amp; Kiểm kê</span>
-                  <span class="role-tag amber">Có mục mở rộng</span>
-                  <span class="role-tag indigo">Màn 7–11</span>
-                </div>
-                <h3 class="role-title">2. Kho trung tâm · Tài sản &amp; Kiểm kê</h3>
-                <p class="role-meta">Thủ kho / Hành chính / Quản lý kho · Chốt số dư &amp; sổ chứng từ</p>
-              </div>
-            </div>
-
-            <p class="role-desc">
-              Xử lý sự cố &amp; bảo hành, hồ sơ tài sản nội bộ, thu hồi khi nghỉ việc, kiểm kê 5 nhóm đối tượng, chuyển đổi mục đích sử dụng và sổ chứng từ / đảo bút toán.
-            </p>
-
-            <div class="chip-group">
-              <a href="./cap0_part_b_wireframe.html#s7" class="quick-chip">7. Sự cố &amp; Bảo hành</a>
-              <a href="./cap0_part_b_wireframe.html#s8" class="quick-chip">8. Tài sản &amp; Đề xuất</a>
-              <a href="./cap0_part_b_wireframe.html#s9" class="quick-chip">9. Kiểm kê 5 nhóm</a>
-              <a href="./cap0_part_b_wireframe.html#s10" class="quick-chip">10. Chuyển mục đích</a>
-              <a href="./cap0_part_b_wireframe.html#s11" class="quick-chip">11. Sổ chứng từ &amp; Đảo</a>
-            </div>
-          </div>
-
-          <div class="role-foot">
-            <span class="role-file">cap0_part_b_wireframe.html</span>
-            <div class="role-foot-actions">
-              <a href="./cap0_part_b_wireframe.html" target="_blank" rel="noopener" class="action-btn">Mở tab mới ↗</a>
-              <a href="./cap0_part_b_wireframe.html" class="action-btn sky">Mở Tài sản &amp; Kiểm kê →</a>
-            </div>
-          </div>
-        </article>
-
-        <!-- ROLE 3: KHO CẤP 1 — ĐẠI LÝ -->
         <article class="modern-card role-card" data-role="cap1">
           <div>
-            <div class="role-top">
-              <div class="role-icon emerald" aria-hidden="true">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
-              </div>
-              <div>
-                <div class="role-badge-row">
-                  <span class="role-tag amber">Đại lý khu vực</span>
-                  <span class="role-tag green">5 màn</span>
-                </div>
-                <h3 class="role-title">3. Kho đại lý khu vực</h3>
-                <p class="role-meta">Phạm vi chi nhánh · Nhận hàng &amp; xử lý thiếu/hỏng</p>
-              </div>
-            </div>
-
-            <p class="role-desc">
-              Theo dõi tồn chi nhánh, kiểm nhận hàng đang giao, hoàn trả hàng dư về trung tâm, xuất đơn khách hàng &amp; quà, tiếp nhận yêu cầu từ điểm bán phụ thuộc, kiểm kê.
-            </p>
-
-            <div class="chip-group">
-              <a href="./cap1_wireframe.html#c1" class="quick-chip">1. Tồn kho &amp; Thẻ kho</a>
-              <a href="./cap1_wireframe.html#c2" class="quick-chip">2. Nhận &amp; Hoàn trả</a>
-              <a href="./cap1_wireframe.html#c3" class="quick-chip">3. Xuất đơn &amp; Quà</a>
-              <a href="./cap1_wireframe.html#c4" class="quick-chip">4. Yêu cầu &amp; Sự cố</a>
-              <a href="./cap1_wireframe.html#c5" class="quick-chip">5. Kiểm kê &amp; Lịch sử</a>
-            </div>
+            <div class="role-top"><div class="role-icon emerald" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg></div><div><h3 class="role-title">Kho cấp 1</h3><p class="role-meta">Thủ kho của đại lý</p></div></div>
+            <p class="role-desc">Nhận hàng từ cấp 0, xuất bán, trả hàng, kiểm kê tại kho đại lý.</p>
+            <div class="chip-group"><a href="./cap1_wireframe.html#c1" class="quick-chip">Tồn kho</a><a href="./cap1_wireframe.html#c2" class="quick-chip">Cấp hàng, nhận và trả hàng</a><a href="./cap1_wireframe.html#c3" class="quick-chip">Xuất bán và quà</a><a href="./cap1_wireframe.html#c4" class="quick-chip">Sự cố, bảo hành</a><a href="./cap1_wireframe.html#c5" class="quick-chip">Kiểm kê</a></div>
           </div>
-
-          <div class="role-foot">
-            <span class="role-file">cap1_wireframe.html</span>
-            <div class="role-foot-actions">
-              <a href="./cap1_wireframe.html" target="_blank" rel="noopener" class="action-btn">Mở tab mới ↗</a>
-              <a href="./cap1_wireframe.html" class="action-btn emerald">Mở Kho đại lý →</a>
-            </div>
-          </div>
+          <div class="role-foot"><div class="role-foot-actions"><a href="./cap1_wireframe.html#c1" target="_blank" rel="noopener" class="action-btn">Mở tab mới</a><a href="./cap1_wireframe.html#c1" class="action-btn primary">Vào Kho cấp 1</a></div></div>
         </article>
-
-        <!-- ROLE 4: NHÂN VIÊN & PHÊ DUYỆT / KẾ TOÁN -->
-        <article class="modern-card role-card" data-role="nv-kt">
+        <article class="modern-card role-card" data-role="nv">
           <div>
-            <div class="role-top">
-              <div class="role-icon slate" aria-hidden="true">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-              </div>
-              <div>
-                <div class="role-badge-row">
-                  <span class="role-tag indigo">Đề xuất &amp; Duyệt</span>
-                  <span class="role-tag slate">Khóa kỳ</span>
-                  <span class="role-tag green">6 màn</span>
-                </div>
-                <h3 class="role-title">4. Nhân viên &amp; Phê duyệt / Kế toán</h3>
-                <p class="role-meta">Thiết bị cá nhân · Kiểm soát duyệt &amp; công nợ</p>
-              </div>
-            </div>
-
-            <p class="role-desc">
-              Nhân viên xem thiết bị đang giữ, gửi đề xuất cấp phát/mượn/sửa/hành chính, xác nhận bàn giao &amp; báo hỏng. Phê duyệt &amp; Kế toán xử lý hàng chờ, công nợ nghỉ việc và khóa kỳ.
-            </p>
-
-            <div class="chip-group">
-              <a href="./nv_pheduyet_ketoan_wireframe.html#e1" class="quick-chip">1. Thiết bị đang giữ</a>
-              <a href="./nv_pheduyet_ketoan_wireframe.html#e2" class="quick-chip">2. Gửi đề xuất (9 loại)</a>
-              <a href="./nv_pheduyet_ketoan_wireframe.html#e3" class="quick-chip">3. Bàn giao &amp; Thu hồi</a>
-              <a href="./nv_pheduyet_ketoan_wireframe.html#e4" class="quick-chip">4. Báo hỏng &amp; Đổi trả</a>
-              <a href="./nv_pheduyet_ketoan_wireframe.html#a1" class="quick-chip">5. Hàng chờ duyệt</a>
-              <a href="./nv_pheduyet_ketoan_wireframe.html#a2" class="quick-chip">6. Kế toán &amp; Khóa kỳ</a>
-            </div>
+            <div class="role-top"><div class="role-icon sky" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div><div><h3 class="role-title">Nhân viên nội bộ</h3><p class="role-meta">Người dùng tài sản công ty</p></div></div>
+            <p class="role-desc">Xin cấp phát, xác nhận bàn giao, trả tài sản và báo sự cố.</p>
+            <div class="chip-group"><a href="./nv_pheduyet_ketoan_wireframe.html#e2" class="quick-chip">Yêu cầu cấp phát</a><a href="./nv_pheduyet_ketoan_wireframe.html#e3" class="quick-chip">Xác nhận bàn giao</a><a href="./nv_pheduyet_ketoan_wireframe.html#e1" class="quick-chip">Tài sản đang giữ</a><a href="./nv_pheduyet_ketoan_wireframe.html#e4" class="quick-chip">Báo sự cố</a></div>
           </div>
-
-          <div class="role-foot">
-            <span class="role-file">nv_pheduyet_ketoan_wireframe.html</span>
-            <div class="role-foot-actions">
-              <a href="./nv_pheduyet_ketoan_wireframe.html" target="_blank" rel="noopener" class="action-btn">Mở tab mới ↗</a>
-              <a href="./nv_pheduyet_ketoan_wireframe.html" class="action-btn slate">Mở NV &amp; Duyệt/KT →</a>
-            </div>
+          <div class="role-foot"><div class="role-foot-actions"><a href="./nv_pheduyet_ketoan_wireframe.html#e1" target="_blank" rel="noopener" class="action-btn">Mở tab mới</a><a href="./nv_pheduyet_ketoan_wireframe.html#e1" class="action-btn primary">Vào Nhân viên nội bộ</a></div></div>
+        </article>
+        <article class="modern-card role-card" data-role="sale">
+          <div>
+            <div class="role-top"><div class="role-icon emerald" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg></div><div><h3 class="role-title">Sale</h3><p class="role-meta">Điểm chạm kho trên đơn CRM</p></div></div>
+            <p class="role-desc">Xem tồn khi lập đơn, giữ hàng, bàn giao cho Kho, chọn quà kèm đơn và theo dõi yêu cầu đã gửi.</p>
+            <div class="chip-group"><a href="./sale_wireframe.html#don" class="quick-chip">Tồn kho và giữ chỗ trên đơn</a><a href="./sale_wireframe.html#qua" class="quick-chip">Quà kèm đơn</a><a href="./sale_wireframe.html#phieu" class="quick-chip">Yêu cầu tôi đã gửi</a></div>
           </div>
+          <div class="role-foot"><div class="role-foot-actions"><a href="./sale_wireframe.html#phieu" target="_blank" rel="noopener" class="action-btn">Mở tab mới</a><a href="./sale_wireframe.html#phieu" class="action-btn primary">Vào Sale</a></div></div>
+        </article>
+        <article class="modern-card role-card" data-role="duyet">
+          <div>
+            <div class="role-top"><div class="role-icon slate" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg></div><div><h3 class="role-title">Người duyệt, Kế toán, Quản lý</h3><p class="role-meta">Duyệt một lần hoặc hai lần theo giá trị</p></div></div>
+            <p class="role-desc">Duyệt phiếu tập trung, định giá lại tài sản, xử lý nghĩa vụ tài chính, xem giá vốn và đối soát.</p>
+            <div class="chip-group"><a href="./nv_pheduyet_ketoan_wireframe.html#a1" class="quick-chip">Duyệt tập trung</a><a href="./nv_pheduyet_ketoan_wireframe.html#a2" class="quick-chip">Định giá lại, nghĩa vụ tài chính, giá vốn</a></div>
+          </div>
+          <div class="role-foot"><div class="role-foot-actions"><a href="./nv_pheduyet_ketoan_wireframe.html#a1" target="_blank" rel="noopener" class="action-btn">Mở tab mới</a><a href="./nv_pheduyet_ketoan_wireframe.html#a1" class="action-btn primary">Vào trang duyệt</a></div></div>
+        </article>
+        <article class="modern-card role-card" data-role="quantri">
+          <div>
+            <div class="role-top"><div class="role-icon slate" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></div><div><h3 class="role-title">Quản trị</h3><p class="role-meta">Danh mục, mã, duyệt, phân quyền</p></div></div>
+            <p class="role-desc">Quản lý SKU, kho và đại lý, mẫu mã, ngưỡng duyệt và quyền người dùng.</p>
+            <div class="chip-group"><a href="./quan_tri_wireframe.html#sku" class="quick-chip">SKU</a><a href="./quan_tri_wireframe.html#kho" class="quick-chip">Kho và đại lý</a><a href="./quan_tri_wireframe.html#ma" class="quick-chip">Mẫu mã và tem</a><a href="./quan_tri_wireframe.html#duyet" class="quick-chip">Quy tắc duyệt</a><a href="./quan_tri_wireframe.html#quyen" class="quick-chip">Phân quyền</a><a href="./quan_tri_wireframe.html#nhatky" class="quick-chip">Nhật ký</a></div>
+          </div>
+          <div class="role-foot"><div class="role-foot-actions"><a href="./quan_tri_wireframe.html#sku" target="_blank" rel="noopener" class="action-btn">Mở tab mới</a><a href="./quan_tri_wireframe.html#sku" class="action-btn primary">Vào Quản trị</a></div></div>
         </article>
       </div>
     </section>
 
     <!-- Lifecycle Visual Reference -->
-    <section class="lifecycle-grid" aria-label="Tham chiếu vòng đời nghiệp vụ">
+    <section class="lifecycle-grid" aria-label="Các trạng thái">
       <div class="modern-card lifecycle-card">
-        <div class="lifecycle-head">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
-          <h3 class="lifecycle-title">Vòng đời chứng từ kho &amp; khóa sổ</h3>
-        </div>
-        <div class="flow-steps">
-          <span class="step-pill slate">Nháp</span>
-          <span class="step-arrow">→</span>
-          <span class="step-pill amber">Chờ duyệt</span>
-          <span class="step-arrow">→</span>
-          <span class="step-pill sky">Đã xác nhận</span>
-          <span class="step-arrow">→</span>
-          <span class="step-pill indigo">Đã phê duyệt</span>
-          <span class="step-arrow">→</span>
-          <span class="step-pill emerald">Đã ghi sổ</span>
-          <span class="step-pill rose">Từ chối / Hủy</span>
-          <span class="step-pill purple">Chứng từ đảo</span>
-        </div>
-        <p class="lifecycle-note">
-          Chứng từ đã ghi sổ được khóa chỉnh sửa trực tiếp; điều chỉnh sai sót thực hiện qua chứng từ đảo gắn chứng từ gốc trong kỳ đang mở.
-        </p>
+        <div class="lifecycle-head"><h3 class="lifecycle-title">Trạng thái phiếu kho</h3></div>
+        <div class="flow-steps"><span class="step-pill slate">Bản nháp</span><span class="step-arrow">→</span><span class="step-pill amber">Chờ duyệt</span><span class="step-arrow">→</span><span class="step-pill sky">Đã xác nhận</span><span class="step-arrow">→</span><span class="step-pill indigo">Đã phê duyệt</span><span class="step-arrow">→</span><span class="step-pill emerald">Đã ghi sổ</span><span class="step-pill rose">Từ chối</span><span class="step-pill rose">Đã hủy</span></div>
+        <p class="lifecycle-note">Phiếu dưới 30 triệu duyệt một lần, từ 30 triệu trở lên duyệt hai lần. Phiếu đã ghi sổ mà sai thì lập chứng từ đảo hoặc điều chỉnh.</p>
       </div>
-
       <div class="modern-card lifecycle-card">
-        <div class="lifecycle-head">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
-          <h3 class="lifecycle-title">Vòng đời tài sản nội bộ &amp; 9 loại đề xuất</h3>
-        </div>
-        <div class="flow-steps">
-          <span class="step-pill emerald">Trong kho</span>
-          <span class="step-arrow">→</span>
-          <span class="step-pill indigo">Đang dùng</span>
-          <span class="step-arrow">/</span>
-          <span class="step-pill sky">Đang mượn (Quá hạn)</span>
-          <span class="step-arrow">→</span>
-          <span class="step-pill amber">Bảo trì</span>
-          <span class="step-arrow">/</span>
-          <span class="step-pill rose">Cách ly</span>
-          <span class="step-arrow">→</span>
-          <span class="step-pill slate">Thanh lý / Mất</span>
-        </div>
-        <p class="lifecycle-note">
-          Định danh chuẩn 2 cách: <strong>theo lô</strong> (vật tư tiêu hao, không gắn người giữ) và <strong>đơn chiếc</strong> (số seri nhà sản xuất hoặc mã tự sinh).
-        </p>
+        <div class="lifecycle-head"><h3 class="lifecycle-title">Trạng thái yêu cầu</h3></div>
+        <div class="flow-steps"><span class="step-pill slate">Nháp</span><span class="step-arrow">→</span><span class="step-pill amber">Chờ duyệt</span><span class="step-arrow">→</span><span class="step-pill indigo">Đã duyệt</span><span class="step-arrow">→</span><span class="step-pill sky">Đang thực hiện</span><span class="step-arrow">→</span><span class="step-pill emerald">Hoàn tất</span><span class="step-pill rose">Từ chối</span><span class="step-pill rose">Đã hủy</span></div>
+        <p class="lifecycle-note">Yêu cầu được duyệt rồi mới lập phiếu kho để thực hiện.</p>
       </div>
     </section>
   </main>
 
   <footer class="portal-footer">
     <div class="portal-footer-inner">
-      <span><strong>ERP CORE · Kho &amp; Tài sản</strong> · Cổng vận hành tương tác (chạy offline)</span>
-      <span>Giao diện gọn mặc định · Chi tiết đối chiếu xem trong tài liệu bàn giao</span>
+      <span><strong>ERP CORE - Kho và Tài sản</strong></span>
+      <span>Dữ liệu mẫu, lưu trên trình duyệt này</span>
     </div>
   </footer>
 
@@ -1152,67 +952,20 @@
     <div class="modal" onclick="event.stopPropagation()">
       <div class="modal-head">
         <div>
-          <div class="modal-title" id="legendTitle">Chú thích nhãn đối chiếu &amp; phạm vi</div>
-          <div class="modal-sub">Chỉ hiển thị khi bật chế độ so sánh AS-IS vs TO-BE</div>
+          <div class="modal-title" id="legendTitle">Chú thích nhãn</div>
+          <div class="modal-sub">Nhãn chỉ hiện khi bật So sánh bản cũ trong từng trang</div>
         </div>
         <button type="button" class="icon-btn" aria-label="Đóng" onclick="closeLegendModal()">✕</button>
       </div>
       <div class="modal-body">
         <table class="legend-table">
-          <thead>
-            <tr>
-              <th style="width:140px;">Nhãn</th>
-              <th>Ý nghĩa áp dụng</th>
-            </tr>
-          </thead>
+          <thead><tr><th style="width:140px;">Nhãn</th><th>Ý nghĩa</th></tr></thead>
           <tbody>
-            <tr>
-              <td><span class="sm-tag sm-kethua">[KẾ THỪA]</span></td>
-              <td>Giữ khung điều hướng, ngăn kéo, cách gom thiếu hàng hoặc cơ chế đối soát hiện có.</td>
-            </tr>
-            <tr>
-              <td><span class="sm-tag sm-sua">[SỬA]</span></td>
-              <td>Cập nhật quy tắc, tách trạng thái hoặc bổ sung bước kiểm tra.</td>
-            </tr>
-            <tr>
-              <td><span class="sm-tag sm-moi">[MỚI]</span></td>
-              <td>Màn hình, bộ kiểm soát quỹ, 9 loại đề xuất, thu hồi, xử lý sự cố và khóa kỳ.</td>
-            </tr>
-            <tr>
-              <td><span class="sm-tag sm-phase2">[PHASE 2]</span></td>
-              <td>Hạng mục mở rộng giai đoạn sau, hiển thị trước để thống nhất cấu trúc dữ liệu.</td>
-            </tr>
-            <tr>
-              <td><span class="sm-tag sm-po">[CHỜ PO CHỐT]</span></td>
-              <td>Chính sách nghiệp vụ cần xác nhận chính thức trước khi triển khai.</td>
-            </tr>
+            <tr><td><span class="sm-tag sm-kethua">Kế thừa</span></td><td>Giữ như bản đang dùng.</td></tr>
+            <tr><td><span class="sm-tag sm-sua">Sửa</span></td><td>Có ở bản đang dùng, bản mới đổi cách làm.</td></tr>
+            <tr><td><span class="sm-tag sm-moi">Mới</span></td><td>Chưa có ở bản đang dùng.</td></tr>
           </tbody>
         </table>
-
-        <div class="section-title">Phạm vi giai đoạn hiện tại vs giai đoạn sau</div>
-        <div class="boundary-grid">
-          <div class="boundary-card">
-            <h4>Giai đoạn hiện tại</h4>
-            <ul>
-              <li>Mô hình 2 cấp (kho trung tâm &amp; đại lý khu vực), tắt chuyển ngang giữa các đại lý.</li>
-              <li>Tách 3 nhóm vật lý (hàng bán, quà tặng, tài sản nội bộ) và sổ gói số.</li>
-              <li>Định danh theo lô và đơn chiếc (số seri hoặc mã tự sinh).</li>
-              <li>Kiểm kê ghi sổ trực tiếp trên biên bản, không sinh phiếu điều chỉnh phụ.</li>
-            </ul>
-          </div>
-          <div class="boundary-card">
-            <h4>Giai đoạn mở rộng</h4>
-            <ul>
-              <li>Chuyển đổi mục đích 6 hướng kèm định giá lại tài sản cũ.</li>
-              <li>Quản lý hàng ký gửi theo bên sở hữu tách biệt khỏi quà tặng.</li>
-              <li>Tự động nhả giữ chỗ cho đơn chờ xác nhận quá hạn.</li>
-            </ul>
-          </div>
-        </div>
-
-        <div class="note-box">
-          <strong>Mẹo xem bản demo:</strong> Trong từng phân hệ, dùng bộ chuyển dữ liệu mẫu / trống / lỗi và nút chuyển chế độ so sánh trên thanh trên cùng. Nút quay lại cổng nằm ở cuối thanh điều hướng trái.
-        </div>
       </div>
       <div class="modal-foot">
         <button type="button" class="action-btn primary" onclick="closeLegendModal()">Đã hiểu</button>
@@ -1225,75 +978,78 @@
     <div class="demo-drawer" onclick="event.stopPropagation()">
       <div class="modal-head">
         <div>
-          <div class="modal-title" id="demoTitle">Kịch bản demo · 4 luồng vận hành</div>
-          <div class="modal-sub">Bấm “Mở màn này →” để nhảy thẳng đúng vai trò và màn hình tương ứng.</div>
+          <div class="modal-title" id="demoTitle">Kịch bản thử</div>
+          <div class="modal-sub">Mười một việc nên thử</div>
         </div>
         <button type="button" class="icon-btn" aria-label="Đóng" onclick="closeDemoDrawer()">✕</button>
       </div>
       <div class="demo-body">
-        <p class="demo-sync-note">Mỗi phân hệ có bộ dữ liệu mẫu riêng; khi demo chéo giữa kho trung tâm và đại lý, nên đối chiếu lại trạng thái sau mỗi thao tác.</p>
-
+        <p class="demo-sync-note">Phiếu, mã và cấu hình đã nối giữa các vai trò. Tồn, nhập kho, đơn bán, quà, cấp hàng và trả hàng cũng dùng chung một nguồn. Sự cố, tài sản, kiểm kê vẫn là dữ liệu mẫu riêng của từng trang.</p>
         <div class="flow-card">
-          <div class="flow-head">
-            <span class="flow-pill">Kịch bản 1 · Nhập kho</span>
-            <span class="sm-tag sm-moi">Kho trung tâm · Màn 3</span>
-          </div>
-          <div class="flow-title">Tạo phiếu nhập &amp; kiểm tra ràng buộc</div>
-          <ul class="flow-list">
-            <li>Chặn gửi duyệt nếu chưa sinh mã định danh hoặc thiếu số seri bắt buộc.</li>
-            <li>Phiếu đã ghi sổ khóa sửa/xóa/hủy; phiếu bị từ chối cho mở sửa lại hoặc hủy.</li>
-          </ul>
-          <div class="flow-actions">
-            <a class="action-btn primary" href="./cap0_part_a_wireframe.html#s3">Mở màn này →</a>
-          </div>
+          <div class="flow-head"><span class="flow-pill">Kịch bản 1</span></div>
+          <div class="flow-title">Duyệt hai lần và chặn tự duyệt</div>
+          <ul class="flow-list"><li>Trần Văn Minh duyệt PN-202612-024 lần một, đổi sang Vũ Thanh Bình duyệt lần hai.</li><li>Đổi sang Phạm Quốc Bảo để thấy phiếu tự lập không tự duyệt được.</li></ul>
+          <div class="flow-actions"><a class="action-btn primary" href="./nv_pheduyet_ketoan_wireframe.html#a1">Mở Duyệt tập trung</a></div>
         </div>
-
         <div class="flow-card">
-          <div class="flow-head">
-            <span class="flow-pill">Kịch bản 2 · Đơn hàng</span>
-            <span class="sm-tag sm-sua">Kho trung tâm · Màn 4</span>
-          </div>
-          <div class="flow-title">Đơn thiếu hàng &amp; khóa hủy sau xuất</div>
-          <ul class="flow-list">
-            <li>Đơn thiếu tồn chuyển sang danh sách chờ bổ sung để giữ hàng hoặc cấp bù.</li>
-            <li>Tách thao tác kinh doanh và thủ kho; đơn đã xuất kho khóa hủy.</li>
-          </ul>
-          <div class="flow-actions">
-            <a class="action-btn primary" href="./cap0_part_a_wireframe.html#s4">Mở màn này →</a>
-          </div>
+          <div class="flow-head"><span class="flow-pill">Kịch bản 2</span></div>
+          <div class="flow-title">Quét mã xuất bán</div>
+          <ul class="flow-list"><li>Mở đơn DH-2026-0945, quét mã đúng và các mã sai để xem điều kiện nào không đạt.</li><li>Quét đủ thì nút xác nhận mới bật.</li></ul>
+          <div class="flow-actions"><a class="action-btn primary" href="./cap0_part_a_wireframe.html#s4">Mở Xuất bán</a></div>
         </div>
-
         <div class="flow-card">
-          <div class="flow-head">
-            <span class="flow-pill">Kịch bản 3 · Cấp hàng</span>
-            <span class="sm-tag sm-moi">Kho đại lý · Màn 2</span>
-          </div>
-          <div class="flow-title">Kiểm nhận hàng giao &amp; xử lý lệch/hỏng</div>
-          <ul class="flow-list">
-            <li>Kiểm nhận giới hạn tổng tốt + hỏng không vượt quá số lượng đã xuất.</li>
-            <li>Lô có lệch/hỏng giữ ở trạng thái chờ xử lý ngoại lệ và mở biên bản theo dõi.</li>
-          </ul>
-          <div class="flow-actions">
-            <a class="action-btn primary" href="./cap1_wireframe.html#c2">Mở màn này →</a>
-            <a class="action-btn" href="./cap0_part_a_wireframe.html#s6">Đối chiếu trung tâm →</a>
-          </div>
+          <div class="flow-head"><span class="flow-pill">Kịch bản 3</span></div>
+          <div class="flow-title">Sửa phiếu đã ghi sổ</div>
+          <ul class="flow-list"><li>Mở PN-202612-019, lập chứng từ đảo hoặc điều chỉnh, rồi sang vai duyệt để ghi sổ.</li><li>PN-202612-011 không đảo được vì hàng đã đi tiếp.</li></ul>
+          <div class="flow-actions"><a class="action-btn primary" href="./cap0_part_b_wireframe.html#s11">Mở Lịch sử phiếu</a><a class="action-btn " href="./nv_pheduyet_ketoan_wireframe.html#a1">Sang trang duyệt</a></div>
         </div>
-
         <div class="flow-card">
-          <div class="flow-head">
-            <span class="flow-pill">Kịch bản 4 · Tài sản &amp; Duyệt</span>
-            <span class="sm-tag sm-moi">NV/KT &amp; Kho trung tâm</span>
-          </div>
-          <div class="flow-title">Đề xuất 9 loại, mượn quá hạn &amp; duyệt 2 bước</div>
-          <ul class="flow-list">
-            <li>Lọc thiết bị mượn quá hạn, đổi biểu mẫu theo 9 loại đề xuất và kiểm tra chặn tự duyệt.</li>
-            <li>Kiểm kê ghi sổ trực tiếp trên biên bản; thu hồi nghỉ việc đối chiếu công nợ kế toán.</li>
-          </ul>
-          <div class="flow-actions">
-            <a class="action-btn primary" href="./nv_pheduyet_ketoan_wireframe.html#e2">Mở màn này →</a>
-            <a class="action-btn" href="./nv_pheduyet_ketoan_wireframe.html#a1">Hàng chờ duyệt →</a>
-            <a class="action-btn" href="./cap0_part_b_wireframe.html#s8">Tài sản &amp; Kiểm kê →</a>
-          </div>
+          <div class="flow-head"><span class="flow-pill">Kịch bản 4</span></div>
+          <div class="flow-title">Đổi ngưỡng duyệt và quyền</div>
+          <ul class="flow-list"><li>Đổi ngưỡng 30 triệu, phiếu gửi sau đó theo ngưỡng mới, phiếu đang chờ giữ ngưỡng cũ.</li><li>Bật quyền gift hoặc internal cho kho cấp 1.</li></ul>
+          <div class="flow-actions"><a class="action-btn primary" href="./quan_tri_wireframe.html#duyet">Mở Quy tắc duyệt</a><a class="action-btn " href="./quan_tri_wireframe.html#quyen">Mở Phân quyền</a></div>
+        </div>
+        <div class="flow-card">
+          <div class="flow-head"><span class="flow-pill">Kịch bản 5</span></div>
+          <div class="flow-title">Nhập kho rồi tự bù đơn thiếu</div>
+          <ul class="flow-list"><li>Tạo phiếu nhập 10 SP-TOK32, đủ chứng từ, giá trị dưới ngưỡng thì ghi sổ ngay.</li><li>Mở Xuất bán: đơn DH-2026-0947 đủ hàng và có phiếu xuất.</li></ul>
+          <div class="flow-actions"><a class="action-btn primary" href="./cap0_part_a_wireframe.html#s3">Mở Nhập kho</a></div>
+        </div>
+        <div class="flow-card">
+          <div class="flow-head"><span class="flow-pill">Kịch bản 6</span></div>
+          <div class="flow-title">Bấm vào số tồn</div>
+          <ul class="flow-list"><li>Bấm Tồn, Đang giữ, Cách ly hoặc Chờ hàng để xem đúng các phiếu tạo ra con số đó.</li></ul>
+          <div class="flow-actions"><a class="action-btn primary" href="./cap0_part_a_wireframe.html#s1">Mở Tồn kho</a></div>
+        </div>
+        <div class="flow-card">
+          <div class="flow-head"><span class="flow-pill">Kịch bản 7</span></div>
+          <div class="flow-title">Đơn của Sale từ nháp đến xuất kho</div>
+          <ul class="flow-list"><li>Xác nhận DH-MB-0949 để giữ hàng công ty trước, hàng riêng của đại lý sau, rồi bàn giao.</li><li>Sang Kho cấp 1 quét mã và xuất kho.</li></ul>
+          <div class="flow-actions"><a class="action-btn primary" href="./sale_wireframe.html#don">Mở đơn của Sale</a></div>
+        </div>
+        <div class="flow-card">
+          <div class="flow-head"><span class="flow-pill">Kịch bản 8</span></div>
+          <div class="flow-title">Quà chờ duyệt và quà phần mềm</div>
+          <ul class="flow-list"><li>Đơn DH-2026-0944 có quà vượt hạn mức: thử đổi quà, chờ duyệt hoặc không tặng kèm.</li><li>Trong Sổ quyền lợi số, mở ENT00090022 để đối soát trước khi cấp lại.</li></ul>
+          <div class="flow-actions"><a class="action-btn primary" href="./sale_wireframe.html#qua">Mở Quà kèm đơn</a></div>
+        </div>
+        <div class="flow-card">
+          <div class="flow-head"><span class="flow-pill">Kịch bản 9</span></div>
+          <div class="flow-title">Duyệt một phần rồi giao nhiều đợt</div>
+          <ul class="flow-list"><li>Người duyệt mở YC-202612-018 xin 40 USB, sửa số duyệt còn 25. Phần 15 còn lại vẫn chờ.</li><li>Sang Kho cấp 0 tạo đợt giao, quét hàng, xác nhận xuất rồi xem phiếu xuất kho gửi đại lý.</li></ul>
+          <div class="flow-actions"><a class="action-btn primary" href="./nv_pheduyet_ketoan_wireframe.html#a1">Mở Duyệt tập trung</a></div>
+        </div>
+        <div class="flow-card">
+          <div class="flow-head"><span class="flow-pill">Kịch bản 10</span></div>
+          <div class="flow-title">Nhận thiếu, hỏng và sai Serial</div>
+          <ul class="flow-list"><li>Kho cấp 1 vào Nhận và giao hàng, nhận đợt IS-202612-041. Quét một phần, đánh dấu một chiếc hỏng, báo thiếu phần còn lại.</li><li>Kho cấp 0 vào Ngoại lệ, chọn cách xử lý cho từng chiếc. Cách làm đổi tồn phải qua người duyệt.</li></ul>
+          <div class="flow-actions"><a class="action-btn primary" href="./cap1_wireframe.html#c2">Mở Kho cấp 1</a></div>
+        </div>
+        <div class="flow-card">
+          <div class="flow-head"><span class="flow-pill">Kịch bản 11</span></div>
+          <div class="flow-title">Trả hàng về kho cấp 0</div>
+          <ul class="flow-list"><li>Người duyệt duyệt YT-202612-006, Kho cấp 1 quét và gửi trả.</li><li>Kho cấp 0 nhận đợt RET-10-MB-003 đang trên đường về.</li></ul>
+          <div class="flow-actions"><a class="action-btn primary" href="./cap0_part_a_wireframe.html#s6">Mở Kho cấp 0</a></div>
         </div>
       </div>
       <div class="modal-foot">
