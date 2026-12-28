@@ -1262,18 +1262,21 @@
   </style>
 </head>
 <script src="./shared_state.js"></script>
-<script src="./kho_chung.js"></script>
-<script src="./kho_giao_dien.js"></script>
-<script src="./kho_nhap_xuat.js"></script>
-<script src="./kho_nhap_xuat_gd.js"></script>
-<script src="./kho_cap_hang.js"></script>
-<script src="./kho_cap_hang_gd.js"></script>
-<script src="./kho_tai_san.js"></script>
-<script src="./kho_tai_san_gd.js"></script>
-<script src="./kho_su_co.js"></script>
-<script src="./kho_su_co_gd.js"></script>
-<script src="./kho_kiem_ke.js"></script>
-<script src="./kho_kiem_ke_gd.js"></script>
+  <script src="./kho_chung.js"></script>
+  <script src="./kho_giao_dien.js"></script>
+  <script src="./kho_nhap_xuat.js"></script>
+  <script src="./kho_nhap_xuat_gd.js"></script>
+  <script src="./kho_bao_cao_gd.js"></script>
+  <script src="./kho_cap_hang.js"></script>
+  <script src="./kho_cap_hang_gd.js"></script>
+  <script src="./kho_tai_san.js"></script>
+  <script src="./kho_tai_san_gd.js"></script>
+  <script src="./kho_su_co.js"></script>
+  <script src="./kho_su_co_gd.js"></script>
+  <script src="./kho_kiem_ke.js"></script>
+  <script src="./kho_kiem_ke_gd.js"></script>
+  <script src="./kho_theo_doi.js"></script>
+  <script src="./kho_theo_doi_gd.js"></script>
 <body class="hide-sm-tags">
   <div class="app-shell">
     <!-- Sidebar -->
@@ -1433,26 +1436,18 @@
       s11: { tab: 'docs', hSearch: '', hFrom: '2026-11-01', hTo: '2026-12-20', hType: '', hPurpose: '', hAgent: '', hGroup: '', hPage: 1,
              dSearch: '', dType: '', dStatus: '', dFrom: '2026-11-01', dTo: '2026-12-20', dPage: 1, revAutoPost: false },
 
-      // Màn 11: WF-10 Ledger & Documents
-      ledgerEvents: [
-        { time: '19/12/2026 14:20', type: 'Xuất bán', doc: 'SALE-202612-088', purpose: 'sale', target: 'Công ty TNHH An Phát', bc: 'UNT00001080 đến UNT00001091', delta: -12, actor: 'Nguyễn Thị Lan', status: 'POSTED', group: 'Thiết bị', manual: false },
-        { time: '18/12/2026 10:05', type: 'Kiểm kê', doc: 'IC-202612-012', purpose: 'gift', target: 'Kho Cấp 0', bc: '-', delta: 0, actor: 'Phạm Quốc Bảo', status: 'POSTED', group: 'Quà tặng', manual: false },
-        { time: '17/12/2026 14:00', type: 'Bảo hành-Đổi trả', doc: 'EXC-202612-005', purpose: 'sale', target: 'ĐL Miền Bắc (Hà Nội)', bc: 'UNT00002098', delta: -1, actor: 'Nguyễn Thị Lan', status: 'POSTED', group: 'Thiết bị', manual: true },
-        { time: '16/12/2026 09:40', type: 'Cấp hàng 0-1', doc: 'IS-202612-041', purpose: 'sale', target: 'ĐL Miền Bắc (Hà Nội)', bc: 'UNT00001102 đến UNT00001161', delta: -60, actor: 'Trần Văn Minh', status: 'POSTED', group: 'Thiết bị', manual: false },
-        { time: '12/12/2026 16:05', type: 'Nhập kho', doc: 'PN-202612-019', purpose: 'MULTI', target: 'Công ty CP Thiết bị An Toàn Số', bc: 'UNT00001101 đến UNT00001300', delta: 222, actor: 'Nguyễn Thị Lan', status: 'POSTED', group: 'Thiết bị', manual: false },
-        { time: '10/12/2026 10:10', type: 'Chuyển quỹ', doc: 'RC-202612-001', purpose: 'internal', target: 'Kho Cấp 0 (gift → internal)', bc: 'PRD00000005', delta: 4, actor: 'Trần Văn Minh', status: 'POSTED', group: 'Tài sản nội bộ', manual: false },
-        { time: '09/12/2026 10:15', type: 'Đảo chứng từ', doc: 'REV-202612-003', purpose: 'sale', target: 'Tham chiếu SALE-202612-071', bc: 'UNT00001040 đến UNT00001043', delta: 4, actor: 'Trần Văn Minh', status: 'POSTED', group: 'Thiết bị', manual: false },
-        { time: '05/12/2026 11:00', type: 'Bàn giao-Thu hồi TS', doc: 'BG-2026-0041', purpose: 'internal', target: 'Lê Hoàng Nam (IT)', bc: 'TS-LAP01-000012', delta: -1, actor: 'Nguyễn Thị Lan', status: 'POSTED', group: 'Tài sản nội bộ', manual: false }
-      ]
     };
 
     // ---------- Navigation Metadata ----------
+    const sang = (h) => () => { location.href = './cap0_part_a_wireframe.html#' + h; };
+    KhoTDGD.caiDat({ vai: 'cap0', kho: KhoChung.KHO0, di: { nhap: sang('s3'), xuat: sang('s4'), qua: sang('s5'), cap: sang('s6'), chuyen: () => goScreen('s10'), kiemKe: () => goScreen('s9'), taiSan: () => goScreen('s8'), suCo: () => goScreen('s7'), hoan: () => goScreen('td_th'), lichSu: () => { state.s11.tab = 'history'; goScreen('s11'); } } });
     const SCREENS = [
       { id: 's7', num: 7, title: 'Sự cố, bảo hành, đổi trả', wf: '' },
       { id: 's8', num: 8, title: 'Tài sản nội bộ', wf: '' },
       { id: 's9', num: 9, title: 'Kiểm kê', wf: '' },
       { id: 's10', num: 10, title: 'Chuyển đổi mục đích', wf: '' },
-      { id: 's11', num: 11, title: 'Lịch sử phiếu và sửa sai', wf: '' }
+      { id: 's11', num: 11, title: 'Lịch sử phiếu và sửa sai', wf: '' },
+      ...KhoTDGD.danhSach('cap0').map((m) => ({ id: 'td_' + m.khoa, title: m.ten, wf: '' }))
     ];
 
     function getScreenBadge(id) {
@@ -1699,41 +1694,7 @@
       `;
     }
 
-    function renderS11History() {
-      const f = state.s11;
-      const q = norm(f.hSearch);
-      const filtered = state.ledgerEvents.filter(e => {
-        if (q && !norm(e.doc).includes(q) && !norm(e.bc).includes(q) && !norm(e.target).includes(q)) return false;
-        if (f.hType && e.type !== f.hType) return false;
-        if (f.hPurpose && e.purpose !== f.hPurpose) return false;
-        return true;
-      });
-      return `
-        <div class="card">
-          <div class="toolbar">
-            <div class="filter-group grow"><label>Tìm kiếm (Mã phiếu, Barcode / Serial, Đối tượng)</label><input class="input" placeholder="VD: SALE-202612-088, UNT00001101..." value="${esc(f.hSearch)}" oninput="state.s11.hSearch=this.value;renderCurrentKeepFocus(this);" /></div>
-            <div class="filter-group"><label>Loại sự kiện</label><select class="select" onchange="state.s11.hType=this.value;renderCurrent();"><option value="">Tất cả</option>${['Nhập kho','Xuất bán','Xuất quà','Cấp hàng 0-1','Hoàn trả 1-0','Bàn giao-Thu hồi TS','Bảo hành-Đổi trả','Kiểm kê','Chuyển quỹ','Đảo chứng từ'].map(t=>`<option ${f.hType===t?'selected':''}>${t}</option>`).join('')}</select></div>
-            <div class="filter-group"><label>Quỹ mục đích</label><select class="select" onchange="state.s11.hPurpose=this.value;renderCurrent();"><option value="">Tất cả</option><option>sale</option><option>gift</option><option>internal</option><option>DIGITAL</option></select></div>
-          </div>
-          ${state.viewMode !== 'normal' ? renderStateBox(state.viewMode, 'lịch sử sự kiện hàng hóa') : `
-            <div class="table-wrap">
-              <table class="data-table">
-                <thead><tr><th class="center">STT</th><th>Thời gian</th><th>Loại sự kiện</th><th>Mã chứng từ</th><th>Quỹ</th><th>ĐL Cấp 1 / NV / Đối tác</th><th>Barcode / Serial</th><th class="num">Biến động</th><th>Người thực hiện</th><th>Trạng thái</th></tr></thead>
-                <tbody>
-                  ${filtered.map((e, i) => `
-                    <tr>
-                      <td class="center muted">${i+1}</td><td class="small">${e.time}</td>
-                      <td><span class="badge b-gray">${e.type}</span>${e.manual?' <span class="badge b-amber">Manual Entry</span>':''}</td>
-                      <td class="mono fw-700">${e.doc}</td><td>${purposeBadge(e.purpose)}</td>
-                      <td class="small">${esc(e.target)}</td><td class="mono small">${e.bc}</td>
-                      <td class="num fw-700 ${e.delta>0?'text-success':e.delta<0?'text-danger':'muted'}">${e.delta>0?'+'+e.delta:e.delta}</td>
-                      <td class="small">${esc(e.actor)}</td><td>${statusBadge(e.status)}</td>
-                    </tr>`).join('')}
-                </tbody>
-              </table>
-            </div>`}
-        </div>`;
-    }
+    function renderS11History() { return KhoBC.lichSu('ls0', KhoChung.KHO0); }
 
     function enhanceCompactBanners() {
       const banners = document.querySelectorAll('#pageContent > .banner');
@@ -1759,7 +1720,7 @@
     // ---------- Main Render Loop ----------
     function renderCurrent() {
       const el = document.getElementById('pageContent');
-      const map = { s7: renderScreen7, s8: renderScreen8, s9: renderScreen9, s10: renderScreen10, s11: renderScreen11 };
+      const map = { ...Object.fromEntries(KhoTDGD.danhSach('cap0').map((m) => ['td_' + m.khoa, () => KhoTDGD.man(m.khoa)])), s7: renderScreen7, s8: renderScreen8, s9: renderScreen9, s10: renderScreen10, s11: renderScreen11 };
       renderSidebar();
       el.innerHTML = (map[state.screen] || renderScreen7)();
       enhanceCompactBanners();

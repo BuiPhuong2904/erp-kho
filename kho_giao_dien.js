@@ -121,7 +121,7 @@
 
   // ---------- Danh sách phiếu ----------
   const loc = {};
-  function giaTriLoc(id) { return (loc[id] = loc[id] || { tim: '', loai: '', kho: '', tt: '', gia: '', cho: '', cuaToi: id === 'cho' ? '1' : '' }); }
+  function giaTriLoc(id) { return (loc[id] = loc[id] || { tim: '', loai: '', kho: '', md: '', tt: '', gia: '', cho: '', cuaToi: id === 'cho' ? '1' : '' }); }
   function duLieuPhieu(id, kieu) {
     const f = giaTriLoc(id); const n = K.nguoi(nguoi()); const q = K.boDau(f.tim);
     return K.doc().phieu.filter((p) => {
@@ -135,6 +135,7 @@
       if (q && !K.boDau([p.ma, K.ten(p.nguoiLap), p.noiDung, p.nguon, p.dich, p.goc, p.dong.map((d) => d.sku + ' ' + d.ten).join(' ')].join(' ')).includes(q)) return false;
       if (f.loai && p.loai !== f.loai) return false;
       if (f.kho && p.kho !== f.kho) return false;
+      if (f.md && p.mucDich !== f.md) return false;
       if (f.tt && p.trangThai !== f.tt) return false;
       if (f.gia === 'duoi' && p.giaTri >= ((p.chinhSach || {}).nguong || K.NGUONG_GOC)) return false;
       if (f.gia === 'tu' && p.giaTri < ((p.chinhSach || {}).nguong || K.NGUONG_GOC)) return false;
@@ -147,17 +148,29 @@
     const g = K.gioCho(p); const s = g >= 24 ? `${Math.floor(g / 24)} ngày ${Math.floor(g % 24)} giờ` : `${Math.floor(g)} giờ`;
     return `${s}${K.quaHan(p) ? `<div>${tt('Quá hạn')}</div>` : ''}`;
   }
+  // Phân trang cho bảng vẽ sẵn: dựng đủ dòng rồi ẩn hiện theo trang
+  function chiaTrang(dong, co) {
+    co = co || 10; if (dong.length <= co) return { than: dong.join(''), thanh: '' };
+    const n = Math.ceil(dong.length / co);
+    return { than: dong.map((d, i) => (i < co ? d : d.replace('<tr', '<tr hidden'))).join(''), thanh: `<div class="pagination-bar" data-trang="1" data-co="${co}"><div>${K.so(dong.length)} dòng, trang 1/${n}</div><div class="pager"><button type="button" class="btn btn-sm" disabled onclick="KhoGD.sangTrang(this,-1)">Trước</button><button type="button" class="btn btn-sm" onclick="KhoGD.sangTrang(this,1)">Sau</button></div></div>` };
+  }
+  function sangTrang(nut, buoc) {
+    const b = nut.closest('.pagination-bar'); const ds = b.previousElementSibling.querySelectorAll('tbody > tr'); const co = Number(b.dataset.co); const n = Math.ceil(ds.length / co);
+    const t = Math.min(n, Math.max(1, Number(b.dataset.trang) + buoc)); b.dataset.trang = t; ds.forEach((r, i) => { r.hidden = i < (t - 1) * co || i >= t * co; });
+    b.firstElementChild.textContent = `${K.so(ds.length)} dòng, trang ${t}/${n}`; const [truoc, sau] = b.querySelectorAll('button'); truoc.disabled = t === 1; sau.disabled = t === n;
+  }
   function bangPhieu(id, kieu) {
     const ds = duLieuPhieu(id, kieu); const cho = kieu === 'cho';
     if (!ds.length) return `<div class="kg-trong">${cho ? 'Không có phiếu nào chờ duyệt theo bộ lọc này.' : 'Không có phiếu theo bộ lọc này.'}</div>`;
     if (cho) ds.sort((a, b) => K.gioCho(b) - K.gioCho(a)); else ds.sort((a, b) => String(b.ngayGhiSo || b.ngayLap).localeCompare(String(a.ngayGhiSo || a.ngayLap)));
-    return `<div class="table-wrap"><table class="data-table"><thead><tr><th>Mã phiếu</th><th>Loại phiếu</th><th>Kho</th><th>Người lập</th><th>Nội dung</th><th class="num">Giá trị</th><th>${cho ? 'Đang chờ' : 'Ngày ghi sổ'}</th><th>Trạng thái</th><th></th></tr></thead><tbody>
-      ${ds.map((p) => {
+    let trang;
+    return `<div class="table-wrap"><table class="data-table"><thead><tr><th>Mã phiếu</th><th>Loại phiếu</th><th>Kho, mục đích</th><th>Người lập</th><th>Nội dung</th><th class="num">Giá trị</th><th>${cho ? 'Đang chờ' : 'Ngày ghi sổ'}</th><th>Trạng thái</th>${cho ? '<th>Cấp duyệt</th>' : ''}<th></th></tr></thead><tbody>
+      ${(trang = chiaTrang(ds.map((p) => {
         const d = cho ? K.duocDuyet(p, nguoi()) : null;
         return `<tr><td>${lkPhieu(p.ma)}<div class="small muted">${K.ngayGio(p.ngayLap)}</div></td><td>${esc(K.tenLoai(p.loai))}${p.goc ? `<div class="small muted">Gốc: ${esc(p.goc)}</div>` : ''}</td><td>${esc(K.tenKho(p.kho))}<div>${mucDich(p.mucDich)}</div></td><td>${esc(K.ten(p.nguoiLap))}</td><td style="min-width:190px;">${esc(p.noiDung)}</td><td class="num" style="white-space:nowrap;">${K.tien(p.giaTri)}</td>
-        <td>${cho ? thoiGianCho(p) : K.ngayGio(p.ngayGhiSo)}</td><td>${ttPhieu(p)}${cho ? `<div class="small muted">${K.buocDuyet(p) === 2 ? 'Chờ duyệt cuối' : p.chinhSach.soCap === 2 ? 'Chờ duyệt lần một' : 'Chờ duyệt'}: ${esc(K.ten(K.nguoiDuyetHienTai(p)))}</div>` : ''}${p.loiGhiSo.length ? '<div class="small" style="color:#BE123C;">Chưa ghi sổ được</div>' : ''}</td>
+        <td>${cho ? thoiGianCho(p) : K.ngayGio(p.ngayGhiSo)}</td><td>${ttPhieu(p)}${p.loiGhiSo.length ? '<div class="small" style="color:#BE123C;">Chưa ghi sổ được</div>' : ''}</td>${cho ? `<td>${K.buocDuyet(p) === 2 ? 'Duyệt cuối' : p.chinhSach.soCap === 2 ? 'Duyệt lần một' : 'Một cấp'}<div class="small muted">${esc(K.ten(K.nguoiDuyetHienTai(p)))}</div></td>` : ''}
         <td><button type="button" class="btn btn-sm ${d && d.ok ? 'btn-primary' : ''}" onclick="KhoGD.moPhieu('${p.ma}')">${d && d.ok ? 'Xem và duyệt' : 'Xem'}</button></td></tr>`;
-      }).join('')}</tbody></table></div>`;
+      }))).than}</tbody></table></div>${trang.thanh}`;
   }
   function doiLoc(id, kieu, k, v) { giaTriLoc(id)[k] = v; const b = el('kgBang-' + id); if (b) b.innerHTML = bangPhieu(id, kieu); }
   function manPhieu(id, kieu) {
@@ -168,6 +181,7 @@
     return `<div class="card"><div class="kg-loc">
       ${o('Tìm phiếu', `<input value="${esc(f.tim)}" placeholder="Mã phiếu, người lập, SKU, nội dung" oninput="KhoGD.doiLoc('${id}','${kieu}','tim',this.value)">`)}
       ${s('Loại phiếu', 'loai', loai, 'Tất cả')}${s('Kho', 'kho', K.doc().khos.filter((k) => !n.kho.length || n.kho.includes(k.ma)).map((k) => [k.ma, k.ten]), 'Tất cả')}
+      ${s('Mục đích', 'md', Object.entries(K.MUC_DICH), 'Tất cả')}
       ${s('Giá trị', 'gia', [['duoi', 'Dưới ngưỡng duyệt cuối'], ['tu', 'Từ ngưỡng trở lên']], 'Tất cả')}
       ${cho ? s('Thời gian chờ', 'cho', [['1', 'Từ 1 ngày'], ['qua', 'Quá hạn']], 'Tất cả') + s('Việc của tôi', 'cuaToi', [['1', 'Phiếu tôi duyệt được'], ['', 'Mọi phiếu trong kho của tôi']]) : kieu === 'ghiSo' ? '' : s('Trạng thái', 'tt', K.TT_PHIEU.concat(kieu === 'kho' ? [] : K.TT_YEU_CAU.filter((x) => !K.TT_PHIEU.includes(x))), 'Tất cả')}
     </div><div id="kgBang-${id}">${bangPhieu(id, kieu)}</div></div>`;
@@ -393,7 +407,9 @@
     { group: 'Nhập và xuất', items: [{ id: 's3', num: 3, title: 'Nhập kho' }, { id: 's4', num: 4, title: 'Xuất bán' }, { id: 's5', num: 5, title: 'Quà tặng và quyền lợi số' }] },
     { group: 'Tài sản', items: [{ id: 's8', num: 6, title: 'Tài sản, cấp phát và thu hồi' }, { id: 's10', num: 7, title: 'Chuyển đổi mục đích' }] },
     { group: 'Đại lý', items: [{ id: 's6', num: 8, title: 'Cấp hàng, trả hàng và ký gửi' }] },
-    { group: 'Xử lý và kiểm soát', items: [{ id: 's7', num: 9, title: 'Sự cố, bảo hành và đổi trả' }, { id: 's9', num: 10, title: 'Kiểm kê' }, { id: 's11', num: 11, title: 'Lịch sử phiếu và sửa sai' }] }
+    { group: 'Xử lý và kiểm soát', items: [{ id: 's7', num: 9, title: 'Sự cố, bảo hành và đổi trả' }, { id: 's9', num: 10, title: 'Kiểm kê' }, { id: 's11', num: 11, title: 'Lịch sử phiếu và sửa sai' }] },
+    { group: 'Công việc và theo dõi', items: ['viec', 'nhanh', 'dash', 'bc', 'cb'].map((k, i) => ({ id: 'td_' + k, num: 12 + i, title: ['Trung tâm công việc', 'Quét nhanh', 'Dashboard', 'Báo cáo', 'Cảnh báo'][i] })) },
+    { group: 'Bổ sung, đối soát và sau bán', items: ['mm', 'kg', 'th', 'mat', 'bh', 'tong'].map((k, i) => ({ id: 'td_' + k, num: 17 + i, title: ['Đề xuất bổ sung, Min - Max', 'Đối soát ký gửi', 'Trả hàng và nhập hoàn', 'Biên bản mất, hỏng hẳn', 'Sắp hết bảo hành', 'Nghiệp vụ tổng hợp'][i] })) }
   ];
   const menuCap0 = (manCoSan, trangKia) => MENU_CAP0.map((n) => ({ group: n.group, items: n.items.map((m) => Object.assign({ wf: '' }, m, manCoSan.includes(m.id) ? {} : { href: `${trangKia}#${m.id}` })) }));
 
@@ -451,7 +467,7 @@
 
   global.KhoGD = {
     caiDat, el, nguoi: () => nguoi(), lamMoi: () => lamMoi(), mo, dong, baoLoi, toast, esc, tt, mucDich, o, luaChon, gt, hoiLyDo, xongLyDo, chonVai,
-    manPhieu, doiLoc, moPhieu, duyet, tuChoi, huy, gui, moLai, ghiLai, formDao, guiDao, formDieuChinh, guiDieuChinh, cachSua, lkPhieu,
+    manPhieu, doiLoc, chiaTrang, sangTrang, moPhieu, duyet, tuChoi, huy, gui, moLai, ghiLai, formDao, guiDao, formDieuChinh, guiDieuChinh, cachSua, lkPhieu,
     oQuet, nhanMa, quetMau, quetHet, boMa, datTay, quetDu, maDaQuet, xoaQuet, dangKyMa, luuDangKy,
     formInTem, datTem, xacNhanIn, lichSuIn, oTem, manInTem, itTab, itDat, itTimLs, itChon, itChonTrang, itIn, itQuet, menuCap0,
     formSku, doiSku, goiY, dungSkuCu, luuSku, ganMa, sinhMaNb, goMa

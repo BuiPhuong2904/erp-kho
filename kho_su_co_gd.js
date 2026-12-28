@@ -58,6 +58,8 @@
       chan: `<button type="button" class="btn" onclick="KhoGD.dong(1)">Đóng</button>${nut('Lưu nháp', 'gui(false)')}${nut('Gửi phiếu', 'gui(true)', 'btn-primary')}` });
     if (p) { el('scLoai').value = s.loai; el('scCap').value = s.capGui; el('scMoTa').value = s.moTa; el('scLienHe').value = s.lienHe; if (s.maHang) el('scMa').value = s.maHang; else { el('scGoc').value = s.goc; doiGoc(); el('scSku').value = s.sku; el('scSl').value = p.dong[0].sl; } xemTb(); } else el('scLienHe').value = n.ten;
   }
+  // Mở sẵn phiếu cho một thiết bị, gọi từ Tài sản đang giữ, ngoại lệ giao nhận
+  function baoMa(ma) { formTao(''); el('scMa').value = ma || ''; xemTb(); }
   function doiGoc() { const g = K.phieu(gt('scGoc')); el('scSku').innerHTML = g ? luaChon([...new Set(g.dong.map((d) => d.sku))].map((s) => [s, (K.sku(s) || {}).name || s]), '') : '<option value="">-</option>'; if (g) el('scMa').value = ''; xemTb(); }
   const docForm = () => ({ ma: F.ma, loai: gt('scLoai'), capGui: gt('scCap'), maHang: gt('scMa').trim(), goc: gt('scMa').trim() ? '' : gt('scGoc'), sku: gt('scMa').trim() ? '' : gt('scSku'), sl: Number(gt('scSl')), moTa: gt('scMoTa'), lienHe: gt('scLienHe'), anh: tep('scAnh') });
   // Phần hệ thống tự hiện: chủ sở hữu, nguồn, người giữ, bảo hành, lịch sử
@@ -191,5 +193,5 @@
 
   const moCu = G.moThay; G.moThay = (ma) => { const p = K.phieu(ma); if (p && p.sc) { moSc(ma); return true; } return moCu ? moCu(ma) : false; };
 
-  global.KhoSCGD = { man, formTao, doiGoc, xemTb, gui, moSc, luuKt, duyet, tuChoi, tiepNhan, guiHang, kiemDinh, giaoTra, doiSku, giuTt, thuMay, xuatThay, xacNhanDoi, huy, guiLai, moLai, nhan, chuyen, phi, datPhi, formLai, lai };
+  global.KhoSCGD = { man, formTao, baoMa, doiGoc, xemTb, gui, moSc, luuKt, duyet, tuChoi, tiepNhan, guiHang, kiemDinh, giaoTra, doiSku, giuTt, thuMay, xuatThay, xacNhanDoi, huy, guiLai, moLai, nhan, chuyen, phi, datPhi, formLai, lai };
 })(window);

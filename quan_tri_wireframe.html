@@ -23,6 +23,7 @@
   <script src="./kho_giao_dien.js"></script>
   <script src="./kho_nhap_xuat.js"></script>
   <script src="./kho_nhap_xuat_gd.js"></script>
+  <script src="./kho_bao_cao_gd.js"></script>
   <script src="./kho_cap_hang.js"></script>
   <script src="./kho_cap_hang_gd.js"></script>
   <script src="./kho_tai_san.js"></script>
@@ -31,6 +32,8 @@
   <script src="./kho_su_co_gd.js"></script>
   <script src="./kho_kiem_ke.js"></script>
   <script src="./kho_kiem_ke_gd.js"></script>
+  <script src="./kho_theo_doi.js"></script>
+  <script src="./kho_theo_doi_gd.js"></script>
   <script>
     const K = KhoChung, G = KhoGD, esc = KhoGD.esc, o = KhoGD.o, chonDs = KhoGD.luaChon, gt = KhoGD.gt;
     function showToast(msg, type = 'info') {
@@ -38,16 +41,16 @@
       document.getElementById('toastStack').appendChild(e); setTimeout(() => e.remove(), 3800);
     }
     const dauTrang = (ten, mo, nut) => `<div class="page-header"><div><h1 class="page-title">${ten}</h1><p class="page-desc">${mo}</p></div><div class="flex">${nut || ''}</div></div>`;
-    const bang = (dau, dong, trong) => dong.length ? `<div class="table-wrap"><table class="data-table"><thead><tr>${dau.map((x) => `<th>${x}</th>`).join('')}</tr></thead><tbody>${dong.join('')}</tbody></table></div>` : `<div class="kg-trong">${trong}</div>`;
+    const bang = (dau, dong, trong, t) => dong.length ? (t = G.chiaTrang(dong), `<div class="table-wrap"><table class="data-table"><thead><tr>${dau.map((x) => `<th>${x}</th>`).join('')}</tr></thead><tbody>${t.than}</tbody></table></div>${t.thanh}`) : `<div class="kg-trong">${trong}</div>`;
 
     const VAI = 'Quản trị', NGUOI = () => 'NV-0009';
     const S = { man: 'sku', tabSku: 'sku', f: { tim: '', nhom: '', td: '', tt: '' }, khoSua: '*', loaiSua: '', nk: '' };
     const MENU = [
       { nhom: 'Danh mục', muc: [{ id: 'sku', so: 1, ten: 'Danh mục SKU', phu: 'SKU, nhóm, đơn vị, nhà cung cấp' }, { id: 'kho', so: 2, ten: 'Danh mục kho', phu: 'Kho cấp 0 và cấp 1' }] },
-      { nhom: 'Cấu hình', muc: [{ id: 'ma', so: 3, ten: 'Mã và mẫu tem', phu: 'PRD, UNT, ENT, khổ tem' }, { id: 'duyet', so: 4, ten: 'Phê duyệt', phu: 'Ngưỡng và người duyệt' }, { id: 'quyen', so: 5, ten: 'Phân quyền', phu: 'Đơn vị, kho, mục đích, nghiệp vụ' }] },
+      { nhom: 'Cấu hình', muc: [{ id: 'ma', so: 3, ten: 'Mã và mẫu tem', phu: 'PRD, UNT, ENT, khổ tem' }, { id: 'duyet', so: 4, ten: 'Phê duyệt', phu: 'Ngưỡng và người duyệt' }, { id: 'cbch', so: 7, ten: 'Cấu hình cảnh báo', phu: 'Bật tắt, người nhận' }, { id: 'quyen', so: 5, ten: 'Phân quyền', phu: 'Đơn vị, kho, mục đích, nghiệp vụ' }] },
       { nhom: 'Theo dõi', muc: [{ id: 'nhatky', so: 6, ten: 'Lịch sử thay đổi', phu: 'Dữ liệu trước và sau' }] }
     ];
-    const MAN = { sku: manSku, kho: manKho, ma: manMa, duyet: manDuyet, quyen: manQuyen, nhatky: manNhatKy };
+    const MAN = { sku: manSku, kho: manKho, ma: manMa, duyet: manDuyet, quyen: manQuyen, nhatky: manNhatKy, cbch: () => KhoTDGD.man('cbch') };
 
     // ----- Danh mục SKU -----
     const DM = { nhomHang: 'Nhóm hàng', donViTinh: 'Đơn vị tính', nhaCungCap: 'Nhà cung cấp' };

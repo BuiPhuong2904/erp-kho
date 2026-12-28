@@ -1336,18 +1336,21 @@
   </style>
 </head>
 <script src="./shared_state.js"></script>
-<script src="./kho_chung.js"></script>
-<script src="./kho_giao_dien.js"></script>
-<script src="./kho_nhap_xuat.js"></script>
-<script src="./kho_nhap_xuat_gd.js"></script>
-<script src="./kho_cap_hang.js"></script>
-<script src="./kho_cap_hang_gd.js"></script>
-<script src="./kho_tai_san.js"></script>
-<script src="./kho_tai_san_gd.js"></script>
-<script src="./kho_su_co.js"></script>
-<script src="./kho_su_co_gd.js"></script>
-<script src="./kho_kiem_ke.js"></script>
-<script src="./kho_kiem_ke_gd.js"></script>
+  <script src="./kho_chung.js"></script>
+  <script src="./kho_giao_dien.js"></script>
+  <script src="./kho_nhap_xuat.js"></script>
+  <script src="./kho_nhap_xuat_gd.js"></script>
+  <script src="./kho_bao_cao_gd.js"></script>
+  <script src="./kho_cap_hang.js"></script>
+  <script src="./kho_cap_hang_gd.js"></script>
+  <script src="./kho_tai_san.js"></script>
+  <script src="./kho_tai_san_gd.js"></script>
+  <script src="./kho_su_co.js"></script>
+  <script src="./kho_su_co_gd.js"></script>
+  <script src="./kho_kiem_ke.js"></script>
+  <script src="./kho_kiem_ke_gd.js"></script>
+  <script src="./kho_theo_doi.js"></script>
+  <script src="./kho_theo_doi_gd.js"></script>
 <body class="hide-sm-tags">
   <div class="app-shell">
     <!-- Sidebar -->
@@ -1643,9 +1646,6 @@
       a1Mode: '',
       // a2 tabs & filters
       a2Tab: 'wf08', // wf08 | dinhgia | report | period
-      a2ReportWh: '',
-      a2ReportFund: '',
-      a2ReportPeriod: '2026-12',
       // Audit log
       auditLogs: [
         { time: '14/12/2026 09:15', actor: 'Nguyễn Đức Anh (NV-0018)', action: 'Duyệt điều chuyển đi AT-2026-007', detail: 'Kiểm tra thiết bị đầy đủ phụ kiện, chuyển sang PENDING_CONFIRM.' },
@@ -1655,24 +1655,7 @@
       get myAssets() { return KhoTSGD.taiSanCuaToi(); },
       // Cụm 2 — Màn 5: Duyệt tập trung (Maker–Checker)
       // Cụm 2 — Màn 6 Tab 2: Báo cáo Giá vốn / Chi phí
-      cogsRows: [
-        { wh: 'WH-ROOT-00', sku: 'SKU-TOK-PRO', name: 'USB Token ERP CORE CA Pro', fund: 'sale', openQty: 120, inQty: 50, outQty: 68, closeQty: 102, avgCost: 430000, outValue: 29240000, note: 'Giá vốn hàng bán (COGS)' },
-        { wh: 'WH-C1-MB01', sku: 'SKU-TOK-STD', name: 'USB Token ERP CORE CA Tiêu chuẩn', fund: 'sale', openQty: 45, inQty: 30, outQty: 40, closeQty: 35, avgCost: 340000, outValue: 13600000, note: 'Giá vốn đại lý Cấp 1 (COGS)' },
-        { wh: 'WH-ROOT-00', sku: 'SKU-SP-BINH', name: 'Bình giữ nhiệt Lock&Lock', fund: 'gift', openQty: 100, inQty: 0, outQty: 30, closeQty: 70, avgCost: 180000, outValue: 5400000, note: 'Chi phí quà tặng (WF-03)' },
-        { wh: 'WH-ROOT-00', sku: 'SKU-SP-AOMUA', name: 'Áo mưa thương hiệu ERP CORE', fund: 'gift', openQty: 120, inQty: 0, outQty: 22, closeQty: 98, avgCost: 100000, outValue: 2200000, note: 'Chi phí quà tặng & lệch kiểm kê -2 (WF-09 POSTED)' },
-        { wh: 'WH-ROOT-00', sku: 'TS-LAP-5440', name: 'Laptop Dell Latitude 5440', fund: 'internal', openQty: 18, inQty: 2, outQty: 3, closeQty: 17, avgCost: 24500000, outValue: 73500000, note: 'Cấp phát / luân chuyển TS nội bộ (WF-04/11)' }
-      ],
-      consignmentRows: [
-        { code: 'CS-2026-11-MB', partner: 'ĐL Miền Bắc (DL-MB01)', period: 'Tháng 11/2026', qtySold: 18, value: 6120000, status: 'CONFIRMED', ownerNote: 'AS-IS — chuẩn hóa owner_partner_id ở' },
-        { code: 'CS-2026-11-MN', partner: 'ĐL Miền Nam (DL-MN02)', period: 'Tháng 11/2026', qtySold: 24, value: 8160000, status: 'POSTED', ownerNote: 'Tách biệt hoàn toàn khỏi quỹ Quà tặng (gift)' }
-      ],
       // Cụm 2 — Màn 6 Tab 3: Kỳ kế toán & Đối soát Sổ cái
-      reconciliations: [
-        { item: 'Inventory Ledger ↔ Bảng tồn Balances', checked: '1.482 bút toán', status: 'MATCHED', diff: '0 ₫', note: 'Khớp tuyệt đối theo (Kho, SKU, Quỹ)' },
-        { item: 'Quỹ internal ↔ Hồ sơ Tài sản (Asset Register)', checked: '214 tài sản Đơn chiếc', status: 'MATCHED', diff: '0 TS', note: 'Đủ mã Serial NSX hoặc TS-... tự sinh' },
-        { item: 'Biên bản kiểm kê đã ghi sổ ↔ Nhật ký biến động', checked: '12 biên bản', status: 'MATCHED', diff: '0 dòng', note: 'Phiếu điều chỉnh sinh từ biên bản đã duyệt' },
-        { item: 'Chứng từ đảo REVERSAL ↔ reference_doc_id', checked: '4 chứng từ đảo', status: 'WARNING', diff: '1 chờ duyệt', note: 'REV-2026-004 đang nằm trong hàng chờ phê duyệt' }
-      ],
     };
 
     function getScreenBadge(id) {
@@ -1708,6 +1691,8 @@
       return null;
     }
 
+    KhoTDGD.caiDat({ vai: 'duyet', kho: '' });
+    const TD = KhoTDGD.danhSach('duyet');
     const MENU_NV = [
       { group: 'Tài sản của tôi', items: [
         { id: 'e2', code: '1', label: 'Yêu cầu cấp phát', meta: '', action: "goScreen('e2')", isActive: () => STATE.screen === 'e2' },
@@ -1726,7 +1711,8 @@
         { id: 'a2', code: '3', label: 'Nghĩa vụ tài chính khi thu hồi', meta: '', action: "goScreen('a2',{a2Tab:'wf08'})", isActive: () => STATE.screen === 'a2' && STATE.a2Tab === 'wf08' },
         { id: 'a2', code: '4', label: 'Giá vốn, quà tặng và ký gửi', meta: '', action: "goScreen('a2',{a2Tab:'report'})", isActive: () => STATE.screen === 'a2' && STATE.a2Tab === 'report', primary: false },
         { id: 'a2', code: '5', label: 'Đối soát sổ kho', meta: '', action: "goScreen('a2',{a2Tab:'period'})", isActive: () => STATE.screen === 'a2' && STATE.a2Tab === 'period', primary: false }
-      ] }
+      ] },
+      { group: 'Theo dõi', items: TD.map((m, i) => ({ id: 'td', code: String(6 + i), label: m.ten, meta: '', action: `goScreen('td',{tdKhoa:'${m.khoa}'})`, isActive: () => STATE.screen === 'td' && STATE.tdKhoa === m.khoa, primary: false })) }
     ];
 
     // ---------- Topbar / Sidebar Render ----------
@@ -1804,6 +1790,7 @@
     function goScreen(id, opts = {}) {
       STATE.screen = id;
       if (opts.a2Tab) STATE.a2Tab = opts.a2Tab;
+      if (opts.tdKhoa) STATE.tdKhoa = opts.tdKhoa;
       try {
         if (window.history && typeof window.history.replaceState === 'function') {
           window.history.replaceState(null, '', '#' + id);
@@ -1870,8 +1857,6 @@
 
     function renderA2() {
       const waitAcct = KhoTSGD.dem.nghiaVu(); const waitGia = KhoTSGD.dem.dinhGia();
-      const totalCogs = STATE.cogsRows.filter(r => r.fund === 'sale').reduce((s, r) => s + r.outValue, 0);
-      const totalGift = STATE.cogsRows.filter(r => r.fund === 'gift').reduce((s, r) => s + r.outValue, 0);
 
       let tabHtml = '';
       if (STATE.viewMode !== 'normal') {
@@ -1881,116 +1866,9 @@
       } else if (STATE.a2Tab === 'dinhgia') {
         tabHtml = KhoTSGD.keToan('a2gia', 'gia');
       } else if (STATE.a2Tab === 'report') {
-        const filteredRows = STATE.cogsRows.filter(r => {
-          const matchW = !STATE.a2ReportWh || r.wh === STATE.a2ReportWh;
-          const matchF = !STATE.a2ReportFund || r.fund === STATE.a2ReportFund;
-          return matchW && matchF;
-        });
-        tabHtml = `
-          <div class="kpi-grid-4" style="margin-bottom:12px;">
-            ${kpiCard('1. Giá vốn hàng bán (COGS)', vnd(totalCogs), 'Quỹ sale (bình quân gia quyền)', 'blue')}
-            ${kpiCard('2. Chi phí quà tặng (gift)', vnd(totalGift), 'Xuất quà độc lập WF-03', 'amber')}
-            ${kpiCard('3. Tài sản nội bộ (internal)', vnd(73500000), 'Cấp phát / luân chuyển WF-04/11')}
-            ${kpiCard('4. Lệch kiểm kê đã ghi sổ', vnd(200000), 'Theo phiếu điều chỉnh kiểm kê', 'red')}
-          </div>
-
-          <div class="card">
-            <div class="toolbar">
-              <div class="toolbar-left">
-                <select class="select" onchange="STATE.a2ReportWh=this.value; render();">
-                  <option value="">Tất cả kho (Cấp 0 &amp; Cấp 1)</option>
-                  <option value="WH-ROOT-00" ${STATE.a2ReportWh==='WH-ROOT-00'?'selected':''}>WH-ROOT-00 (Kho Cấp 0)</option>
-                  <option value="WH-C1-MB01" ${STATE.a2ReportWh==='WH-C1-MB01'?'selected':''}>WH-C1-MB01 (ĐL Miền Bắc)</option>
-                </select>
-                <select class="select" onchange="STATE.a2ReportFund=this.value; render();">
-                  <option value="">Tất cả quỹ</option>
-                  <option value="sale" ${STATE.a2ReportFund==='sale'?'selected':''}>sale (COGS)</option>
-                  <option value="gift" ${STATE.a2ReportFund==='gift'?'selected':''}>gift (Quà tặng)</option>
-                  <option value="internal" ${STATE.a2ReportFund==='internal'?'selected':''}>internal (TS nội bộ)</option>
-                </select>
-                <select class="select" onchange="STATE.a2ReportPeriod=this.value; render();">
-                  <option value="2026-12" ${STATE.a2ReportPeriod==='2026-12'?'selected':''}>Kỳ Tháng 12/2026 (Đang mở)</option>
-                  <option value="2026-11" ${STATE.a2ReportPeriod==='2026-11'?'selected':''}>Kỳ Tháng 11/2026 (Đã khóa)</option>
-                </select>
-              </div>
-              <div class="toolbar-right">
-                <button class="btn" onclick="showToast('Đã xuất báo cáo NXT & Giá vốn kỳ ${esc(STATE.a2ReportPeriod)} (mock Excel)','success')">Xuất Excel</button>
-              </div>
-            </div>
-            <div class="table-wrap">
-              <table>
-                <thead>
-                  <tr>
-                    <th>Kho</th><th>SKU</th><th>Tên hàng hóa / TS</th><th>Quỹ</th>
-                    <th class="right">Tồn đầu</th><th class="right">Nhập</th><th class="right">Xuất</th><th class="right">Tồn cuối</th>
-                    <th class="right">Đơn giá BQ</th><th class="right">Giá trị xuất</th><th>Hạch toán</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  ${filteredRows.map(r => `
-                    <tr>
-                      <td class="mono">${esc(r.wh)}</td>
-                      <td class="mono" style="font-weight:600;">${esc(r.sku)}</td>
-                      <td>${esc(r.name)}</td>
-                      <td>${purposeBadge(r.fund)}</td>
-                      <td class="right mono">${fmt(r.openQty)}</td>
-                      <td class="right mono">${fmt(r.inQty)}</td>
-                      <td class="right mono">${fmt(r.outQty)}</td>
-                      <td class="right mono" style="font-weight:700;">${fmt(r.closeQty)}</td>
-                      <td class="right mono">${vnd(r.avgCost)}</td>
-                      <td class="right mono" style="font-weight:700;">${vnd(r.outValue)}</td>
-                      <td style="font-size:11.5px;">${esc(r.note)}</td>
-                    </tr>
-                  `).join('')}
-                </tbody>
-              </table>
-            </div>
-          </div>
-
-          <div class="card" style="margin-top:14px;">
-            <div class="section-title" style="margin-bottom:8px;">Kỳ đối soát hàng ký gửi (<code>consignment_settlement</code>) ${smTag('K', 'Kế thừa AS-IS')} ${smTag('P2', 'Chuẩn hóa owner_partner_id ở Phase 2')}</div>
-            <div class="table-wrap">
-              <table>
-                <thead><tr><th>Mã kỳ đối soát</th><th>Đại lý</th><th>Kỳ</th><th class="right">SL đã bán</th><th class="right">Giá trị đối soát</th><th>Trạng thái</th><th>Ghi chú phân tách</th></tr></thead>
-                <tbody>
-                  ${STATE.consignmentRows.map(c => `
-                    <tr>
-                      <td class="mono" style="font-weight:700;">${esc(c.code)}</td>
-                      <td>${esc(c.partner)}</td>
-                      <td>${esc(c.period)}</td>
-                      <td class="right mono">${fmt(c.qtySold)}</td>
-                      <td class="right mono" style="font-weight:700;">${vnd(c.value)}</td>
-                      <td>${statusBadge(c.status)}</td>
-                      <td style="font-size:11.5px;">${esc(c.ownerNote)}</td>
-                    </tr>
-                  `).join('')}
-                </tbody>
-              </table>
-            </div>
-          </div>
-        `;
+        tabHtml = KhoBC.giaVon('a2bc') + `<h4 class="kg-muc">Kỳ đối soát hàng ký gửi</h4>` + KhoTDGD.kyGui('');
       } else {
-        tabHtml = `
-          <div class="card" style="margin-bottom:14px;">
-            <div class="section-title" style="margin-bottom:10px;">Kiểm tra đối soát Sổ cái tự động 4 chiều</div>
-            <div class="table-wrap">
-              <table>
-                <thead><tr><th>Cặp đối soát</th><th>Phạm vi kiểm tra</th><th>Trạng thái</th><th>Chênh lệch</th><th>Ghi chú</th></tr></thead>
-                <tbody>
-                  ${STATE.reconciliations.map(r => `
-                    <tr>
-                      <td style="font-weight:600;">${esc(r.item)}</td>
-                      <td>${esc(r.checked)}</td>
-                      <td>${statusBadge(r.status)}</td>
-                      <td class="mono" style="font-weight:700;">${esc(r.diff)}</td>
-                      <td style="font-size:12px;">${esc(r.note)}</td>
-                    </tr>
-                  `).join('')}
-                </tbody>
-              </table>
-            </div>
-          </div>
-        `;
+        tabHtml = KhoTDGD.man('ds');
       }
 
       return `
@@ -2048,6 +1926,7 @@
         case 'e4': html = renderE4(); break;
         case 'a1': html = renderA1(); break;
         case 'a2': html = renderA2(); break;
+        case 'td': html = (STATE.tdKhoa === 'tong' ? KhoGD.chonVai(NGUOI_DUYET, STATE.nguoiDuyet, 'doiNguoiDuyet') : '') + KhoTDGD.man(STATE.tdKhoa); break;
         default: html = renderNhanVien('e1');
       }
       root.innerHTML = html;
@@ -2065,7 +1944,7 @@
         render();
       }
     });
-    const nguoiDung = () => STATE.screen.startsWith('e') ? CURRENT_EMP.id : STATE.screen === 'a2' ? 'NV-0007' : STATE.nguoiDuyet;
+    const nguoiDung = () => STATE.screen.startsWith('e') ? CURRENT_EMP.id : STATE.screen === 'a2' || (STATE.screen === 'td' && !['dash', 'tong'].includes(STATE.tdKhoa)) ? 'NV-0007' : STATE.nguoiDuyet;
     KhoGD.caiDat({ nguoi: nguoiDung, lamMoi: () => render() });
     KhoNXGD.caiDat({ nguoi: nguoiDung });
     render();

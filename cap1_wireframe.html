@@ -1104,18 +1104,21 @@
   </style>
 </head>
 <script src="./shared_state.js"></script>
-<script src="./kho_chung.js"></script>
-<script src="./kho_giao_dien.js"></script>
-<script src="./kho_nhap_xuat.js"></script>
-<script src="./kho_nhap_xuat_gd.js"></script>
-<script src="./kho_cap_hang.js"></script>
-<script src="./kho_cap_hang_gd.js"></script>
-<script src="./kho_tai_san.js"></script>
-<script src="./kho_tai_san_gd.js"></script>
-<script src="./kho_su_co.js"></script>
-<script src="./kho_su_co_gd.js"></script>
-<script src="./kho_kiem_ke.js"></script>
-<script src="./kho_kiem_ke_gd.js"></script>
+  <script src="./kho_chung.js"></script>
+  <script src="./kho_giao_dien.js"></script>
+  <script src="./kho_nhap_xuat.js"></script>
+  <script src="./kho_nhap_xuat_gd.js"></script>
+  <script src="./kho_bao_cao_gd.js"></script>
+  <script src="./kho_cap_hang.js"></script>
+  <script src="./kho_cap_hang_gd.js"></script>
+  <script src="./kho_tai_san.js"></script>
+  <script src="./kho_tai_san_gd.js"></script>
+  <script src="./kho_su_co.js"></script>
+  <script src="./kho_su_co_gd.js"></script>
+  <script src="./kho_kiem_ke.js"></script>
+  <script src="./kho_kiem_ke_gd.js"></script>
+  <script src="./kho_theo_doi.js"></script>
+  <script src="./kho_theo_doi_gd.js"></script>
 <body class="hide-sm-tags">
   <div class="app-shell">
     <!-- Sidebar -->
@@ -1270,22 +1273,11 @@
       c5: { tab: 'counts',
             hSearch: '', hType: '', hPurpose: '', hStatus: '' },
 
-      consignments: [
-        { id: 'CS-MB-2026-11', period: '01/11/2026 – 30/11/2026', qtyStart: 80, qtySold: 36, qtyEnd: 44, value: 15120000, status: 'CONFIRMED' },
-        { id: 'CS-MB-2026-12', period: '01/12/2026 – 20/12/2026', qtyStart: 44, qtySold: 14, qtyEnd: 30, value: 5880000, status: 'SENT' }
-      ],
       exports: [
         { id: 'EXP-MB-044', date: '18/12/2026', customer: 'Hộ KD An Nhiên', type: 'Xuất cho khách hàng', purpose: 'sale', qty: 2, bc: 'UNT00011011 đến UNT00011012', status: 'COMPLETED', note: 'Đã nhận đủ', ship: 'Viettel Post · VP88219' },
         { id: 'EXP-MB-041', date: '17/12/2026', customer: 'ĐL Cấp 2 — Bắc Ninh', type: 'Xuất qua đại lý Cấp 2', purpose: 'sale', qty: 12, bc: 'UNT00012001 đến UNT00012012', status: 'COMPLETED', note: 'Đã nhận đủ', ship: 'Giao trực tiếp' },
         { id: 'RET-10-MB-003', date: '18/12/2026', customer: 'Kho Cấp 0 (Root)', type: 'Hoàn trả Cấp 0', purpose: 'sale', qty: 10, bc: 'UNT00011050 đến UNT00011059', status: 'IN_TRANSIT', note: 'Đang giao về Cấp 0', ship: 'GHN Express · GH9920' }
       ],
-      history: [
-        { time: '18/12/2026 10:15', type: 'Xuất bán', doc: 'EXP-MB-044', purpose: 'sale', party: 'Hộ KD An Nhiên', bc: 'UNT00011011 đến UNT00011012', delta: -2, actor: 'Đỗ Hải Yến', status: 'POSTED' },
-        { time: '18/12/2026 08:45', type: 'Hoàn trả Cấp 0', doc: 'RET-10-MB-003', purpose: 'sale', party: 'Kho Cấp 0 (Root)', bc: 'UNT00011050 đến UNT00011059', delta: -10, actor: 'Đỗ Hải Yến', status: 'IN_TRANSIT' },
-        { time: '14/12/2026 15:40', type: 'Nhận từ Cấp 0', doc: 'RCV-MB-019', purpose: 'sale', party: 'Kho Cấp 0 (IS-202612-031)', bc: 'UNT00011020 đến UNT00011049', delta: 30, actor: 'Đỗ Hải Yến', status: 'POSTED' },
-        { time: '10/12/2026 10:00', type: 'Kiểm kê', doc: 'IC-MB-202612-001', purpose: 'gift', party: 'WH-C1-MB01', bc: '-', delta: 0, actor: 'Đỗ Hải Yến', status: 'POSTED' },
-        { time: '04/12/2026 11:20', type: 'Xuất quà', doc: 'GIFT-MB-004', purpose: 'gift', party: 'Công ty Sao Đông', bc: 'PRD00000005', delta: -2, actor: 'Đỗ Hải Yến', status: 'POSTED' }
-      ]
     };
 
     const SCREENS = [
@@ -1333,6 +1325,8 @@
       return null;
     }
 
+    KhoTDGD.caiDat({ vai: 'cap1', kho: KhoChung.KHO_MB, di: { nhap: () => goScreen('c2', { c2Tab: 'direct' }), xuat: () => goScreen('c3', { c3Tab: 'orders' }), qua: () => goScreen('c3', { c3Tab: 'gift' }), cap: () => goScreen('c2'), chuyen: () => goScreen('c7'), kiemKe: () => goScreen('c5', { c5Tab: 'counts' }), taiSan: () => goScreen('c6'), suCo: () => goScreen('c4'), lichSu: () => goScreen('c5', { c5Tab: 'history' }) } });
+    const TD = KhoTDGD.danhSach('cap1');
     const SIDEBAR_GROUPS = [
       {
         group: 'Tồn kho và mã hàng',
@@ -1364,6 +1358,10 @@
           { id: 'c6', num: '10', title: 'Tài sản nội bộ', wf: '', quyen: 'internal', action: "goScreen('c6')", isActive: () => state.screen === 'c6' },
           { id: 'c7', num: '11', title: 'Chuyển đổi mục đích', wf: '', quyen: 'chuyenMucDich', action: "goScreen('c7')", isActive: () => state.screen === 'c7' }
         ]
+      },
+      {
+        group: 'Công việc và theo dõi',
+        items: TD.map((m, i) => ({ id: 'td_' + m.khoa, num: String(12 + i), title: m.ten, wf: '', action: `goScreen('td_${m.khoa}')`, isActive: () => state.screen === 'td_' + m.khoa }))
       }
     ];
 
@@ -1461,11 +1459,7 @@
         ${f.tab === 'digital' ? KhoNXGD.soQuyen('c1s', KhoChung.KHO_MB) : f.tab === 'consignment' ? renderC1Consignment() : KhoNXGD.tonKho('c1', KhoChung.KHO_MB)}`;
     }
 
-    function renderC1Consignment() {
-      return `
-        <div class="banner banner-purple"><div class="banner-icon">◆</div><div class="banner-body"><strong>Tách biệt khỏi quỹ quà tặng ${smTag('K')}:</strong> Kỳ đối soát ký gửi theo dõi riêng và chuẩn hóa ở ${smTag('P2')}.</div></div>
-        <div class="card">${state.viewMode !== 'normal' ? renderStateBox(state.viewMode, 'kỳ đối soát ký gửi') : `<div class="table-wrap"><table class="data-table"><thead><tr><th>Mã kỳ</th><th>Khoảng thời gian</th><th class="num">Đầu kỳ</th><th class="num">Đã bán</th><th class="num">Cuối kỳ</th><th class="num">Giá trị đối soát</th><th>Trạng thái</th></tr></thead><tbody>${state.consignments.map(c=>`<tr><td class="mono fw-700">${c.id}</td><td>${c.period}</td><td class="num">${c.qtyStart}</td><td class="num">${c.qtySold}</td><td class="num fw-600">${c.qtyEnd}</td><td class="num">${vnd(c.value)}</td><td>${statusBadge(c.status)}</td></tr>`).join('')}</tbody></table></div>`}</div>`;
-    }
+    function renderC1Consignment() { return KhoTDGD.kyGui(KhoChung.KHO_MB); }
 
     // Màn 2 vẽ bằng kho_cap_hang_gd.js, dùng chung với Kho cấp 0
     const renderScreen2 = () => KhoCHGD.man('c2', KhoChung.KHO_MB, { tabThem: [{ ma: 'direct', ten: 'Nhập kho hàng riêng', tuDau: true, ve: () => KhoNXGD.nhapKho('c2n', KhoChung.KHO_MB) }] });
@@ -1478,19 +1472,6 @@
           <button class="tab-btn ${f.tab==='gift'?'active':''}" onclick="goScreen('c3',{c3Tab:'gift'})">Quà tặng</button>
         </div>
         ${f.tab === 'gift' ? KhoNXGD.quaTang('c3q', KhoChung.KHO_MB) : KhoNXGD.xuatBan('c3', KhoChung.KHO_MB)}`;
-    }
-
-    function proposeC1Reversal(docId) {
-      if (!KhoChung.phieu(docId)) {
-        const e = state.exports.find(x => x.id === docId); const h = state.history.find(x => x.doc === docId);
-        const loai = /^GIFT/.test(docId) ? 'xuatQua' : /^RCV/.test(docId) ? 'nhanDieuChuyen' : /^EXP/.test(docId) ? 'xuatBan' : '';
-        if (!loai) { showToast('Phiếu này sửa tại màn nghiệp vụ của nó, không đảo ở đây.', 'warning'); return; }
-        const sku = loai === 'xuatQua' ? 'SP-MBH01' : (e && e.id === 'EXP-MB-041') ? 'SP-TOK32' : 'SP-TOK64';
-        const sl = e ? e.qty : Math.abs(h.delta); const ben = e ? e.customer : h.party;
-        const p = KhoChung.taoPhieu({ ma: docId, loai, kho: KhoChung.KHO_MB, mucDich: loai === 'xuatQua' ? 'gift' : 'sale', nguoiLap: 'DL-MB01-02', trangThai: 'Đã ghi sổ', nguon: loai === 'nhanDieuChuyen' ? 'Kho cấp 0' : 'ĐL Miền Bắc', dich: loai === 'nhanDieuChuyen' ? 'ĐL Miền Bắc' : ben, noiDung: (e ? e.type : h.type) + ' - ' + ben, dong: [{ sku, ten: KhoChung.sku(sku).name, sl, gia: loai === 'xuatQua' ? 145000 : 285000, ma: e ? e.bc : h.bc }] });
-        p.ngayGhiSo = p.ngayLap; KhoChung.luu();
-      }
-      closeModal(true); KhoGD.moPhieu(docId);
     }
 
     function renderScreen4() { return KhoSCGD.man('c4', { kho: KhoChung.KHO_MB }); }
@@ -1511,34 +1492,9 @@
           <button class="tab-btn ${f.tab==='history'?'active':''}" onclick="state.c5.tab='history';renderCurrent();">Lịch sử hàng hóa</button>
         </div>` : ''}
 
-        ${f.tab === 'tem' ? KhoGD.manInTem('cap1', KhoChung.KHO_MB) : f.tab === 'phieu' ? KhoGD.manPhieu('cap1', 'kho') : renderC5History()}
+        ${f.tab === 'tem' ? KhoGD.manInTem('cap1', KhoChung.KHO_MB) : f.tab === 'phieu' ? KhoGD.manPhieu('cap1', 'kho') : KhoBC.lichSu('ls1', KhoChung.KHO_MB)}
       `;
     }
-    function openC5HistoryDetailModal(idx) {
-      const h = state.history[idx]; if (!h) return;
-      const isPostedNotReversal = h.status === 'POSTED' && !String(h.type || '').toUpperCase().includes('REVERSAL');
-      openModal(`
-        <div class="modal-header"><div><h3 class="modal-title">Chi tiết chứng từ — <span class="mono">${esc(h.doc)}</span> ${statusBadge(h.status)}</h3><div class="small muted">${esc(h.type)} · ${esc(h.time)}</div></div><button class="btn btn-sm btn-ghost" onclick="closeModal()">✕ Đóng</button></div>
-        <div class="modal-body">
-          <div class="section-box"><div class="kv-grid"><div class="kv-item"><span class="kv-k">Quỹ</span><span class="kv-v">${purposeBadge(h.purpose)}</span></div><div class="kv-item"><span class="kv-k">Đối tượng</span><span class="kv-v">${esc(h.party)}</span></div><div class="kv-item"><span class="kv-k">Mã vạch / Serial</span><span class="kv-v mono">${esc(h.bc)}</span></div><div class="kv-item"><span class="kv-k">Biến động / Người thực hiện</span><span class="kv-v">${h.delta>0?'+'+h.delta:h.delta} · ${esc(h.actor)}</span></div></div></div>
-        </div>
-        <div class="modal-footer">
-          <span class="small muted">Chứng từ đảo và điều chỉnh phải được duyệt mới đổi tồn.</span>
-          <div class="footer-actions">
-            ${isPostedNotReversal ? `<button class="btn btn-danger-outline" onclick="proposeC1Reversal('${esc(h.doc)}')">Đảo hoặc điều chỉnh</button>` : ''}
-            <button class="btn" onclick="closeModal()">Đóng</button>
-          </div>
-        </div>
-      `);
-    }
-
-    function renderC5History() {
-      return `<div class="card">${state.viewMode !== 'normal' ? renderStateBox(state.viewMode, 'lịch sử hàng hóa Cấp 1') : `<div class="table-wrap"><table class="data-table"><thead><tr><th class="center">STT</th><th>Thời gian</th><th>Loại sự kiện</th><th>Mã phiếu</th><th>Quỹ</th><th>Đối tượng</th><th>Mã vạch / Serial</th><th class="num">Biến động</th><th>Người thực hiện</th><th>Trạng thái</th><th class="center">Thao tác</th></tr></thead><tbody>${state.history.map((h,i)=>{
-        const isPostedNotReversal = h.status === 'POSTED' && !String(h.type || '').toUpperCase().includes('REVERSAL');
-        return `<tr><td class="center muted">${i+1}</td><td class="small">${h.time}</td><td><span class="badge b-gray">${h.type}</span></td><td><button class="btn-link mono fw-700" onclick="openC5HistoryDetailModal(${i})">${h.doc}</button></td><td>${purposeBadge(h.purpose)}</td><td class="small">${esc(h.party)}</td><td class="mono small">${h.bc}</td><td class="num fw-700 ${h.delta>0?'text-success':h.delta<0?'text-danger':'muted'}">${h.delta>0?'+'+h.delta:h.delta}</td><td class="small">${h.actor}</td><td>${statusBadge(h.status)}</td><td class="center" style="white-space:nowrap;">${isPostedNotReversal ? `<button class="btn btn-sm btn-danger-outline" onclick="proposeC1Reversal('${esc(h.doc)}')">Sửa sai</button>` : `<button class="btn btn-sm" onclick="openC5HistoryDetailModal(${i})">Chi tiết</button>`}</td></tr>`;
-      }).join('')}</tbody></table></div>`}</div>`;
-    }
-
     function enhanceCompactBanners() {
       const banners = document.querySelectorAll('#pageContent > .banner');
       banners.forEach((b) => {
@@ -1562,7 +1518,7 @@
 
     function renderCurrent() {
       const el = document.getElementById('pageContent');
-      const map = { c1: renderScreen1, c2: renderScreen2, c3: renderScreen3, c4: renderScreen4, c5: renderScreen5, c6: () => KhoTSGD.man('c6', KhoChung.KHO_MB), c7: () => KhoTSGD.manChuyen('c7', KhoChung.KHO_MB) };
+      const map = { ...Object.fromEntries(TD.map((m) => ['td_' + m.khoa, () => KhoTDGD.man(m.khoa)])), c1: renderScreen1, c2: renderScreen2, c3: renderScreen3, c4: renderScreen4, c5: renderScreen5, c6: () => KhoTSGD.man('c6', KhoChung.KHO_MB), c7: () => KhoTSGD.manChuyen('c7', KhoChung.KHO_MB) };
       if ((state.screen === 'c6' && !coQuyen('internal')) || (state.screen === 'c7' && !coQuyen('chuyenMucDich'))) state.screen = 'c1';
       renderSidebar();
       el.innerHTML = (map[state.screen] || renderScreen1)();
@@ -1576,7 +1532,7 @@
       }
     }
 
-    const VALID_SCREENS = SCREENS.map(s => s.id);
+    const VALID_SCREENS = SCREENS.map(s => s.id).concat(TD.map((m) => 'td_' + m.khoa));
     state.screen = resolveScreenFromUrl(VALID_SCREENS, 'c1');
     window.addEventListener('hashchange', () => {
       const next = resolveScreenFromUrl(VALID_SCREENS, state.screen);

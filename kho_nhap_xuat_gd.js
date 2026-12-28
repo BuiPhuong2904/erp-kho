@@ -117,18 +117,20 @@
   function moTonLoai(k) { xt.loai = k; xt.trangSo = 1; veXemTon(); }
 
   // =================== NHẬP KHO ===================
-  function nhapKho(id, kho) { st(id, { tu: '', den: '', tt: '', sku: '', md: '', loai: '' }); S[id].kho = kho; BANG[id] = () => bangNhap(id); return khung(id, () => (F && F.man === id ? veForm() : veNhap(id))); }
-  const phieuNhap = (kho) => K.doc().phieu.filter((p) => /^nhap/.test(p.loai) && p.kho === kho);
+  function nhapKho(id, kho) { st(id, { tu: '', den: '', tt: '', sku: '', md: '', loai: '', khoLoc: '' }); S[id].kho = kho; BANG[id] = () => bangNhap(id); return khung(id, () => (F && F.man === id ? veForm() : veNhap(id))); }
+  // Kho cấp 0 xem được mọi kho cấp 0, kho cấp 1 chỉ xem kho mình
+  const khoXem = (kho) => (N.cap1(kho) ? [kho] : K.doc().khos.filter((k) => k.cap === 0).map((k) => k.ma));
+  const phieuNhap = (kho) => K.doc().phieu.filter((p) => /^nhap/.test(p.loai) && khoXem(kho).includes(p.kho));
   function veNhap(id) {
     const f = S[id]; const ds = phieuNhap(f.kho); const dem = (t) => so(ds.filter((p) => p.trangThai === t).length); const lap = quyen('lap', 'nhap', f.kho); const c1 = N.cap1(f.kho); const bat = K.doc().quyenKhoCap1[f.kho] || {};
     return dauTrang(c1 ? 'Nhập kho hàng riêng' : 'Nhập kho', c1 ? `Chủ sở hữu là ${esc(N.chuRieng(f.kho))}. Hàng do kho cấp 0 cấp và hàng ký gửi nhận ở mục Yêu cầu cấp hàng, không lập phiếu nhập.` : '', lap ? (c1 ? '' : nut('Tiếp nhận quyền phần mềm', `moForm('${id}','nhapQuyen')`)) + nut('Tạo phiếu nhập kho', `moForm('${id}','nhapMua')`, 'btn-primary') : '')
       + (c1 && (!bat.gift || !bat.internal) ? `<div class="kg-tin">Kho này đang được nhập ${['hàng bán'].concat(bat.gift ? ['quà tặng'] : [], bat.internal ? ['tài sản nội bộ'] : []).join(', ')}. Cần thêm mục đích khác thì đề nghị Quản trị bật quyền.</div>` : '')
       + the(id, 'tt', ['Bản nháp', 'Chờ duyệt', 'Đã xác nhận', 'Từ chối', 'Đã ghi sổ'].map((t) => [t, t === 'Đã xác nhận' ? 'Chờ duyệt cuối' : t, dem(t)]))
-      + `<div class="card"><div class="kg-loc">${lcTim(id, 'Mã phiếu, SKU, Serial, mã vạch')}${lcNgay(id, 'Từ ngày', 'tu')}${lcNgay(id, 'Đến ngày', 'den')}${lcChon(id, 'Trạng thái', 'tt', K.TT_PHIEU)}${lcChon(id, 'Nguồn nhập', 'loai', ['nhapMua', 'nhapTang', 'nhapHoan', 'nhapQuyen'].map((l) => [l, K.tenLoai(l)]))}${lcChon(id, 'Mặt hàng', 'sku', K.doc().skus.map((s) => [s.sku, s.name]))}${lcChon(id, 'Mục đích', 'md', chonMd)}</div><div id="nxb-${id}">${bangNhap(id)}</div></div>`;
+      + `<div class="card"><div class="kg-loc">${lcTim(id, 'Mã phiếu, SKU, Serial, mã vạch')}${lcChon(id, 'Kho', 'khoLoc', khoXem(f.kho).map((k) => [k, K.tenKho(k)]))}${lcNgay(id, 'Từ ngày', 'tu')}${lcNgay(id, 'Đến ngày', 'den')}${lcChon(id, 'Trạng thái', 'tt', K.TT_PHIEU)}${lcChon(id, 'Nguồn nhập', 'loai', ['nhapMua', 'nhapTang', 'nhapHoan', 'nhapQuyen'].map((l) => [l, K.tenLoai(l)]))}${lcChon(id, 'Mặt hàng', 'sku', K.doc().skus.map((s) => [s.sku, s.name]))}${lcChon(id, 'Mục đích', 'md', chonMd)}</div><div id="nxb-${id}">${bangNhap(id)}</div></div>`;
   }
   function bangNhap(id) {
     const f = S[id]; const q = K.boDau(f.tim); const m = f.tim ? K.timMa(f.tim) : null;
-    const ds = phieuNhap(f.kho).filter((p) => (!f.tt || p.trangThai === f.tt) && (!f.loai || p.loai === f.loai) && (!f.sku || p.dong.some((d) => d.sku === f.sku)) && (!f.md || (p.loai !== 'nhapQuyen' && p.dong.some((d) => (d.mucDich || p.mucDich) === f.md))) && trongNgay(f, p.ngayLap)
+    const ds = phieuNhap(f.kho).filter((p) => (!f.khoLoc || p.kho === f.khoLoc) && (!f.tt || p.trangThai === f.tt) && (!f.loai || p.loai === f.loai) && (!f.sku || p.dong.some((d) => d.sku === f.sku)) && (!f.md || (p.loai !== 'nhapQuyen' && p.dong.some((d) => (d.mucDich || p.mucDich) === f.md))) && trongNgay(f, p.ngayLap)
       && (!q || K.boDau([p.ma, p.nguon, p.chungTuNguon].concat(p.dong.map((d) => d.sku + ' ' + d.ten)).join(' ')).includes(q) || (m && p.dong.some((d) => K.maCuaDong(d).includes(m.ma))))).sort((a, b) => String(b.ngayLap).localeCompare(String(a.ngayLap)));
     const p = phanTrang(id, ds);
     return bangHtml(['Mã phiếu', 'Kho nhận', 'Nguồn nhập', 'Phân bổ', '#Số lượng', '#Tổng tiền', 'Người lập', 'Trạng thái', ''], p.hien.map((x) => {
@@ -502,7 +504,7 @@
   };
   G.themPhieu = phanPhieu;
   global.KhoNXGD = {
-    caiDat, dat, datVe, boLoc, doiTab, tonKho, xemKho, xuatTon, moTon, moTonLoai, datXt, nhapKho, moForm, dongForm, ff, fd, doiNguon, chonGoc, hoanMa, themDong, boDong, serialMau, goiHang, chonHang, quetHang, skuNhanh, ganVaoSku, xongGan, guiForm,
+    ve, caiDat, dat, datVe, boLoc, doiTab, tonKho, xemKho, xuatTon, moTon, moTonLoai, datXt, nhapKho, moForm, dongForm, ff, fd, doiNguon, chonGoc, hoanMa, themDong, boDong, serialMau, goiHang, chonHang, quetHang, skuNhanh, ganVaoSku, xongGan, guiForm,
     moExcel, dongXl, taiMauXl, dienXl, docTepXl, kiemXl, nhanXl, suaNhap, nhapLaiQua, moBanGiao, inTemPhieu, inTemDong, inPhieu, xuatPhieu,
     xuatBan, quetDon, xacNhanXuat, quetQua, xacNhanGiao, moDon, sangNhap, xacNhanDon, banGiao, kyHd, rutHuy, choQua, huyDon, ycHuyCap, donSale, formDon, veDonForm, docDon, themDongDon, boDongDon, luuDon,
     quaTang, sangHoanQua, formQua, docQua, kiemTraQua, guiQua, formDoiQua, xongDoiQua, khongTang, formThemQua, quaSale, soQuyen, moQuyen, ketQua, thuLai, kichHoat, formThuHoi, doiSoat, sangQuyen, formGoi, luuGoi, dem, chonTab, tabDang,

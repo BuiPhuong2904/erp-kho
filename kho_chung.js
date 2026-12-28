@@ -73,6 +73,7 @@
     ycCapPhat: { ten: 'Yêu cầu cấp phát', cach: 'phaiDuyet', yeuCau: true },
     ycSuCo: { ten: 'Phiếu sự cố', cach: 'phaiDuyet', yeuCau: true },
     bbKiemKe: { ten: 'Biên bản kiểm kê', cach: 'phaiDuyet', yeuCau: true },
+    bbMatHong: { ten: 'Biên bản mất, hỏng hẳn', cach: 'phaiDuyet', yeuCau: true, khoa: true },
     xlNgoaiLe: { ten: 'Xử lý ngoại lệ giao nhận', cach: 'phaiDuyet', yeuCau: true, khoa: true }
   };
   // Loại phiếu có cách duyệt, hủy riêng thì đăng ký tại đây (xem kho_cap_hang.js)
@@ -90,7 +91,7 @@
     nhapMua: 'nhap', nhapQuyen: 'nhap', nhapTang: 'nhap', nhapHoan: 'nhap', xuatBan: 'xuatBan', xuatQua: 'qua', ycQua: 'qua',
     xuatDieuChuyen: 'capHang', nhanDieuChuyen: 'capHang', ycCapHang: 'capHang', ycTraHang: 'capHang', xlNgoaiLe: 'capHang',
     banGiao: 'taiSan', thuHoi: 'taiSan', dieuChuyenTs: 'taiSan', kiemTraTs: 'taiSan', guiSua: 'suCo', xuatThayThe: 'suCo', xuatVatTu: 'taiSan', baoMat: 'taiSan', thanhLy: 'taiSan', ycCapPhat: 'taiSan',
-    chuyenMucDich: 'chuyenMucDich', dieuChinhKiemKe: 'kiemKe', bbKiemKe: 'kiemKe', ycSuCo: 'suCo'
+    chuyenMucDich: 'chuyenMucDich', dieuChinhKiemKe: 'kiemKe', bbKiemKe: 'kiemKe', ycSuCo: 'suCo', bbMatHong: 'suCo'
   };
   const NV_KHO = ['nhap', 'xuatBan', 'qua', 'capHang', 'taiSan', 'chuyenMucDich', 'kiemKe', 'suCo'];
 

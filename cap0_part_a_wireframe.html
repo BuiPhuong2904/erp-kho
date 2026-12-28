@@ -1262,18 +1262,21 @@
   </style>
 </head>
 <script src="./shared_state.js"></script>
-<script src="./kho_chung.js"></script>
-<script src="./kho_giao_dien.js"></script>
-<script src="./kho_nhap_xuat.js"></script>
-<script src="./kho_nhap_xuat_gd.js"></script>
-<script src="./kho_cap_hang.js"></script>
-<script src="./kho_cap_hang_gd.js"></script>
-<script src="./kho_tai_san.js"></script>
-<script src="./kho_tai_san_gd.js"></script>
-<script src="./kho_su_co.js"></script>
-<script src="./kho_su_co_gd.js"></script>
-<script src="./kho_kiem_ke.js"></script>
-<script src="./kho_kiem_ke_gd.js"></script>
+  <script src="./kho_chung.js"></script>
+  <script src="./kho_giao_dien.js"></script>
+  <script src="./kho_nhap_xuat.js"></script>
+  <script src="./kho_nhap_xuat_gd.js"></script>
+  <script src="./kho_bao_cao_gd.js"></script>
+  <script src="./kho_cap_hang.js"></script>
+  <script src="./kho_cap_hang_gd.js"></script>
+  <script src="./kho_tai_san.js"></script>
+  <script src="./kho_tai_san_gd.js"></script>
+  <script src="./kho_su_co.js"></script>
+  <script src="./kho_su_co_gd.js"></script>
+  <script src="./kho_kiem_ke.js"></script>
+  <script src="./kho_kiem_ke_gd.js"></script>
+  <script src="./kho_theo_doi.js"></script>
+  <script src="./kho_theo_doi_gd.js"></script>
 <body class="hide-sm-tags">
   <div class="app-shell">
     <!-- Sidebar -->
@@ -1449,16 +1452,11 @@
         { code: 'UNT00001099', serial: 'SN-TOK64-88099', sku: 'SP-TOK64', name: 'USB Token 64GB', level: 'Đơn chiếc', wh: 'Kho Cấp 0', purpose: 'sale', holder: 'Khách hàng Công ty An Phát', status: 'SOLD', printed: 1, warranty: '01/12/2028' },
         { code: 'UNT00005004', serial: 'DL5440-1PL8', sku: 'SP-LAP01', name: 'Laptop Dell Latitude 5440', level: 'Đơn chiếc', wh: 'Kho Cấp 0', purpose: 'internal', holder: '-', status: 'DISPOSED', printed: 2, warranty: 'Hết hạn' },
         { code: 'UNT00003019', serial: 'SN-TOK16-12019', sku: 'SP-TOK16', name: 'USB Token 16GB', level: 'Đơn chiếc', wh: 'Kho Cấp 1', purpose: 'sale', holder: 'ĐL Miền Trung', status: 'LOST', printed: 1, warranty: '-' }
-      ],
-
-      consignments: [
-        { id: 'CS-2026-11', partner: 'ĐL Miền Bắc (Hà Nội)', period: '01/11/2026 – 30/11/2026', qtyStart: 120, qtySold: 48, qtyEnd: 72, value: 19200000, status: 'CONFIRMED' },
-        { id: 'CS-2026-12A', partner: 'ĐL Miền Nam (HCM)', period: '01/12/2026 – 15/12/2026', qtyStart: 90, qtySold: 35, qtyEnd: 55, value: 14700000, status: 'SENT' },
-        { id: 'CS-2026-12B', partner: 'ĐL Miền Trung (Đà Nẵng)', period: '01/12/2026 – 20/12/2026', qtyStart: 60, qtySold: 12, qtyEnd: 48, value: 5040000, status: 'DRAFT' }
       ]
     };
 
     // ---------- Navigation Metadata ----------
+    KhoTDGD.caiDat({ vai: 'cap0', kho: KhoChung.KHO0 });
     const SCREENS = [
       { id: 's1', num: 1, title: 'Tổng quan & Tồn kho Cấp 0', wf: 'Thẻ kho · 3 quỹ & Sổ số' },
       { id: 's2', num: 2, title: 'In tem và tra mã', wf: '' },
@@ -1740,7 +1738,7 @@
         ` : `
           <div class="grid-12">
             <div class="card">
-              <div class="card-header"><h3 class="card-title">Thông tin cá thể (Read-only)</h3>${statusBadge(found.status)}</div>
+              <div class="card-header"><h3 class="card-title">Thông tin cá thể</h3>${statusBadge(found.status)}</div>
               <div class="card-body">
                 <div class="mb-3" style="text-align:center;padding:10px;border:1px solid var(--border);border-radius:8px;background:#FAFCFE;">
                   ${KhoChung.svgCode128(found.code, 46)}
@@ -1759,19 +1757,19 @@
               </div>
             </div>
             <div class="card">
-              <div class="card-header"><h3 class="card-title">Timeline vòng đời đầy đủ (Read-only)</h3></div>
+              <div class="card-header"><h3 class="card-title">Vòng đời của mã</h3></div>
               <div class="card-body">
                 <div class="timeline">
                   ${found.status === 'QUARANTINE' ? `
-                    <div class="tl-item"><span class="tl-dot red"></span><div class="tl-head">Chuyển cách ly QUARANTINE</div><div class="tl-meta">16/12/2026 15:20 · Biên bản kiểm nhận Cấp 1 — Lỗi ngoại quan</div></div>` : ''}
+                    <div class="tl-item"><span class="tl-dot red"></span><div class="tl-head">Chuyển vào khu cách ly</div><div class="tl-meta">16/12/2026 15:20 · Biên bản kiểm nhận Cấp 1 — Lỗi ngoại quan</div></div>` : ''}
                   ${found.status === 'IN_TRANSIT' ? `
-                    <div class="tl-item"><span class="tl-dot"></span><div class="tl-head">Xuất điều chuyển Cấp 0 → Cấp 1 (IN_TRANSIT)</div><div class="tl-meta">16/12/2026 09:40 · Phiếu IS-202612-041 · ĐL Miền Bắc</div></div>` : ''}
+                    <div class="tl-item"><span class="tl-dot"></span><div class="tl-head">Xuất điều chuyển Cấp 0 → Cấp 1</div><div class="tl-meta">16/12/2026 09:40 · Phiếu IS-202612-041 · ĐL Miền Bắc</div></div>` : ''}
                   ${found.status === 'IN_USE' ? `
-                    <div class="tl-item"><span class="tl-dot"></span><div class="tl-head">Bàn giao sử dụng nội bộ (IN_USE)</div><div class="tl-meta">02/10/2026 14:00 · WF-04 · Lê Hoàng Nam (Phòng IT)</div></div>` : ''}
+                    <div class="tl-item"><span class="tl-dot"></span><div class="tl-head">Bàn giao sử dụng nội bộ</div><div class="tl-meta">02/10/2026 14:00 · Lê Hoàng Nam (Phòng IT)</div></div>` : ''}
                   ${found.status === 'SOLD' ? `
-                    <div class="tl-item"><span class="tl-dot green"></span><div class="tl-head">Xuất bán cho khách hàng (SOLD)</div><div class="tl-meta">18/12/2026 14:20 · Phiếu SALE-202612-088</div></div>` : ''}
+                    <div class="tl-item"><span class="tl-dot green"></span><div class="tl-head">Xuất bán cho khách hàng</div><div class="tl-meta">18/12/2026 14:20 · Phiếu SALE-202612-088</div></div>` : ''}
                   <div class="tl-item"><span class="tl-dot amber"></span><div class="tl-head">In tem nhãn (${found.printed} lần)</div><div class="tl-meta">12/12/2026 16:12 · Nguyễn Thị Lan (Thủ kho C0) ${f.traceManual ? '· <span class="badge b-amber">Manual Entry</span>' : ''}</div></div>
-                  <div class="tl-item"><span class="tl-dot green"></span><div class="tl-head">Nhập kho Cấp 0 (POSTED) &amp; Sinh mã định danh</div><div class="tl-meta">12/12/2026 16:05 · Phiếu PN-202612-019 · Quỹ ${found.purpose}</div></div>
+                  <div class="tl-item"><span class="tl-dot green"></span><div class="tl-head">Nhập kho Cấp 0 và sinh mã định danh</div><div class="tl-meta">12/12/2026 16:05 · Phiếu PN-202612-019</div></div>
                 </div>
               </div>
             </div>
@@ -1780,86 +1778,8 @@
       `;
     }
 
-    function renderS6Consignment() {
-      return `
-        <div class="banner banner-purple">
-          <div class="banner-icon">K</div>
-          <div class="banner-body">
-            <strong>Hàng ký gửi &amp; Kỳ đối soát tách khỏi WF-03 ${smTag('K')}:</strong> Giữ nguyên cụm API <code class="mono">consignment_settlement</code> AS-IS.
-            Ghi chú kiến trúc ${smTag('P2')}: Chuẩn hóa ký gửi là thuộc tính quyền sở hữu (<code class="mono">owner_partner_id</code>), <strong>không phải quỹ mục đích thứ 4</strong>.
-          </div>
-        </div>
-        <div class="card">
-          <div class="card-header"><h3 class="card-title">Danh sách kỳ đối soát hàng ký gửi (consignment_settlement AS-IS)</h3></div>
-          ${state.viewMode !== 'normal' ? renderStateBox(state.viewMode, 'kỳ đối soát hàng ký gửi') : `
-            <div class="table-wrap">
-              <table class="data-table">
-                <thead><tr>
-                  <th>Mã kỳ</th><th>Đại lý / Đối tác ký gửi</th><th>Kỳ đối soát</th>
-                  <th class="num">Đầu kỳ</th><th class="num">Đã bán</th><th class="num">Cuối kỳ</th>
-                  <th class="num">Giá trị đối soát</th><th>Trạng thái</th><th class="center">Thao tác AS-IS</th>
-                </tr></thead>
-                <tbody>
-                  ${state.consignments.map(c => `
-                    <tr>
-                      <td class="mono fw-700">${c.id}</td>
-                      <td>${esc(c.partner)}</td>
-                      <td class="small">${c.period}</td>
-                      <td class="num">${fmt(c.qtyStart)}</td>
-                      <td class="num text-primary fw-600">${fmt(c.qtySold)}</td>
-                      <td class="num fw-600">${fmt(c.qtyEnd)}</td>
-                      <td class="num fw-600">${vnd(c.value)}</td>
-                      <td>${statusBadge(c.status)}</td>
-                      <td class="center" style="white-space:nowrap;">
-                        <button class="btn btn-sm" onclick="calcConsignment('${c.id}')">Tính toán</button>
-                        ${c.status==='DRAFT' ? `<button class="btn btn-sm btn-primary" onclick="cAction('${c.id}','SENT')">Gửi</button>` : ''}
-                        ${c.status==='SENT' ? `<button class="btn btn-sm btn-success" onclick="cAction('${c.id}','CONFIRMED')">Xác nhận</button>` : ''}
-                        ${c.status!=='CANCELLED' && c.status!=='CONFIRMED' ? `<button class="btn btn-sm btn-danger-outline" onclick="cCancel('${c.id}')">Hủy</button>` : ''}
-                      </td>
-                    </tr>`).join('')}
-                </tbody>
-              </table>
-            </div>
-          `}
-        </div>`;
-    }
-    function calcConsignment(id) {
-      const c = state.consignments.find(x => x.id === id);
-      if (!c) return;
-      if (c.status === 'CONFIRMED' || c.status === 'CANCELLED') {
-        showToast(`Kỳ ${id} đang ở trạng thái ${c.status} — không thể tính toán lại.`, 'warning');
-        return;
-      }
-      const unitPrice = c.qtySold > 0 ? Math.round(c.value / c.qtySold) : 420000;
-      const delta = c.qtyEnd >= 3 ? 3 : c.qtyEnd;
-      c.qtySold += delta;
-      c.qtyEnd = Math.max(0, c.qtyStart - c.qtySold);
-      c.value = c.qtySold * unitPrice;
-      renderCurrent();
-      showToast(`Đã tính toán lại kỳ ${id} (AS-IS): Đã bán ${fmt(c.qtySold)} (+${delta}), Cuối kỳ ${fmt(c.qtyEnd)}, Giá trị ${vnd(c.value)}.`, 'success');
-    }
-    function cAction(id, st) {
-      const c = state.consignments.find(x => x.id === id);
-      if (c) c.status = st;
-      renderCurrent();
-      showToast(`Kỳ đối soát ${id} → ${st}.`, 'success');
-    }
-    function cCancel(id) {
-      openReasonModal({
-        title: `Hủy kỳ đối soát ký gửi — ${id}`,
-        presets: ['Sai số liệu đầu kỳ', 'Điều chỉnh thời gian đối soát'],
-        confirmText: 'Xác nhận Hủy',
-        onConfirm: (reason) => {
-          const c = state.consignments.find(x => x.id === id);
-          if (c) c.status = 'CANCELLED';
-          renderCurrent();
-          showToast(`Đã hủy kỳ ${id} (Lý do: ${reason}).`, 'warning');
-        }
-      });
-    }
-
     // Màn 6 vẽ bằng kho_cap_hang_gd.js, dùng chung với Kho cấp 1
-    const renderScreen6 = () => KhoCHGD.man('s6', KhoChung.KHO0, { tabThem: [{ ma: 'kygui', ten: 'Hàng ký gửi và kỳ đối soát', ve: renderS6Consignment }] });
+    const renderScreen6 = () => KhoCHGD.man('s6', KhoChung.KHO0, { tabThem: [{ ma: 'kygui', ten: 'Hàng ký gửi và kỳ đối soát', ve: () => KhoTDGD.kyGui('') }] });
 
     function enhanceCompactBanners() {
       const banners = document.querySelectorAll('#pageContent > .banner');
