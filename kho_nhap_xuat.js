@@ -253,20 +253,30 @@
     const l = []; const kho = khoPhucVu(o.daiLy);
     if (!String(o.khach || '').trim()) l.push('Nhập khách hàng.');
     if (!kho) l.push('Đại lý này chưa có kho phục vụ đang dùng.');
-    if (!o.dong.length && !o.dichVu.length) l.push('Đơn chưa có mặt hàng hoặc dịch vụ.');
-    l.push(...kiemDong(o.dong)); (o.chonQua || []).forEach((q) => { if (!q.sku || !nguyenDuong(q.sl)) l.push('Quà kèm đơn: chọn quà và nhập số lượng.'); });
+    // Thiết bị đã xuất kho trước đó nhận biết bằng Serial: không giữ chỗ, không trừ tồn lần nữa (BR-KHO03-006)
+    const daXuatTruoc = []; let dong = o.dong.map((x) => Object.assign({}, x));
+    String(o.serialCu || '').split(/[\n,;]+/).map((x) => x.trim()).filter(Boolean).forEach((x) => {
+      const m = K.timMa(x) || K.doc().maVach.find((y) => y.serial && K.chuan(y.serial) === K.chuan(x));
+      if (!m || !['Đã bán', 'Đã xuất'].includes(m.trangThai)) { l.push(`${x} không phải thiết bị đã xuất kho.`); return; }
+      if (daXuatTruoc.some((y) => y.ma === m.ma)) return;
+      daXuatTruoc.push({ ma: m.ma, serial: m.serial || '', sku: m.sku });
+      const dg = dong.find((y) => y.sku === m.sku && y.sl > 0); if (dg) dg.sl -= 1;
+    });
+    dong = dong.filter((x) => !x.sku || x.sl !== 0);
+    if (!dong.length && !o.dichVu.length && !daXuatTruoc.length) l.push('Đơn chưa có mặt hàng hoặc dịch vụ.');
+    l.push(...kiemDong(dong)); (o.chonQua || []).forEach((q) => { if (!q.sku || !nguyenDuong(q.sl)) l.push('Quà kèm đơn: chọn quà và nhập số lượng.'); });
     if (l.length) return loi(...l);
     let d = o.ma ? don(o.ma) : null;
     if (d && d.tt !== 'Nháp') return loi('Chỉ sửa kiểu này khi đơn còn nháp.');
     if (!d) { d = { ma: maDonMoi(kho), tt: 'Nháp', ngay: bayGio(), sale: nguoi, log: [], phieuXuat: '', phieuQua: [], hd: 'Chưa ký', thanhToan: '', vanChuyen: '' }; nx().don.unshift(d); ghiDon(d, nguoi, 'Lập đơn nháp'); }
-    Object.assign(d, { khach: o.khach.trim(), sdt: o.sdt || '', daiLy: o.daiLy || '', kho, canHd: !!o.canHd, dichVu: o.dichVu, chonQua: o.chonQua || [], dong: o.dong.map((x) => ({ sku: x.sku, sl: x.sl, gia: x.gia || 0, sp: x.sp || '', giu: {} })) });
+    Object.assign(d, { khach: o.khach.trim(), sdt: o.sdt || '', daiLy: o.daiLy || '', kho, canHd: !!o.canHd, dichVu: o.dichVu, chonQua: o.chonQua || [], daXuatTruoc, dongNhap: daXuatTruoc.length ? o.dong.map((x) => ({ sku: x.sku, sl: x.sl, gia: x.gia || 0, sp: x.sp || '' })) : null, dong: dong.map((x) => ({ sku: x.sku, sl: x.sl, gia: x.gia || 0, sp: x.sp || '', giu: {} })) });
     K.luu(); return { ok: true, don: d };
   }
   function xacNhanDon(ma, nguoi) {
     const d = don(ma); if (!d || d.tt !== 'Nháp') return loi('Chỉ xác nhận được đơn nháp.');
     const l = kiemDong(d.dong); if (l.length) return loi(...l);
     d.tt = 'Chờ xác nhận'; d.xacNhanLuc = bayGio(); tinhLaiGiu(); giuHang(d);
-    ghiDon(d, nguoi, 'Xác nhận đơn', !coHang(d) ? 'Đơn chỉ có dịch vụ, không giữ hàng.' : thieuCua(d) ? `Đã giữ ${so(tong(d.dong, giuCua))}, còn thiếu ${so(thieuCua(d))}.` : `Đã giữ đủ ${so(tong(d.dong, (x) => x.sl))}.`);
+    ghiDon(d, nguoi, 'Xác nhận đơn', !coHang(d) ? ((d.daXuatTruoc || []).length ? 'Thiết bị đã xuất trước đó, không giữ hàng.' : 'Đơn chỉ có dịch vụ, không giữ hàng.') : thieuCua(d) ? `Đã giữ ${so(tong(d.dong, giuCua))}, còn thiếu ${so(thieuCua(d))}.` : `Đã giữ đủ ${so(tong(d.dong, (x) => x.sl))}.`);
     d.chonQua.forEach((q) => taoYcQua({ hinhThuc: 'Kèm đơn', don: d.ma, sku: q.sku, sl: q.sl, chuongTrinh: q.chuongTrinh || '', lyDo: 'Quà kèm đơn ' + d.ma }, nguoi));
     capNhat(); return { ok: true, don: d };
   }
@@ -348,7 +358,7 @@
     const d = don(ma); const dk = dieuKienXuat(d); if (!dk.ok) return loi(...(d.daXuat ? ['Đơn đã xuất kho.'] : dk.ds.filter((x) => !x.dat).map((x) => x.noiDung)));
     const ds = phieuCuaDon(d); if (!ds.length) return loi('Đơn không có hàng hoặc quà cần xuất.');
     const r = ganQuet(ds, dsQuet); if (r) return loi(r);
-    const l = ds.flatMap((p) => K.kiemQuyen(nguoi, { thaoTac: 'xacNhan', nghiepVu: K.NV_CUA_LOAI[p.loai], kho: p.kho, mucDich: p.mucDich }).loi.concat(K.kiemTraGhiSo(p)));
+    const l = ds.flatMap((p) => K.kiemQuyen(nguoi, { thaoTac: 'xacNhan', nghiepVu: K.NV_CUA_LOAI[p.loai], kho: p.kho, mucDich: p.mucDich, quaCongTy: K.laQuaCongTy(p) }).loi.concat(K.kiemTraGhiSo(p)));
     if (l.length) return loi(...l);
     dangChay = true;
     try {
@@ -425,7 +435,8 @@
       K.luu(); return { ok: true, thieu, phieu: p };
     }
     const vuot = vuotHanMuc(p);
-    const tuDuyet = d ? p.giaTri <= Math.max(vuot.length ? 0 : hanMucCon(d, p), mucDaDuyet || 0) : mucDaDuyet >= p.giaTri;
+    const nguong = (K.cauHinhCho(K.doc(), 'ycQua', p.kho) || {}).nguong || K.NGUONG_GOC;
+    const tuDuyet = d ? p.giaTri <= (mucDaDuyet || 0) || (!vuot.length && p.giaTri <= hanMucCon(d, p) && p.giaTri < nguong) : mucDaDuyet >= p.giaTri;
     if (vuot.length && !tuDuyet) K.ghiSu(p, '', 'Vượt hạn mức, cần duyệt', p.trangThai, p.trangThai, vuot.join(' '));
     if (tuDuyet) { K.ghiSu(p, mucDaDuyet ? nguoi : '', mucDaDuyet ? 'Đổi quà, không duyệt lại' : 'Tự duyệt', p.trangThai, 'Đã duyệt', mucDaDuyet ? 'Trong hạn mức và giá trị đã duyệt.' : `Giá trị quà trong hạn mức ${tien(nx().cauHinh.hanMucQua)} của đơn.`); p.trangThai = 'Đã duyệt'; } else { const r = K.guiDuyet(p.ma, nguoi === p.nguoiLap ? nguoi : p.nguoiLap); if (!r.ok) return r; }
     if (x.loaiQua === 'Phần mềm') giuQuyen(p); else p.giuCho = true;
@@ -456,7 +467,7 @@
   function choQuaDuyet(maDon, nguoi) { const d = don(maDon); d.choQua = true; ghiDon(d, nguoi, 'Chờ duyệt quà rồi mới xuất'); capNhat(); return { ok: true }; }
   function themQua(maDon, o, nguoi) { const d = don(maDon); if (!donDangGiu(d)) return loi('Đơn này không thêm quà được.'); const r = taoYcQua(Object.assign({ hinhThuc: 'Kèm đơn', don: maDon, lyDo: 'Quà kèm đơn ' + maDon }, o), nguoi); if (r.ok) { if (!K.laPhanMem(o.sku)) d.khongQua = false; ghiDon(d, nguoi, 'Thêm quà kèm đơn', `${so(o.sl)} ${tenHang(o.sku)}`); K.luu(); } return r; }
   function xuatQua(maPhieu, dsQuet, nguoi) {
-    const p = K.phieu(maPhieu); const q = K.kiemQuyen(nguoi, { thaoTac: 'xacNhan', nghiepVu: 'qua', kho: p.kho, mucDich: 'gift' }); if (!q.ok) return q;
+    const p = K.phieu(maPhieu); const q = K.kiemQuyen(nguoi, { thaoTac: 'xacNhan', nghiepVu: 'qua', kho: p.kho, mucDich: 'gift', quaCongTy: K.laQuaCongTy(p) }); if (!q.ok) return q;
     const r = ganQuet([p], dsQuet); if (r) return loi(r);
     return K.ghiSoNgay(maPhieu, nguoi);
   }
@@ -538,9 +549,9 @@
       const q = K.kiemQuyen(nguoi, { thaoTac: 'lap', nghiepVu: 'nhap', kho: o.kho }); if (!q.ok) them(q.loi[0], 0, 'Quyền');
       return l;
     }
-    if (!String(o.ncc || '').trim()) them(o.loai === 'nhapTang' ? 'Nhập đơn vị tặng.' : 'Chọn nhà cung cấp.', 0, 'Nhà cung cấp');
+    if (o.loai !== 'nhapMua' && !String(o.ncc || '').trim()) them(o.loai === 'nhapTang' ? 'Nhập đơn vị tặng.' : 'Chọn nhà cung cấp.', 0, 'Nhà cung cấp');
     if (!String(o.chungTu || '').trim()) them(`Nhập số ${chuan(TEN_CT[o.loai])}.`, 0, 'Chứng từ nguồn');
-    if (!o.file) them('Đính kèm file chứng từ.', 0, 'File chứng từ');
+    if (o.loai === 'nhapTang' && !o.file) them('Đính kèm biên bản hoặc văn bản tặng.', 0, 'File chứng từ');
     if (!o.dong.length) them('Phiếu chưa có dòng hàng.', 0, 'Dòng hàng');
     const daCo = new Set();
     o.dong.forEach((r, i) => {
@@ -564,7 +575,7 @@
       Object.keys(pb).filter((k) => pb[k] > 0 && !(k === 'sale' && cap1(o.kho))).forEach((k) => { const q = K.kiemQuyen(nguoi, { thaoTac: 'lap', nghiepVu: 'nhap', kho: o.kho, mucDich: k }); if (!q.ok) loi1(q.loi[0], 'Phân bổ'); });
       if (laChiec(r.sku)) {
         const ds = r.serial.map((x) => x.trim()).filter(Boolean); if (s.needSerial && ds.length !== r.sl) loi1(`có ${so(ds.length)} Serial, cần ${so(r.sl)}.`, 'Serial'); else if (!s.needSerial && ds.length > r.sl) loi1(`có ${so(ds.length)} Serial, nhiều hơn thực nhập.`, 'Serial');
-        ds.forEach((x) => { if (serialPhieu.has(chuan(x))) loi1(`Serial ${x} trùng trong phiếu (dòng ${serialPhieu.get(chuan(x))}).`, 'Serial'); serialPhieu.set(chuan(x), n); const m = K.timMa(x); if (m && !r.dsMa.includes(m.ma)) loi1(`Serial ${x} đã có trong hệ thống (${m.ma}).`, 'Serial'); });
+        ds.forEach((x) => { if (serialPhieu.has(chuan(x))) loi1(`Serial ${x} trùng trong phiếu (dòng ${serialPhieu.get(chuan(x))}).`, 'Serial'); serialPhieu.set(chuan(x), n); const m = K.timMa(x); if (m && m.hieuLuc !== 'Đã hủy' && !r.dsMa.includes(m.ma)) loi1(`Serial ${x} đã có trong hệ thống (${m.ma}).`, 'Serial'); });
       }
     });
     return l;
@@ -589,13 +600,17 @@
     const l = []; if (g.loai !== 'xuatBan') return l;
     const cs = chinhSach(); const tra = o.dong.filter((r) => r.dat + r.khongDat > 0);
     if (!suCoTra(o)) {
-      const ngay = Math.floor((Date.now() - new Date(g.ngayGhiSo)) / 86400000);
-      if (cs.traNgay && ngay > cs.traNgay) l.push(`Phiếu xuất gốc đã ${so(ngay)} ngày, quá hạn trả ${so(cs.traNgay)} ngày.`);
       tra.forEach((r) => { const s = K.sku(r.sku) || {}; if (cs.traNhomCam.includes(s.group)) l.push(`${s.name} thuộc nhóm ${s.group} không nhận trả.`); });
     }
     const d = nx().don.find((x) => x.phieuXuat === g.ma);
     if (d && cs.traQua === QUA_KEM[1]) d.phieuQua.map((m) => K.phieu(m)).filter((q) => q && q.loai === 'xuatQua' && q.trangThai === 'Đã ghi sổ' && !K.doc().phieu.some((x) => x.loai === 'nhapHoan' && x.chungTuNguon === q.ma && !['Đã hủy', 'Từ chối'].includes(x.trangThai))).forEach((q) => l.push(`Đơn có quà kèm: lập nhập hoàn cho phiếu xuất quà ${q.ma} trước.`));
     return l;
+  }
+  // Quá số ngày được trả thì không chặn, báo cho người duyệt quyết định (UAT-KHO10-022)
+  function quaHanTra(o, g) {
+    if (!g || g.loai !== 'xuatBan' || suCoTra(o)) return '';
+    const cs = chinhSach(); const ngay = Math.floor((Date.now() - new Date(g.ngayGhiSo)) / 86400000);
+    return cs.traNgay && ngay > cs.traNgay ? `Quá hạn trả: phiếu xuất gốc đã ${so(ngay)} ngày, hạn trả ${so(cs.traNgay)} ngày.` : '';
   }
   // Phiếu sự cố đã duyệt phương án trả hàng mà phiếu nhập hoàn này thực hiện đúng
   function suCoTra(o) {
@@ -610,7 +625,8 @@
     const sc = suCoTra(o);
     if (sc && K.kiemQuyen(nguoi, { thaoTac: 'xacNhan', nghiepVu: 'nhap', kho: o.kho }).ok) return { ok: true, ds: [{ dat: true, noiDung: `Kế thừa duyệt của phiếu sự cố ${sc.ma}, không duyệt lại.` }] };
     them(c.cach === 'tuGhiSo', c.cach === 'tuGhiSo' ? `${K.tenLoai(o.loai)} được tự ghi sổ.` : `${K.tenLoai(o.loai)} luôn phải duyệt.`);
-    if (o.loai !== 'nhapHoan') them(!!(o.chungTu && o.file), o.chungTu && o.file ? 'Đủ chứng từ nguồn.' : 'Chưa đủ chứng từ nguồn.');
+    const duCt = !!o.chungTu && (o.loai !== 'nhapTang' || !!o.file);
+    if (o.loai !== 'nhapHoan') them(duCt, duCt ? 'Đủ chứng từ nguồn.' : 'Chưa đủ chứng từ nguồn.');
     them(gt < c.nguong, `Giá trị ${tien(gt)}, ${gt < c.nguong ? 'dưới' : 'từ'} ngưỡng ${tien(c.nguong)}${gt < c.nguong ? '' : ' trở lên'}.`);
     const md = o.loai === 'nhapHoan' || o.loai === 'nhapQuyen' ? ['gift'] : ['sale', 'gift', 'internal'].filter((k) => o.dong.some((r) => r.pb[k] > 0));
     const q = (md.length ? md : [null]).map((k) => K.kiemQuyen(nguoi, { thaoTac: 'xacNhan', nghiepVu: 'nhap', kho: o.kho, mucDich: k })).find((x) => !x.ok); them(!q, q ? q.loi[0] : 'Người lập đúng thẩm quyền.');
@@ -648,6 +664,7 @@
     if (!K.kho(o.kho)) return loi('Chọn kho nhận.');
     if (!p) p = K.taoPhieu({ ma: K.soPhieuMoi('PN'), loai: o.loai, kho: o.kho, nguoiLap: nguoi, dong: [] });
     datNhap(p, o, gui);
+    p.luuY = o.loai === 'nhapHoan' ? quaHanTra(o, K.phieu(o.goc)) : '';
     if (!gui) { K.ghiSu(p, nguoi, 'Lưu nháp', 'Bản nháp', 'Bản nháp'); K.luu(); return { ok: true, phieu: p }; }
     if (dieuKienTuGhi(o, nguoi).ok) { const r = K.ghiSoNgay(p.ma, nguoi); return r.ok ? { ok: true, phieu: p, daGhi: true } : r; }
     const r = K.guiDuyet(p.ma, nguoi); return r.ok ? { ok: true, phieu: p } : r;
@@ -792,6 +809,6 @@
     luuDonNhap, xacNhanDon, banGiaoDon, kyHopDong, suaDon, huyDon, yeuCauHuyCap, boChoHuy, xuatDon,
     taoYcQua, doiQua, khongTangKem, choQuaDuyet, themQua, xuatQua, khaDungQua, hanMucCon, giaQua,
     goi, khaiBaoGoi, soDuGoi, quyen, ketQuaCap, thuLai, kichHoat, duocThuHoi, thuHoi, doiSoat,
-    dongTrong, dongHoan, thanhTien, slNhap, giaTriNhap, kiemNhap, gonLoi, dieuKienTuGhi, suCoTra, chinhSach, luuChinhSach, QUA_KEM, formCua, luuNhap, docExcel
+    dongTrong, dongHoan, thanhTien, slNhap, giaTriNhap, kiemNhap, gonLoi, dieuKienTuGhi, suCoTra, quaHanTra, chinhSach, luuChinhSach, QUA_KEM, formCua, luuNhap, docExcel
   };
 })(typeof window !== 'undefined' ? window : globalThis);

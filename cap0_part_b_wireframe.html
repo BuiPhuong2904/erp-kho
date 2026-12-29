@@ -1301,7 +1301,7 @@
     <div class="main-area">
       <header class="topbar">
         <div class="topbar-left">
-          <span class="role-pill">Thủ kho cấp 0 - Nguyễn Thị Lan</span>
+          <span class="role-pill" id="vaiCap0">Thủ kho cấp 0 - Nguyễn Thị Lan</span>
         </div>
       </header>
 
@@ -1647,9 +1647,9 @@
           <div class="kpi-card"><div class="kpi-label">Chứng từ đảo và điều chỉnh</div><div class="kpi-value text-primary">${phieu.filter(p => p.goc).length}</div></div>
         </div>
 
-        <div class="tabs">${nut('docs', 'Danh sách phiếu')}${nut('history', 'Lịch sử hàng hóa')}${nut('cach', 'Sai thì sửa thế nào')}</div>
+        <div class="tabs">${nut('docs', 'Danh sách phiếu')}${nut('history', 'Lịch sử hàng hóa')}</div>
 
-        ${f.tab === 'history' ? renderS11History() : f.tab === 'cach' ? `<div class="card"><div class="card-body">${KhoGD.cachSua()}</div></div>` : state.viewMode !== 'normal' ? `<div class="card">${renderStateBox(state.viewMode, 'danh sách phiếu')}</div>` : KhoGD.manPhieu('cap0', 'kho')}
+        ${f.tab === 'history' ? renderS11History() : state.viewMode !== 'normal' ? `<div class="card">${renderStateBox(state.viewMode, 'danh sách phiếu')}</div>` : KhoGD.manPhieu('cap0', 'kho')}
       `;
     }
 
@@ -1681,7 +1681,7 @@
       const el = document.getElementById('pageContent');
       const map = { ...Object.fromEntries(KhoTDGD.danhSach('cap0').map((m) => ['td_' + m.khoa, () => KhoTDGD.man(m.khoa)])), s7: renderScreen7, s8: renderScreen8, s9: renderScreen9, s10: renderScreen10, s11: renderScreen11 };
       renderSidebar();
-      el.innerHTML = KhoGD.thanhCap0(state.screen, SCREENS.map((s) => s.id), './cap0_part_a_wireframe.html') + (map[state.screen] || renderScreen7)();
+      el.innerHTML = KhoGD.thanhCap0(state.screen, SCREENS.map((s) => s.id), './cap0_part_a_wireframe.html') + (KhoGD.duocCap0(state.screen) ? (map[state.screen] || renderScreen7)() : KhoGD.chanCap0());
       enhanceCompactBanners();
     }
 
@@ -1696,8 +1696,9 @@
     }
 
     // Init
-    KhoGD.caiDat({ nguoi: () => 'NV-0011', lamMoi: () => renderCurrent() });
-    KhoNXGD.caiDat({ nguoi: () => 'NV-0011', sauTab: () => renderSidebar(), hop: () => state.viewMode !== 'normal' ? renderStateBox(state.viewMode, 'dữ liệu') : '' });
+    KhoGD.caiDat({ nguoi: () => KhoGD.nguoiCap0(), lamMoi: () => renderCurrent() });
+    KhoNXGD.caiDat({ nguoi: () => KhoGD.nguoiCap0(), sauTab: () => renderSidebar(), hop: () => state.viewMode !== 'normal' ? renderStateBox(state.viewMode, 'dữ liệu') : '' });
+    if (KhoGD.nguoiCap0() === 'NV-0021') document.getElementById('vaiCap0').textContent = 'Hành chính - Lê Thu Hà';
     KhoTSGD.moNhap = () => { location.href = './cap0_part_a_wireframe.html#s3'; };
     const VALID_SCREENS = SCREENS.map(s => s.id);
     state.screen = resolveScreenFromUrl(VALID_SCREENS, 's7');

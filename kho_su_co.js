@@ -120,6 +120,8 @@
     const khac = s.maHang ? moCua(s.maHang, ma) : null; if (khac) return loi(`Thiết bị đang có phiếu mở ${khac.ma}.`);
     const r = K.guiDuyet(ma, nguoi); if (!r.ok) return r;
     p.chinhSach = chinhSach(p, '');
+    // BR-KHO10-024: quá số ngày được trả thì không chặn, báo cho Người duyệt
+    p.luuY = s.loai === 'Trả hàng' ? N.quaHanTra({}, K.phieu(s.goc) || (s.maHang ? nguonXuat(s.maHang) : null)) : '';
     if (s.trongKho && s.loai !== 'Trả hàng' && m && m.trangThai === 'Trong kho') { p.giuCho = true; m.giuCho = p.ma; ghi(p, '', 'Tạm giữ hàng trong kho', s.maHang); }
     return xong(p);
   }
@@ -254,6 +256,15 @@
     const m = s.maHang ? K.timMa(s.maHang) : null; if (m) m.trangThai = s.ttTruocGui || 'Cách ly';
     s.dangVe = false; s.daVe = true; ghi(p, nguoi, 'Kho cấp 1 nhận lại thiết bị đã sửa'); return xong(p);
   }
+  // BR-KHO10-034: phí sửa, vận chuyển, giá vốn thiết bị thay thế; ghi theo phiếu, gửi Kế toán
+  const kiemPhiVc = (v) => (v == null || v === '' || (Number.isInteger(Number(v)) && Number(v) >= 0) ? '' : 'Phí vận chuyển là số nguyên từ 0.');
+  function chotChiPhi(p, nguoi) {
+    const s = p.sc; const x = phieuThay(p);
+    const sua = (s.buoc.kiemDinh && s.buoc.kiemDinh.chiPhi) || 0; const vanChuyen = s.phiVc || 0;
+    const thayThe = x ? x.dong.reduce((t, d) => t + Math.abs(d.sl) * (d.gia || 0), 0) : 0;
+    s.chiPhiBh = { sua, vanChuyen, thayThe, tong: sua + vanChuyen + thayThe };
+    ghi(p, nguoi, 'Gửi Kế toán chi phí bảo hành', '');
+  }
   function giaoTra(ma, o, nguoi) {
     const p = K.phieu(ma); const e = ttDuoc(p, nguoi); if (e) return loi(e);
     const s = p.sc; if (!s.buoc.kiemDinh || !s.buoc.kiemDinh.dat) return loi('Kiểm định đạt thì mới giao trả.');
@@ -261,6 +272,7 @@
     if (s.dangVe) return loi('Kho cấp 1 nhận lại thiết bị trước.');
     const trongKho = s.trongKho || s.chuLoai === 'taiSan';
     if (!trongKho && !co(o.nguoiNhan)) return loi('Nhập người nhận. Người nhận xác nhận thì phiếu mới đóng.');
+    const lp = kiemPhiVc(o.phiVc); if (lp) return loi(lp);
     const m = s.maHang ? K.timMa(s.maHang) : null;
     if (trongKho) { const t = tonCua(p); t.cachLy = Math.max(0, (t.cachLy || 0) - p.dong[0].sl); if (m) Object.assign(m, { trangThai: 'Trong kho', giuCho: '' }); }
     else if (m) Object.assign(m, { trangThai: 'Đã bán', giuCho: '', nguoiGiu: s.chu });
@@ -268,7 +280,7 @@
     if (s.baoHanh.den && !(s.phi && s.phi.dongY)) { const d = new Date(s.baoHanh.den); d.setDate(d.getDate() + ngaySua); s.baoHanh.den = d.toISOString().slice(0, 10); }
     s.buoc.tra = { nguoiNhan: trongKho ? K.tenKho(p.kho) : o.nguoiNhan.trim(), luc: bayGio(), ngaySua };
     ghi(p, nguoi, trongKho ? 'Nhập lại hàng đã sửa' : 'Giao trả thiết bị', `${s.buoc.tra.nguoiNhan}. Thời gian sửa ${so(ngaySua)} ngày cộng vào hạn bảo hành.`, 'Hoàn tất');
-    return xong(p);
+    s.phiVc = Number(o.phiVc) || 0; chotChiPhi(p, nguoi); K.luu(); return xong(p);
   }
   // Sửa không đạt: chọn lại phương án ngay trên phiếu
   function chonLai(ma, pa, lyDo, nguoi) {
@@ -357,13 +369,14 @@
     s.buoc.thu = { luc: bayGio(), nguoi: K.ten(nguoi) };
     ghi(p, nguoi, 'Thu hồi thiết bị lỗi', cl); return xong(p);
   }
-  function xuatThay(ma, nguoi) {
+  function xuatThay(ma, nguoi, o) {
     const p = K.phieu(ma); const e = ttDuoc(p, nguoi); if (e) return loi(e);
+    const lp = kiemPhiVc((o || {}).phiVc); if (lp) return loi(lp);
     const s = p.sc; if (!s.buoc.thu) return loi('Chưa nhận thiết bị lỗi thì không xuất thiết bị thay thế.');
     if (s.buoc.xuat) return loi('Đã xuất thiết bị thay thế.');
     // Tài sản thì chờ người nhận xác nhận mới trừ tồn
     if (s.chuLoai !== 'taiSan') { const r = K.ghiSoNgay(s.buoc.giu.phieu, nguoi); if (!r.ok) return r; const m = K.timMa(s.buoc.giu.ma); if (m) Object.assign(m, { trangThai: s.chuLoai === 'khach' ? 'Đã bán' : 'Trong kho', nguoiGiu: s.chuLoai === 'khach' ? s.chu : '', giuCho: '', ngayGiao: bayGio() }); }
-    s.buoc.xuat = { luc: bayGio(), nguoi: K.ten(nguoi) }; ghi(p, nguoi, 'Xuất thiết bị thay thế', s.buoc.giu.phieu); return xong(p);
+    s.phiVc = Number((o || {}).phiVc) || 0; s.buoc.xuat = { luc: bayGio(), nguoi: K.ten(nguoi) }; ghi(p, nguoi, 'Xuất thiết bị thay thế', s.buoc.giu.phieu); return xong(p);
   }
   function xacNhanDoi(ma, o, nguoi) {
     const p = K.phieu(ma); const s = p.sc;
@@ -382,6 +395,7 @@
     s.buoc.nhanMoi = { nguoiNhan: nhanTs ? s.nguoiGiu : o.nguoiNhan.trim(), luc: bayGio() };
     s.baoHanhMoi = hanBaoHanh(s.buoc.giu.sku, bayGio());
     ghi(p, nguoi, 'Người nhận xác nhận thiết bị thay thế', `Hạn bảo hành mới đến ${T.dmy(s.baoHanhMoi.den)}.`, 'Hoàn tất');
+    chotChiPhi(p, nguoi); K.luu();
     return xong(p);
   }
 

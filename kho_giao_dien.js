@@ -171,7 +171,7 @@
     return `${nhieu ? `<div style="margin:0 0 8px;"><button type="button" class="btn btn-primary btn-sm" onclick="KhoGD.duyetNhieu('${id}','${kieu}')">Duyệt các phiếu đã chọn</button> <span class="kg-goi">Chỉ chọn phiếu cùng loại. Phiếu không có ô chọn thì mở từng cái.</span></div>` : ''}<div class="table-wrap"><table class="data-table"><thead><tr>${nhieu ? '<th></th>' : ''}<th>Mã phiếu</th><th>Loại phiếu</th><th>Kho, mục đích</th><th>Người lập</th><th>Nội dung</th><th class="num">Giá trị</th><th>${cho ? 'Đang chờ' : 'Ngày ghi sổ'}</th><th>Trạng thái</th>${cho ? '<th>Cấp duyệt</th>' : ''}<th></th></tr></thead><tbody>
       ${(trang = chiaTrang(ds.map((p) => {
         const d = cho ? K.duocDuyet(p, nguoi()) : null;
-        return `<tr>${nhieu ? `<td>${K.duocDuyetNhieu(p, nguoi()) ? `<input type="checkbox" class="kgChonDuyet" aria-label="Chọn ${p.ma}" value="${p.ma}">` : ''}</td>` : ''}<td>${lkPhieu(p.ma)}<div class="small muted">${K.ngayGio(p.ngayLap)}</div></td><td>${esc(K.tenLoai(p.loai))}${p.goc ? `<div class="small muted">Gốc: ${esc(p.goc)}</div>` : ''}</td><td>${esc(K.tenKho(p.kho))}<div>${mucDich(p.mucDich)}</div></td><td>${esc(K.ten(p.nguoiLap))}</td><td style="min-width:190px;">${esc(p.noiDung)}</td><td class="num" style="white-space:nowrap;">${K.xemTongDuoc(nguoi(), p) ? K.tien(p.giaTri) : '(ẩn)'}</td>
+        return `<tr>${nhieu ? `<td>${K.duocDuyetNhieu(p, nguoi()) ? `<input type="checkbox" class="kgChonDuyet" aria-label="Chọn ${p.ma}" value="${p.ma}">` : ''}</td>` : ''}<td>${lkPhieu(p.ma)}<div class="small muted">${K.ngayGio(p.ngayLap)}</div></td><td>${esc(K.tenLoai(p.loai))}${p.goc ? `<div class="small muted">Gốc: ${esc(p.goc)}</div>` : ''}</td><td>${esc(K.tenKho(p.kho))}<div>${mucDich(p.mucDich)}</div></td><td>${esc(K.ten(p.nguoiLap))}</td><td style="min-width:190px;">${esc(p.noiDung)}</td><td class="num" style="white-space:nowrap;">${K.thayTong(nguoi(), p) ? K.tien(p.giaTri) : '(ẩn)'}</td>
         <td>${cho ? thoiGianCho(p) : K.ngayGio(p.ngayGhiSo)}</td><td>${ttPhieu(p)}${p.loiGhiSo.length ? '<div class="small" style="color:#BE123C;">Chưa ghi sổ được</div>' : ''}</td>${cho ? `<td>${K.buocDuyet(p) === 2 ? 'Duyệt cuối' : p.chinhSach.soCap === 2 ? 'Duyệt lần một' : 'Một cấp'}<div class="small muted">${esc(K.ten(K.nguoiDuyetHienTai(p)))}</div></td>` : ''}
         <td><button type="button" class="btn btn-sm ${d && d.ok ? 'btn-primary' : ''}" onclick="KhoGD.moPhieu('${p.ma}')">${d && d.ok ? 'Xem và duyệt' : 'Xem'}</button></td></tr>`;
       }))).than}</tbody></table></div>${trang.thanh}`;
@@ -206,7 +206,7 @@
     const laDuyet = n.vaiTro.some((v) => v.startsWith('Người duyệt'));
     const lg = p.goc && K.phieu(p.goc) ? K.phieu(p.goc).loai : p.loai;
     const quyen = (t) => K.kiemQuyen(toi, { thaoTac: t, nghiepVu: K.NV_CUA_LOAI[lg], kho: p.kho, mucDich: p.mucDich }).ok;
-    const xemGia = n.giaVon || (p.nguoiLap === toi && !GIA_TU_TINH.includes(p.loai));
+    const xemGia = K.xemGiaVon(toi, p);
     const nut = []; let ghiChu = '';
     // Phần riêng của phiếu nhập, xuất và quà do kho_nhap_xuat_gd.js bổ sung
     const rieng = global.KhoGD.themPhieu ? global.KhoGD.themPhieu(p) : { html: '', nut: [], thayGui: false };
@@ -225,6 +225,7 @@
       nut.push(`<button type="button" class="btn btn-danger" onclick="KhoGD.formDao('${ma}')">Đảo chứng từ</button>`);
     }
     nut.push(...rieng.nut);
+    nut.push(...nutSao(p));
     const lk = K.lienKet(p);
     mo({
       ben: true, tieuDe: `${p.ma} - ${K.tenLoai(p.loai)}`, phu: `${ttPhieu(p)} ${mdPhieu}`,
@@ -232,7 +233,8 @@
         ${p.loiGhiSo.length ? `<div class="kg-loi"><b>Đã duyệt nhưng chưa ghi sổ được.</b><ul>${p.loiGhiSo.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>Xử lý xong thì bấm Ghi sổ lại, không cần duyệt lại.</div>` : ''}
         ${p.trangThai === 'Từ chối' ? `<div class="kg-loi"><b>Lý do từ chối:</b> ${esc(p.lyDoTuChoi || p.lyDo || '-')}</div>` : ''}
         ${b && laDuyet && !d.ok ? `<div class="kg-bao">${esc(d.loi)}</div>` : ''}
-        ${b ? `<div class="kg-tin">${cs.soCap === 2 ? `Phiếu cần duyệt 2 lần. ${esc(cs.lyDoCap.join('. '))}. Lần một: ${esc(K.ten(cs.nguoi1))}. Duyệt cuối: ${esc(K.ten(cs.nguoiCuoi))}.` : `Phiếu cần duyệt 1 lần, do ${esc(K.ten(cs.nguoi1))} duyệt.`} Nội dung phiếu bị khóa khi đang chờ duyệt.</div>` : ''}
+        ${b ? `<div class="kg-tin">${cs.soCap === 2 ? `Phiếu cần duyệt 2 lần. ${esc((K.thayTong(toi, p) ? cs.lyDoCap.join('. ') : K.cheTien(cs.lyDoCap.join('. '), [K.tien(cs.nguong)])))}. Lần một: ${esc(K.ten(cs.nguoi1))}. Duyệt cuối: ${esc(K.ten(cs.nguoiCuoi))}.` : `Phiếu cần duyệt 1 lần, do ${esc(K.ten(cs.nguoi1))} duyệt.`} Nội dung phiếu bị khóa khi đang chờ duyệt.</div>` : ''}
+        ${p.luuY ? `<div class="kg-bao">${esc(p.luuY)}</div>` : ''}
         <div class="kg-kv">
           <div><span>Người lập</span>${esc(p.tuSinh ? 'Hệ thống Kho' : K.ten(p.nguoiLap))}, ${K.ngayGio(p.ngayLap)}</div><div><span>Kho</span>${esc(K.tenKho(p.kho))}</div>
           <div><span>Từ</span>${esc(p.nguon || '-')}</div><div><span>Đến</span>${esc(p.dich || '-')}</div>
@@ -294,7 +296,6 @@
     const r = K.lapDieuChinh(ma, nguoi(), p.dong.map((d, i) => Number(gt('kgDc' + i)) - Math.abs(d.sl)), gt('kgLyDoDc'));
     if (!r.ok) { baoLoi(r.loi, 2); return; } dong(2); lamMoi(); moPhieu(r.phieu.ma); toast(`Đã gửi duyệt điều chỉnh ${r.phieu.ma}.`);
   }
-  const cachSua = () => `<div class="kg-cuon"><table class="kg-bang"><thead><tr><th>Tình huống</th><th>Cách sửa</th></tr></thead><tbody>${K.CACH_SUA.map((x) => `<tr><td>${esc(x[0])}</td><td>${esc(x[1])}</td></tr>`).join('')}</tbody></table></div>`;
 
   // ---------- Quét bằng camera (mô phỏng) ----------
   // Mã đọc được đi vào đúng ô đang đứng cạnh, nên kiểm tra như máy quét và nhập tay
@@ -505,9 +506,22 @@
   ];
   const nhomGop = (id) => GOP_CAP0.find((n) => n.some(([m]) => m === id));
   const chinhCap0 = (id) => (nhomGop(id) ? nhomGop(id)[0][0] : id);
+  // Kho cấp 0 có hai người thao tác: Thủ kho và Hành chính. Hành chính chỉ làm tài sản, sự cố, kiểm kê
+  const KHOA_VAI_CAP0 = 'ERP_KHO_VAI_CAP0';
+  const VAI_CAP0 = ['NV-0011', 'NV-0021'];
+  const MAN_HANH_CHINH = ['td_viec', 'td_cb', 'td_nhanh', 's2', 's7', 'td_bh', 'td_mat', 's8', 's9'];
+  const nguoiCap0 = () => { try { const m = global.localStorage.getItem(KHOA_VAI_CAP0); return VAI_CAP0.includes(m) ? m : VAI_CAP0[0]; } catch (_e) { return VAI_CAP0[0]; } };
+  const duocCap0 = (man) => nguoiCap0() === VAI_CAP0[0] || MAN_HANH_CHINH.includes(man);
+  function doiVaiCap0(ma) {
+    try { global.localStorage.setItem(KHOA_VAI_CAP0, ma); } catch (_e) { /* trình duyệt chặn */ }
+    const man = (global.location.hash || '').slice(1);
+    if (!duocCap0(man || 's1')) global.location.href = './cap0_part_b_wireframe.html#s8'; else global.location.reload();
+  }
+  const chanCap0 = () => '<div class="kg-bao">Màn này do Thủ kho thao tác. Đổi vai ở ô Đang dùng vai, hoặc chọn mục khác trên menu.</div>';
   function thanhCap0(man, manCoSan, trangKia) {
-    const n = nhomGop(man); if (!n || man === 's6') return ''; // s6 đã có sẵn tab ký gửi
-    return thanhTab(n.map(([id, title]) => ({ title, active: id === man, href: manCoSan.includes(id) ? '' : `${trangKia}#${id}`, onclick: `goScreen('${id}')` })));
+    const vai = `<div style="display:flex;justify-content:flex-end;margin-bottom:8px;">${chonVai(VAI_CAP0, nguoiCap0(), 'KhoGD.doiVaiCap0')}</div>`;
+    const n = nhomGop(man); if (!n || man === 's6' || !duocCap0(man)) return vai; // s6 đã có sẵn tab ký gửi
+    return vai + thanhTab(n.map(([id, title]) => ({ title, active: id === man, href: manCoSan.includes(id) ? '' : `${trangKia}#${id}`, onclick: `goScreen('${id}')` })));
   }
 
   // Menu Kho cấp 0, dùng chung cho hai trang; gom theo việc người dùng làm
@@ -521,7 +535,7 @@
     nm('Hàng lỗi, bảo hành', [['s7', 'Sự cố, bảo hành và đổi trả']]),
     nm('Tra cứu, báo cáo', [['s11', 'Lịch sử phiếu và sửa sai'], ['td_bc', 'Báo cáo']])
   ];
-  const menuCap0 = (manCoSan, trangKia) => MENU_CAP0.map((n) => ({ group: n.group, items: n.items.map((m) => Object.assign({}, m, manCoSan.includes(m.id) ? {} : { href: `${trangKia}#${m.id}` })) }));
+  const menuCap0 = (manCoSan, trangKia) => MENU_CAP0.map((n) => ({ group: n.group, items: n.items.filter((m) => duocCap0(m.id)).map((m) => Object.assign({}, m, manCoSan.includes(m.id) ? {} : { href: `${trangKia}#${m.id}` })) }));
 
   // ---------- Form SKU ----------
   let fs = null;
@@ -575,11 +589,19 @@
   // Bộ chọn người dùng để thử quyền
   function chonVai(dsMa, chon, ham) { return `<label class="kg-vai"><span>Đang dùng vai</span><select onchange="${ham}(this.value)">${dsMa.map((m) => { const n = K.nguoi(m); return `<option value="${m}" ${m === chon ? 'selected' : ''}>${esc(n.vaiTro.join(', '))} - ${esc(n.ten)}</option>`; }).join('')}</select></label>`; }
 
+  // FR-KHO11-021: sao chép phiếu Đã hủy hoặc bị từ chối sang phiếu mới; mỗi loại mở lại form của nó
+  const SAO = {};
+  const themSao = (loai, fn) => loai.forEach((l) => { SAO[l] = fn; });
+  const nutSao = (p) => (SAO[p.loai] && ['Đã hủy', 'Từ chối'].includes(p.trangThai) && p.nguoiLap === nguoi() ? [`<button type="button" class="btn btn-primary" onclick="KhoGD.sao('${p.ma}')">Sao chép sang phiếu mới</button>`] : []);
+  const sao = (ma) => SAO[K.phieu(ma).loai](ma);
+  const ganSao = (r, tu) => { if (r.ok && tu && r.phieu && r.phieu.ma !== tu) { r.phieu.saoTu = tu; K.luu(); } };
+
   global.KhoGD = {
+    themSao, nutSao, sao, ganSao,
     caiDat, el, nguoi: () => nguoi(), lamMoi: () => lamMoi(), mo, dong, baoLoi, toast, esc, tt, mucDich, o, luaChon, gt, hoiLyDo, xongLyDo, chonVai,
-    manPhieu, doiLoc, duyetNhieu, chiaTrang, sangTrang, moPhieu, duyet, tuChoi, huy, gui, moLai, ghiLai, formDao, guiDao, formDieuChinh, guiDieuChinh, cachSua, lkPhieu,
+    manPhieu, doiLoc, duyetNhieu, chiaTrang, sangTrang, moPhieu, duyet, tuChoi, huy, gui, moLai, ghiLai, formDao, guiDao, formDieuChinh, guiDieuChinh, lkPhieu,
     oQuet, nhanMa, quetMau, quetHet, boMa, datTay, quetDu, maDaQuet, xoaQuet, dangKyMa, luuDangKy,
-    formInTem, datTem, xacNhanIn, lichSuIn, oTem, manInTem, itTab, itDat, itTimLs, itChon, itChonTrang, itIn, itQuet, menuCap0, veMenu, moNhom, thanhTab, thanhCap0, chinhCap0,
+    formInTem, datTem, xacNhanIn, lichSuIn, oTem, manInTem, itTab, itDat, itTimLs, itChon, itChonTrang, itIn, itQuet, menuCap0, nguoiCap0, duocCap0, doiVaiCap0, chanCap0, veMenu, moNhom, thanhTab, thanhCap0, chinhCap0,
     formSku, doiSku, goiY, dungSkuCu, luuSku, ganMa, sinhMaNb, goMa
   };
 })(window);

@@ -121,7 +121,7 @@
     let bienBan = '';
     if (o.nguyenNhan === 'Mất thật') {
       if (!o.bangChung) return loi('Mất thật thì ghi bằng chứng kèm theo.');
-      const x = lapBienBan({ maHang: m ? m.ma : '', sku: r.sku, kho: o.kho, mucDich: r.mucDich, sl, nguyenNhan: 'Mất', bangChung: o.bangChung, lienQuan: K.ten(nguoi), deXuat: o.giaiTrinh }, nguoi);
+      const x = lapBienBan({ maHang: m ? m.ma : '', sku: r.sku, kho: o.kho, mucDich: r.mucDich, sl, nguyenNhan: 'Mất', bangChung: o.bangChung, lienQuan: K.ten(nguoi), deXuat: o.giaiTrinh, hangKhac: o.hangKhac }, nguoi);
       if (!x.ok) return x;
       bienBan = x.phieu.ma;
     }
@@ -133,6 +133,10 @@
     if (!noiDung) return loi('Ghi chứng từ đã bổ sung hoặc điều chỉnh.');
     x.xuLy = `${noiDung} (${K.ten(nguoi)})`; K.luu(); return { ok: true };
   }
+  // Hàng theo số lượng không có mã từng chiếc: đối chiếu theo mặt hàng với đợt kiểm kê đã ghi thiếu
+  function kiemKeGhiThieu(kho, sku, mucDich, chu) {
+    return K.doc().phieu.filter((x) => x.kk && !['Đã hủy', 'Từ chối'].includes(x.trangThai) && x.kho === kho && x.kk.dong.some((d) => !d.quyen && !d.giuId && d.sku === sku && d.mucDich === mucDich && (d.chu || CT) === chu && d.dem !== null && d.dem - (d.chot + d.sau) < 0)).map((x) => x.ma);
+  }
   function lapBienBan(o, nguoi) {
     td();
     if (!o.nguyenNhan || !o.bangChung || !o.lienQuan || !o.deXuat) return loi('Nhập đủ nguyên nhân, bằng chứng, người liên quan và đề xuất.');
@@ -143,7 +147,10 @@
     if (!(sl > 0) || !Number.isInteger(sl)) return loi('Số lượng phải là số nguyên lớn hơn 0.');
     if (dsBienBan().some((p) => t.maHang && p.mh.maHang === t.maHang && !['Đã hủy', 'Từ chối'].includes(p.trangThai))) return loi('Mã này đã có biên bản.');
     const gia = o.giaTri > 0 ? Math.round(o.giaTri / sl) : N.giaVon(t.khoMa, t.sku, t.chu);
+    const kk = !t.maHang && !['khach', 'taiSan'].includes(t.chuLoai) ? kiemKeGhiThieu(t.khoMa, t.sku, t.mucDich || 'sale', t.chu) : [];
+    if (kk.length && !o.hangKhac) return loi(`Đợt kiểm kê ${kk.join(', ')} đã ghi thiếu mặt hàng này. Cùng số hàng đó thì không lập biên bản. Nếu là hàng khác thì đánh dấu "Hàng khác với số đã ghi thiếu khi kiểm kê".`);
     const p = K.taoPhieu({ ma: K.soPhieuMoi('BBM'), loai: 'bbMatHong', kho: t.khoMa, mucDich: t.mucDich || 'sale', nguoiLap: nguoi, nguon: t.chu, dich: K.tenKho(t.khoMa), noiDung: `${o.nguyenNhan}: ${so(sl)} ${t.ten}`, lyDo: o.deXuat, dong: [{ sku: t.sku, ten: t.ten, sl, gia, mucDich: t.mucDich || 'sale', chu: t.chuLoai === 'khach' ? CT : t.chu, ma: '', dsMa: t.maHang ? [t.maHang] : null }], mh: Object.assign({}, o, { maHang: t.maHang, chuLoai: t.chuLoai, chu: t.chu, trongKho: t.trongKho, giuId: t.giuId, chungTu: '', hoSo: '' }) });
+    if (kk.length) { p.mh.kkDaBiet = kk; p.noiDung += `. Người lập xác nhận là hàng khác với số đã ghi thiếu ở ${kk.join(', ')}`; }
     const r = K.guiDuyet(p.ma, nguoi);
     if (!r.ok) { K.doc().phieu.shift(); return r; }
     return { ok: true, phieu: p };
@@ -169,6 +176,8 @@
     }
     const da = daGiamTon(h.maHang);
     if (da) { h.ketQua = `Đã giảm tồn bằng ${da}, không giảm lần nữa.`; SC.dongTheoBienBan(p); return 'Đã duyệt'; }
+    const moi = !h.maHang ? kiemKeGhiThieu(p.kho, d.sku, p.mucDich, d.chu || CT).filter((m) => !(h.kkDaBiet || []).includes(m)) : [];
+    if (moi.length) { h.ketQua = `Đợt kiểm kê ${moi.join(', ')} đã ghi thiếu mặt hàng này sau khi lập biên bản nên không giảm thêm. Nếu là hàng khác thì lập biên bản mới.`; SC.dongTheoBienBan(p); return 'Đã duyệt'; }
     const x = K.taoPhieu({ ma: K.soPhieuMoi('GT'), loai: 'thanhLy', kho: p.kho, mucDich: p.mucDich, nguoiLap: p.nguoiLap, nguon: p.ma, dich: 'Ghi giảm', yeuCauNguon: p.ma, noiDung: `Giảm tồn theo biên bản ${p.ma}`, dong: [Object.assign({}, d)] });
     SC.nhaGiu(p, false);
     const r = K.ghiSoNgay(x.ma, p.nguoiLap);
@@ -265,13 +274,14 @@
   }
 
   // ---------- Đối soát tự động: 7 cặp, chỉ đọc và báo ----------
-  function cacCap(locKho) {
+  function cacCap(locKho, sku) {
     const st = K.doc(); const khos = st.khos.filter((k) => !locKho || k.ma === locKho);
+    const dung = (r) => !sku || r.sku === sku;
     const cap = (ten, soDong, lech) => ({ ten, soDong, lech });
     const l1 = []; let n1 = 0;
-    khos.forEach((k) => { N.dsTon(k.ma).forEach((r) => { n1 += 1; const ps = N.soKho(r); const tinh = ps[ps.length - 1].con + ps.slice(0, -1).reduce((s, x) => s + x.sl, 0); if (tinh !== r.ton) l1.push({ khoa: `1|${k.ma}|${r.khoa}`, kho: k.ma, moTa: `${r.ten}: sổ ${so(tinh)}, tồn ${so(r.ton)}` }); }); });
+    khos.forEach((k) => { N.dsTon(k.ma).filter(dung).forEach((r) => { n1 += 1; const ps = N.soKho(r); const tinh = ps[ps.length - 1].con + ps.slice(0, -1).reduce((s, x) => s + x.sl, 0); if (tinh !== r.ton) l1.push({ khoa: `1|${k.ma}|${r.khoa}`, kho: k.ma, moTa: `${r.ten}: sổ ${so(tinh)}, tồn ${so(r.ton)}` }); }); });
     const l2 = []; let n2 = 0; const l3 = []; let n3 = 0;
-    khos.forEach((k) => N.dsTon(k.ma).forEach((r) => {
+    khos.forEach((k) => N.dsTon(k.ma).filter(dung).forEach((r) => {
       const s = K.sku(r.sku) || {};
       if (s.method === 'Theo từng chiếc') { n2 += 1; const dem = st.maVach.filter((m) => m.loai === 'UNT' && m.sku === r.sku && m.kho === k.ma && m.mucDich === r.mucDich && K.chuCua(m) === r.chu && m.hieuLuc === 'Đang hiệu lực' && (m.trangThai === 'Trong kho' || K.laCachLy(m.trangThai))).length; if (dem !== r.ton) l2.push({ khoa: `2|${k.ma}|${r.khoa}`, kho: k.ma, moTa: `${r.ten}: tồn ${so(r.ton)}, Serial đang ở kho ${so(dem)}` }); }
       if (r.giu) { n3 += 1; const g = N.chiTietSo(r, 'giu').reduce((a, x) => a + x.sl, 0); if (g !== r.giu) l3.push({ khoa: `3|${k.ma}|${r.khoa}`, kho: k.ma, moTa: `${r.ten}: đang giữ ${so(r.giu)}, cộng lượt giữ ${so(g)}` }); }
@@ -292,12 +302,17 @@
     T.ts().hrm.filter((x) => x.tt === 'Lỗi').forEach((x) => l7.push({ khoa: `7|HRM|${x.ma}|${x.luc}`, kho: KHO0, moTa: `HRM chưa nhận "${x.viec}" của ${x.ma}` }));
     const don = N.nx().don.filter((d) => d.daXuat && (!locKho || d.kho === locKho));
     don.filter((d) => d.phieuXuat && (K.phieu(d.phieuXuat) || {}).trangThai !== 'Đã ghi sổ').forEach((d) => l7.push({ khoa: `7|CRM|${d.ma}`, kho: d.kho, moTa: `CRM ghi ${d.ma} đã xuất nhưng phiếu ${d.phieuXuat} chưa ghi sổ` }));
-    return [cap('Tồn hiện có - sổ kho', n1, l1), cap('Tồn hàng theo Serial - số Serial trong kho', n2, l2), cap('Hàng đang giữ - tổng lượt giữ còn hiệu lực', n3, l3), cap('Đang vận chuyển - đợt giao chưa nhận xong', dots.length, l4), cap('Tài sản đang sử dụng - Custody đang mở', giuTs.length, l5), cap('Số dư quyền lợi số - lịch sử cấp, thu hồi', q.length, l6), cap('Chứng từ đã ghi sổ - kết quả CRM, HRM, Kế toán đã nhận', gs.length + don.length + T.ts().hrm.length, l7)];
+    const ds = [cap('Tồn hiện có - sổ kho', n1, l1), cap('Tồn hàng theo Serial - số Serial trong kho', n2, l2), cap('Hàng đang giữ - tổng lượt giữ còn hiệu lực', n3, l3), cap('Đang vận chuyển - đợt giao chưa nhận xong', dots.length, l4), cap('Tài sản đang sử dụng - Custody đang mở', giuTs.length, l5), cap('Số dư quyền lợi số - lịch sử cấp, thu hồi', q.length, l6), cap('Chứng từ đã ghi sổ - kết quả CRM, HRM, Kế toán đã nhận', gs.length + don.length + T.ts().hrm.length, l7)];
+    return ds;
   }
-  function chayDoiSoat(kho, nguoi) {
+  function chayDoiSoat(kho, nguoi, sku) {
     const cu = (td().doiSoat[0] || { cap: [] }).cap.flatMap((c) => c.lech);
-    const cap = cacCap(kho); cap.forEach((c) => c.lech.forEach((l) => { const x = cu.find((y) => y.khoa === l.khoa); if (x) l.nguyenNhan = x.nguyenNhan; }));
-    td().doiSoat.unshift({ luc: bayGio(), nguoi: K.ten(nguoi), kho: kho || '', cap }); td().doiSoat.length = Math.min(td().doiSoat.length, 20); K.luu();
+    const cap = cacCap(kho, sku);
+    // Chạy theo kho hoặc SKU: dòng lệch ngoài phạm vi vẫn mở cho đến khi được so lại
+    const truoc = (td().doiSoat[0] || { cap: [] }).cap;
+    cap.forEach((c, i) => c.lech.push(...((truoc[i] || {}).lech || []).filter((l) => (kho && l.kho !== kho) || (sku && i < 3 && l.khoa.split('|')[2] !== sku))));
+    cap.forEach((c) => c.lech.forEach((l) => { const x = cu.find((y) => y.khoa === l.khoa); if (x) l.nguyenNhan = x.nguyenNhan; }));
+    td().doiSoat.unshift({ luc: bayGio(), nguoi: K.ten(nguoi), kho: kho || '', sku: sku || '', cap }); td().doiSoat.length = Math.min(td().doiSoat.length, 20); K.luu();
   }
   function ghiNguyenNhan(khoa, noiDung) {
     const l = td().doiSoat[0].cap.flatMap((c) => c.lech).find((x) => x.khoa === khoa); if (!noiDung) return loi('Nhập nguyên nhân.');

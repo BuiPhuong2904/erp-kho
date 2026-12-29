@@ -94,17 +94,19 @@
     // ----- Danh mục kho -----
     function manKho() {
       const st = K.doc();
-      return dauTrang('Danh mục kho', 'Kho cấp 0 do Quản trị khai báo. Kho cấp 1 tự tạo khi đại lý cấp 1 được kích hoạt trên CRM.', '<button class="btn btn-primary" onclick="formKho()">Thêm kho cấp 0</button>')
-        + '<div class="card">' + bang(['Mã kho', 'Tên kho', 'Cấp', 'Đơn vị sở hữu', 'Trạng thái', ''], st.khos.map((k) => `<tr><td class="kg-ma">${esc(k.ma)}</td><td>${esc(k.ten)}</td><td>Cấp ${k.cap}</td><td>${esc(k.donVi)}</td><td>${G.tt(k.trangThai)}</td><td>${k.trangThai === 'Đang dùng' ? '<button class="btn btn-sm" onclick="formKho(\'' + k.ma + '\')">Sửa tên</button>' : '<span class="small muted">Chỉ xem lịch sử</span>'}</td></tr>`), 'Chưa có kho.') + '</div>'
-        + '<div class="card"><div class="card-header"><h3 class="card-title">Đại lý từ CRM</h3></div><div class="card-body" style="padding-bottom:0;"><p class="small muted" style="margin-top:0;">Bảng này mô phỏng thông tin CRM gửi sang, để thử việc tự tạo kho và chặn đổi cấp.</p></div>' + bang(['Đại lý', 'Cấp', 'Trạng thái', 'Kho', ''], st.daiLy.map((d) => { const k = st.khos.find((x) => x.daiLy === d.ma); return `<tr><td>${esc(d.ten)}<div class="kg-ma">${esc(d.ma)}</div></td><td>Cấp ${d.cap}</td><td>${G.tt(d.trangThai)}</td><td>${k ? esc(k.ten) + ' ' + G.tt(k.trangThai) : 'Không có kho'}</td><td style="white-space:nowrap;"><button class="btn btn-sm" onclick="kichHoat('${d.ma}')">${d.trangThai === 'Chờ kích hoạt' ? 'Giả lập: CRM kích hoạt' : 'Giả lập: CRM gửi lại'}</button> <button class="btn btn-sm" onclick="doiCap('${d.ma}')">Đổi sang cấp ${d.cap === 1 ? 2 : 1}</button></td></tr>`; }), 'Chưa có đại lý.') + '</div>';
+      return dauTrang('Danh mục kho', 'Công ty chỉ có một kho tổng cấp 0. Kho cấp 1 tự tạo khi đại lý cấp 1 được kích hoạt trên CRM.')
+        + '<div class="card">' + bang(['Mã kho', 'Tên kho', 'Cấp', 'Đơn vị sở hữu', 'Trạng thái', ''], st.khos.map((k) => `<tr><td class="kg-ma">${esc(k.ma)}</td><td>${esc(k.ten)}</td><td>Cấp ${k.cap}</td><td>${esc(k.donVi)}</td><td>${G.tt(k.trangThai)}</td><td>${k.trangThai === 'Đang dùng' ? '' : '<span class="small muted">Chỉ xem lịch sử</span>'}</td></tr>`), 'Chưa có kho.') + '</div>';
     }
-    function formKho(ma) { const k = ma ? K.kho(ma) : null; G.mo({ co: 'hep', tieuDe: k ? 'Sửa tên kho' : 'Thêm kho cấp 0', than: o('Mã kho', '<input id="khoMa" value="' + esc(k ? k.ma : '') + '" ' + (k ? 'disabled' : 'placeholder="WH-ROOT-01"') + '>', true) + '<div style="height:12px;"></div>' + o('Tên kho', '<input id="khoTen" value="' + esc(k ? k.ten : '') + '">', true), chan: '<button class="btn" onclick="KhoGD.dong(1)">Đóng</button><button class="btn btn-primary" onclick="luuKho(' + (!k) + ')">Lưu</button>' }); }
-    function luuKho(moi) { const r = K.luuKho0({ ma: gt('khoMa'), ten: gt('khoTen') }, NGUOI(), moi); if (!r.ok) { G.baoLoi(r.loi); return; } G.dong(1); ve(); showToast('Đã lưu kho.', 'success'); }
-    function kichHoat(ma) { const r = K.kichHoatDaiLy(ma); ve(); showToast(r.ok ? (r.daCo ? esc(r.kho.ten) + ' đã có, không tạo thêm.' : 'Đã tự tạo ' + esc(r.kho.ten) + '.') : esc(r.loi), r.ok ? 'success' : 'error'); }
+    // Công cụ của thanh mô phỏng: thông tin CRM gửi sang, không phải màn của Kho
+    function moDaiLyCrm() {
+      const st = K.doc();
+      G.mo({ co: 'rong', tieuDe: 'Giả lập: đại lý từ CRM', phu: 'Để thử việc tự tạo kho và chặn đổi cấp.', than: bang(['Đại lý', 'Cấp', 'Trạng thái', 'Kho', ''], st.daiLy.map((d) => { const k = st.khos.find((x) => x.daiLy === d.ma); return `<tr><td>${esc(d.ten)}<div class="kg-ma">${esc(d.ma)}</div></td><td>Cấp ${d.cap}</td><td>${G.tt(d.trangThai)}</td><td>${k ? esc(k.ten) + ' ' + G.tt(k.trangThai) : 'Không có kho'}</td><td style="white-space:nowrap;"><button class="btn btn-sm" onclick="kichHoat('${d.ma}')">${d.trangThai === 'Chờ kích hoạt' ? 'Giả lập: CRM kích hoạt' : 'Giả lập: CRM gửi lại'}</button> <button class="btn btn-sm" onclick="doiCap('${d.ma}')">Đổi sang cấp ${d.cap === 1 ? 2 : 1}</button></td></tr>`; }), 'Chưa có đại lý.') + '</div>' });
+    }
+    function kichHoat(ma) { const r = K.kichHoatDaiLy(ma); ve(); moDaiLyCrm(); showToast(r.ok ? (r.daCo ? esc(r.kho.ten) + ' đã có, không tạo thêm.' : 'Đã tự tạo ' + esc(r.kho.ten) + '.') : esc(r.loi), r.ok ? 'success' : 'error'); }
     function doiCap(ma) {
-      const d = K.doc().daiLy.find((x) => x.ma === ma); const r = K.doiCapDaiLy(ma, d.cap === 1 ? 2 : 1); ve();
+      const d = K.doc().daiLy.find((x) => x.ma === ma); const r = K.doiCapDaiLy(ma, d.cap === 1 ? 2 : 1); ve(); moDaiLyCrm();
       if (r.ok) showToast('Đã đổi cấp ' + esc(d.ten) + '.', 'success');
-      else G.mo({ co: 'hep', tieuDe: 'Chưa đổi cấp được ' + d.ten, than: '<div class="kg-loi">Cần xử lý trước:<ul>' + r.loi.map((x) => '<li>' + esc(x) + '</li>').join('') + '</ul></div>', chan: '<button class="btn" onclick="KhoGD.dong(1)">Đóng</button>' });
+      else G.mo({ tang: 2, co: 'hep', tieuDe: 'Chưa đổi cấp được ' + d.ten, than: '<div class="kg-loi">Cần xử lý trước:<ul>' + r.loi.map((x) => '<li>' + esc(x) + '</li>').join('') + '</ul></div>', chan: '<button class="btn" onclick="KhoGD.dong(2)">Đóng</button>' });
     }
 
     // ----- Mã và mẫu tem -----

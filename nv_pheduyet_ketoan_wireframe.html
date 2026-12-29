@@ -1632,7 +1632,7 @@
       a1Fund: '',
       a1Mode: '',
       // a2 tabs & filters
-      a2Tab: 'wf08', // wf08 | dinhgia | report | period
+      a2Tab: 'wf08', // wf08 | dinhgia | report
       // Audit log
       auditLogs: [
         { time: '14/12/2026 09:15', actor: 'Nguyễn Đức Anh (NV-0018)', action: 'Duyệt điều chuyển đi AT-2026-007', detail: 'Kiểm tra thiết bị đầy đủ phụ kiện, chuyển sang PENDING_CONFIRM.' },
@@ -1696,8 +1696,7 @@
       { group: 'Kế toán', items: [
         { id: 'a2g', code: '2', label: 'Định giá lại tài sản', meta: '', action: "goScreen('a2',{a2Tab:'dinhgia'})", isActive: () => STATE.screen === 'a2' && STATE.a2Tab === 'dinhgia' },
         { id: 'a2', code: '3', label: 'Nghĩa vụ tài chính khi thu hồi', meta: '', action: "goScreen('a2',{a2Tab:'wf08'})", isActive: () => STATE.screen === 'a2' && STATE.a2Tab === 'wf08' },
-        { id: 'a2', code: '4', label: 'Giá vốn, quà tặng và ký gửi', meta: '', action: "goScreen('a2',{a2Tab:'report'})", isActive: () => STATE.screen === 'a2' && STATE.a2Tab === 'report', primary: false },
-        { id: 'a2', code: '5', label: 'Đối soát sổ kho', meta: '', action: "goScreen('a2',{a2Tab:'period'})", isActive: () => STATE.screen === 'a2' && STATE.a2Tab === 'period', primary: false }
+        { id: 'a2', code: '4', label: 'Giá vốn, quà tặng và ký gửi', meta: '', action: "goScreen('a2',{a2Tab:'report'})", isActive: () => STATE.screen === 'a2' && STATE.a2Tab === 'report', primary: false }
       ] },
       { group: 'Theo dõi', items: TD.filter((m) => m.khoa !== 'dash').map((m, i) => ({ id: 'td', code: String(6 + i), label: m.ten, meta: '', action: `goScreen('td',{tdKhoa:'${m.khoa}'})`, isActive: () => STATE.screen === 'td' && (STATE.tdKhoa === m.khoa || (m.khoa === 'bc' && STATE.tdKhoa === 'dash')), primary: false })) }
     ];
@@ -1832,24 +1831,21 @@
         tabHtml = KhoTSGD.keToan('a2nv', 'nv');
       } else if (STATE.a2Tab === 'dinhgia') {
         tabHtml = KhoTSGD.keToan('a2gia', 'gia');
-      } else if (STATE.a2Tab === 'report') {
-        tabHtml = KhoBC.giaVon('a2bc') + `<h4 class="kg-muc">Kỳ đối soát hàng ký gửi</h4>` + KhoTDGD.kyGui('');
       } else {
-        tabHtml = KhoTDGD.man('ds');
+        tabHtml = KhoBC.giaVon('a2bc') + `<h4 class="kg-muc">Kỳ đối soát hàng ký gửi</h4>` + KhoTDGD.kyGui('');
       }
 
       return `
         <div class="page-head">
           <div>
-            <div class="page-title">${({ wf08: 'Nghĩa vụ tài chính khi thu hồi', dinhgia: 'Định giá lại tài sản', report: 'Giá vốn, quà tặng và ký gửi', period: 'Đối soát sổ kho' })[STATE.a2Tab]}</div>
-            <div class="page-sub">${({ wf08: 'Ghi kết quả bồi thường, khấu trừ hoặc miễn trừ cho tài sản mất, hỏng hẳn.', dinhgia: 'Nhập giá trị mới cho tài sản đã dùng trước khi đưa về bán hoặc làm quà, và giá thị trường của phiếu mất, thanh lý.', report: 'Giá vốn hàng bán, chi phí quà tặng và hàng ký gửi theo kỳ.', period: 'Kết quả so sổ kho với số dư và hồ sơ tài sản.' })[STATE.a2Tab]}</div>
+            <div class="page-title">${({ wf08: 'Nghĩa vụ tài chính khi thu hồi', dinhgia: 'Định giá lại tài sản', report: 'Giá vốn, quà tặng và ký gửi' })[STATE.a2Tab]}</div>
+            <div class="page-sub">${({ wf08: 'Ghi kết quả bồi thường, khấu trừ hoặc miễn trừ cho tài sản mất, hỏng hẳn.', dinhgia: 'Nhập giá trị mới cho tài sản đã dùng trước khi đưa về bán hoặc làm quà, và giá thị trường của phiếu mất, thanh lý.', report: 'Giá vốn hàng bán, chi phí quà tặng và hàng ký gửi theo kỳ.' })[STATE.a2Tab]}</div>
           </div>
         </div>
         <div class="tabs">
           <button class="tab-btn ${STATE.a2Tab==='dinhgia'?'active':''}" onclick="STATE.a2Tab='dinhgia'; render();">Định giá lại <span class="tab-count">${waitGia}</span></button>
           <button class="tab-btn ${STATE.a2Tab==='wf08'?'active':''}" onclick="STATE.a2Tab='wf08'; render();">Nghĩa vụ tài chính <span class="tab-count">${waitAcct}</span></button>
           <button class="tab-btn ${STATE.a2Tab==='report'?'active':''}" onclick="STATE.a2Tab='report'; render();">Giá vốn, quà tặng và ký gửi</button>
-          <button class="tab-btn ${STATE.a2Tab==='period'?'active':''}" onclick="STATE.a2Tab='period'; render();">Đối soát sổ kho</button>
         </div>
         ${tabHtml}
       `;
@@ -1897,6 +1893,7 @@
         default: html = renderNhanVien('e1');
       }
       if (manKeToan() && chanKeToan()) html = KhoGD.chonVai(NGUOI_DUYET, STATE.nguoiDuyet, 'doiNguoiDuyet') + '<div class="kg-bao">Màn này dành cho Kế toán hoặc người được gán quyền xem giá.</div>';
+      else if (STATE.screen === 'a2' || STATE.screen === 'td') html = KhoGD.chonVai(NGUOI_DUYET, STATE.nguoiDuyet, 'doiNguoiDuyet') + html;
       root.innerHTML = html;
       enhanceCompactBanners();
     }
@@ -1912,7 +1909,8 @@
         render();
       }
     });
-    const nguoiDung = () => STATE.screen.startsWith('e') ? CURRENT_EMP.id : chanKeToan() ? STATE.nguoiDuyet : STATE.screen === 'a2' || (STATE.screen === 'td' && !['dash', 'tong'].includes(STATE.tdKhoa)) ? 'NV-0007' : STATE.nguoiDuyet;
+    // Người đang chọn ở ô Đang dùng vai. Muốn nhập giá trị thì đổi sang Kế toán, không tự đứng tên Kế toán
+    const nguoiDung = () => STATE.screen.startsWith('e') ? CURRENT_EMP.id : STATE.nguoiDuyet;
     KhoGD.caiDat({ nguoi: nguoiDung, lamMoi: () => render() });
     KhoNXGD.caiDat({ nguoi: nguoiDung });
     render();

@@ -152,6 +152,7 @@
   function guiYc(gui) {
     docYc(); const r = C.luuYc(Y, nguoi(), gui);
     if (!r.ok) { baoLoi(r.loi); if (r.trung) el('kgLoi1').firstElementChild.insertAdjacentHTML('beforeend', `<div style="margin-top:6px;">Mở yêu cầu đã có: ${lkPhieu(r.trung)}</div>`); return; }
+    G.ganSao(r, Y.saoTu);
     G.lamMoi(); G.moPhieu(r.phieu.ma); toast(gui ? `Đã gửi yêu cầu ${r.phieu.ma} tới kho cấp 0.` : `Đã lưu nháp ${r.phieu.ma}.`);
   }
 
@@ -166,6 +167,8 @@
     const s = p.dong.map((_x, i) => soDong(p, i)); const gia = n.giaVon; const dots = C.dsDot(p.ma); const nls = C.ngoaiLeCua({ yc: p.ma }); const huyDuoc = tong(s, (x) => x.huyDuoc);
     if (p.trangThai === 'Nháp' && p.nguoiLap === toi) N1.push(nut('Xóa nháp', `huyYc('${p.ma}')`, 'btn-danger'), nut('Sửa và gửi', `formYc('','','${p.ma}')`, 'btn-primary'));
     if (p.trangThai === 'Từ chối' && p.nguoiLap === toi) N1.push(`<button type="button" class="btn btn-primary" onclick="KhoGD.moLai('${p.ma}')">Mở lại để sửa</button>`);
+    N1.push(...G.nutSao(p));
+    if (p.saoTu) N1.unshift(`<span class="kg-goi">Sao chép từ ${lkPhieu(p.saoTu)}</span>`);
     if (p.trangThai === 'Chờ duyệt' && K.duocHuy(p, toi).ok) N1.push(nut('Rút yêu cầu', `huyYc('${p.ma}')`, 'btn-danger'));
     if (mo && huyDuoc > 0 && (tra ? p.nguoiLap === toi || duoc('xacNhan', KHO0) : duoc('xacNhan', KHO0))) N1.push(nut('Hủy phần chưa xuất', `formHuy('${p.ma}')`, 'btn-danger'));
     if (b && d.ok) N1.push(nut(mo ? 'Từ chối phần còn lại' : 'Từ chối', `tuChoi('${p.ma}')`, 'btn-danger'), nut(b === 2 ? 'Duyệt cuối' : cs.soCap === 2 ? 'Duyệt lần một' : 'Duyệt', `duyet('${p.ma}')`, 'btn-primary'));
@@ -330,6 +333,7 @@
   // =================== NỐI VỚI CHI TIẾT PHIẾU CHUNG ===================
   G.moThay = (ma) => { const e = C.ngoaiLe(ma); if (e) { moNl(ma); return true; } const p = K.phieu(ma); if (!p) return false; if (C.LOAI.includes(p.loai)) { moYc(p); return true; } if (p.dot) { moDot(ma); return true; } return false; };
   G.coMa = (ma) => !!C.ngoaiLe(ma);
+  G.themSao(C.LOAI, (ma) => { const p = K.phieu(ma); formYc('', '', '', { loai: p.loai, kho: C.laTra(p) ? p.kho : p.khoNhan, don: p.yeuCauNguon || '', ngayCan: '', lyDo: p.lyDo || '', saoTu: ma, dong: p.dong.map((x) => ({ sku: x.sku, mucDich: x.mucDich, sl: x.sl })) }); });
   const cu = G.themPhieu;
   G.themPhieu = (p) => {
     const ra = cu ? cu(p) : { html: '', nut: [], thayGui: false };

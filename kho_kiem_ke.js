@@ -95,7 +95,7 @@
     const d = p.kk.dong[i];
     if (o.dem !== undefined) {
       if (o.dem === '' || o.dem === null) d.dem = null;
-      else { const n = Number(o.dem); if (!nguyenKhongAm(n)) return loi('Số đếm là số nguyên từ 0. Hết hàng thì nhập 0.'); d.dem = n; d.sau = soTrenSo(p, d) - d.chot; d.nguoiDem = nguoi; }
+      else { const n = Number(o.dem); if (!nguyenKhongAm(n)) return loi('Số đếm là số nguyên từ 0. Hết hàng thì nhập 0.'); d.dem = n; d.sau = soTrenSo(p, d) - d.chot; d.matDem = daMat(p, d); d.nguoiDem = nguoi; }
     }
     if (o.hong !== undefined) { const n = Number(o.hong || 0); if (!nguyenKhongAm(n) || n > (d.dem || 0)) return loi('Số hỏng không lớn hơn số đếm.'); d.hong = n; }
     ['viTri', 'khoKhac', 'nguoiThuc'].forEach((k) => { if (o[k] !== undefined) d[k] = o[k]; });
@@ -122,7 +122,7 @@
     if (i >= 0) {
       const d = p.kk.dong[i];
       if (m.loai === 'UNT') { if (p.kk.dong.some((x) => x.dsMa.includes(m.ma))) return loi(`Mã ${m.ma} đã quét, không cộng thêm.`); d.dsMa.push(m.ma); }
-      d.dem = (d.dem || 0) + 1; d.sau = soTrenSo(p, d) - d.chot; d.nguoiDem = nguoi; K.luu(); return { ok: true, tin: `Đã cộng ${d.ten}.`, i };
+      d.dem = (d.dem || 0) + 1; d.sau = soTrenSo(p, d) - d.chot; d.matDem = daMat(p, d); d.nguoiDem = nguoi; K.luu(); return { ok: true, tin: `Đã cộng ${d.ten}.`, i };
     }
     if (p.kk.ngoai.some((x) => x.ma === m.ma)) return loi(`Mã ${m.ma} đã ghi vào danh sách ngoài.`);
     const giu = T.giuMo((c) => c.ma === m.ma)[0];
@@ -141,6 +141,14 @@
 
   // ---------- Chênh lệch ----------
   // Chênh lệch = số đếm - (số chốt + giao dịch từ lúc chốt đến lúc đếm)
+  // Số đã giảm tồn theo biên bản mất của hàng không có mã từng chiếc, trừ biên bản được xác nhận là hàng khác
+  function daMat(p, d) {
+    return K.doc().phieu.filter((x) => x.loai === 'thanhLy' && x.trangThai === 'Đã ghi sổ' && x.kho === p.kho).reduce((tong, x) => {
+      const bb = x.yeuCauNguon && K.phieu(x.yeuCauNguon);
+      if (!bb || bb.loai !== 'bbMatHong' || bb.mh.maHang || (bb.mh.kkDaBiet || []).includes(p.ma)) return tong;
+      return tong + x.dong.filter((y) => y.sku === d.sku && (y.mucDich || x.mucDich) === d.mucDich && K.chuCua(y) === (d.chu || K.chuCua({}))).reduce((a, y) => a + y.sl, 0);
+    }, 0);
+  }
   const chenh = (d) => (d.quyen ? (d.ncc && d.ncc !== d.soTt ? 1 : 0) : d.dem === null ? 0 : d.dem - (d.chot + d.sau));
   function loaiLech(d) {
     if (d.quyen) return chenh(d) ? ['soQuyen'] : [];
@@ -227,7 +235,12 @@
         const con = maTrenSo(p, d).filter((m) => d.maThieu.includes(m.ma));
         [false, true].forEach((cl) => { const ds = con.filter((m) => K.laCachLy(m.trangThai) === cl).map((m) => m.ma); if (ds.length) dong.push(Object.assign({ sl: ds.length, huong: -1, cachLy: cl, dsMa: ds }, goc)); });
         if (con.length < d.maThieu.length) ghi(p, '', 'Không trừ lại mã đã giảm tồn', d.maThieu.filter((x) => !con.some((m) => m.ma === x)).join(', '));
-      } else if (c) dong.push(Object.assign({ sl: Math.abs(c), huong: c > 0 ? 1 : -1 }, goc));
+      } else if (c) {
+        // Biên bản mất duyệt sau khi đếm đã giảm tồn thì không giảm lần nữa
+        const tru = c < 0 && !d.giuId ? Math.max(0, Math.min(-c, daMat(p, d) - (d.matDem || 0))) : 0;
+        if (tru) ghi(p, '', 'Không trừ lại số đã giảm theo biên bản mất', `${d.ten}: ${tru}`);
+        if (Math.abs(c) - tru) dong.push(Object.assign({ sl: Math.abs(c) - tru, huong: c > 0 ? 1 : -1 }, goc));
+      }
       if (d.hong > 0) dong.push(Object.assign({ sl: d.hong, doiCl: 1 }, goc));
     });
     let phieuDc = null;

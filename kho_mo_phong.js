@@ -7,7 +7,7 @@
 
   const K_LECH = 'ERP_KHO_MO_PHONG_LECH';
   const K_AN = 'ERP_KHO_MO_PHONG_AN';
-  const KHOA_DU_LIEU = ['ERP_KHO_CHUNG_V1', 'ERP_CORE_WIREFRAME_SHARED_V1'];
+  const KHOA_DU_LIEU = ['ERP_KHO_CHUNG_V1', 'ERP_CORE_WIREFRAME_SHARED_V1', 'ERP_KHO_VAI_CAP0'];
 
   const luuTru = {
     lay: (k) => { try { return global.localStorage.getItem(k); } catch (_e) { return null; } },
@@ -136,6 +136,7 @@
   const VIEC = {
     ngay: () => datLech(lech + 86400000),
     thang: () => datLech(lech + 30 * 86400000),
+    daiLy: () => global.moDaiLyCrm(),
     gioThat: () => datLech(0),
     moGio: () => { $('mpDatGio').value = oNhap(); batMenu('mpMenuGio'); },
     moDuLieu: () => batMenu('mpMenuDuLieu'),
@@ -185,6 +186,7 @@
         </span>
         ${lech ? nut('gioThat', 'Về giờ thật') : ''}
         <span class="mp-gian"></span>
+        ${global.moDaiLyCrm ? nut('daiLy', 'Giả lập CRM') : ''}
         ${coCheDo() ? nut('loi', 'Giả lập lỗi tải', 'mpLoi') : '<span id="mpLoi" hidden></span>'}
         ${tenTrang() === 'song_song.html' ? '' : nut('songSong', '2 vai trò song song')}
         <span class="mp-hopchon">${nut('moDuLieu', 'Dữ liệu ▾')}

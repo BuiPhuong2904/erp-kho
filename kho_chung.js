@@ -190,8 +190,8 @@
     };
 
     // Mã nhà sản xuất và mã nội bộ của SKU
-    [['8936001234011', 'SP-TOK64'], ['8936001234097', 'SP-TOK64'], ['8936001234028', 'SP-TOK32'], ['8936001234035', 'SP-TOK16'], ['8936009990012', 'SP-HSM01'],
-      ['8938501110014', 'SP-MBH01'], ['6920377910021', 'SP-CHUOT']].forEach(([ma, sku]) => st.maVach.push(mv(ma, 'PRD', sku, { nguon: 'Nhà sản xuất' })));
+    [['8936001234019', 'SP-TOK64'], ['8936001234095', 'SP-TOK64'], ['8936001234026', 'SP-TOK32'], ['8936001234033', 'SP-TOK16'], ['8936009990016', 'SP-HSM01'],
+      ['8938501110015', 'SP-MBH01'], ['6920377910020', 'SP-CHUOT']].forEach(([ma, sku]) => st.maVach.push(mv(ma, 'PRD', sku, { nguon: 'Nhà sản xuất' })));
     [['PRD00000004', 'SP-HSM01'], ['PRD00000005', 'SP-MBH01'], ['PRD00000006', 'SP-BALO1'], ['PRD00000007', 'SP-CHUOT']].forEach(([ma, sku]) => st.maVach.push(mv(ma, 'PRD', sku, { soLanIn: 1 })));
     st.maVach.push(mv('PRD00000003', 'PRD', 'SP-SOTAY', { hieuLuc: 'Ngừng dùng', soLanIn: 2 }));
     st.maVach.push(mv('PRD00000008', 'PRD', 'SP-CAP01', { hieuLuc: 'Dự kiến', phieuNhap: 'PN-202612-022' }));
@@ -362,7 +362,8 @@
       const rieng = !n.mucDich || n.mucDich.includes(y.mucDich);
       const k = y.kho ? kho(y.kho) : null;
       const cap1 = k && k.cap === 1 && y.mucDich !== 'sale';
-      const bat = cap1 ? !!(doc().quyenKhoCap1[y.kho] || {})[y.mucDich] : false;
+      // Quà công ty cấp cho đại lý để tặng tiếp không cần quyền quà riêng (BR-KHO04-037)
+      const bat = cap1 ? !!((y.quaCongTy && y.mucDich === 'gift') || (doc().quyenKhoCap1[y.kho] || {})[y.mucDich]) : false;
       if (cap1 && !bat) loi.push(`${tenKho(y.kho)} chưa được bật quyền ${chuan(MUC_DICH[y.mucDich])}.`);
       else if (!theoVaiTro || (!rieng && !(cap1 && bat))) loi.push(`${n.ten} chưa có quyền với ${chuan(MUC_DICH[y.mucDich])}.`);
     }
@@ -465,6 +466,7 @@
   // Mỗi dòng tồn theo kho, SKU, mục đích và chủ sở hữu. Không ghi chủ sở hữu thì là hàng công ty.
   const CONG_TY = 'Công ty';
   const chuCua = (x) => (x && x.chu) || CONG_TY;
+  const laQuaCongTy = (p) => p.loai === 'xuatQua' && p.dong.every((d) => chuCua(d) === CONG_TY);
   function dongTon(maKho, maSku, mucDich, tao, chu) {
     const st = doc(); const c = chu || CONG_TY;
     let t = st.ton.find((x) => x.kho === maKho && x.sku === maSku && x.mucDich === mucDich && chuCua(x) === c);
@@ -555,6 +557,13 @@
     const n = nguoi(maNguoi);
     return !!n && !n.giaVon && n.vaiTro.some((v) => v.startsWith('Người duyệt')) && !(p && p.nguoiLap === maNguoi && !p.tuSinh);
   }
+  // Giá vốn chỉ tới người có quyền (BR-KHO12-031). Người lập chỉ thấy giá mình nhập trên phiếu nhập.
+  function xemGiaVon(maNguoi, p) {
+    const n = nguoi(maNguoi); if (!n) return false; if (n.giaVon) return true;
+    if (!p || p.nguoiLap !== maNguoi || p.tuSinh) return false;
+    const g = p.goc ? phieu(p.goc) : null; return ['nhapMua', 'nhapTang', 'nhapQuyen'].includes(g ? g.loai : p.loai);
+  }
+  const thayTong = (maNguoi, p) => xemGiaVon(maNguoi, p) || (anGiaVoi(maNguoi, p) && xemTongDuoc(maNguoi, p));
   // Người duyệt được xem tổng giá trị của phiếu mình duyệt hoặc đã duyệt, không xem đơn giá
   function xemTongDuoc(maNguoi, p) {
     if (!anGiaVoi(maNguoi, p)) return true;
@@ -731,7 +740,7 @@
     const n = nguoi(maNguoi);
     if (n && n.ma === p.nguoiLap) return { ok: true, loi: [] };
     if (n && n.vaiTro.every((v) => (BO_QUYEN[v] || {}).chiCuaMinh)) return { ok: false, loi: ['Bạn chỉ hủy được phiếu do mình lập.'] };
-    return kiemQuyen(maNguoi, { thaoTac: 'lap', nghiepVu: NV_CUA_LOAI[p.goc ? loaiGocCua(doc(), p) : p.loai], kho: p.kho, mucDich: p.mucDich });
+    return kiemQuyen(maNguoi, { thaoTac: 'lap', nghiepVu: NV_CUA_LOAI[p.goc ? loaiGocCua(doc(), p) : p.loai], kho: p.kho, mucDich: p.mucDich, quaCongTy: laQuaCongTy(p) });
   }
   function huy(ma, maNguoi, lyDo) {
     const p = phieu(ma); if (!p) return { ok: false, loi: ['Không tìm thấy phiếu.'] };
@@ -830,19 +839,11 @@
     luu();
     return { ok: true, phieu: p };
   }
-  const CACH_SUA = [
-    ['Sai cả phiếu, hàng chưa đi tiếp', 'Đảo toàn bộ, rồi lập phiếu đúng'],
-    ['Sai một phần', 'Lập chứng từ điều chỉnh cho phần chênh lệch. Phiếu chuyển đổi thì lập phiếu ngược chiều'],
-    ['Hàng đã bán, tặng, chuyển hoặc bàn giao tiếp', 'Xử lý chứng từ sau trước, rồi mới đảo'],
-    ['Khách trả hàng đã mua', 'Lập phiếu sự cố, không đảo phiếu xuất'],
-    ['Sai số khi giao nhận giữa hai kho', 'Xử lý ngoại lệ nhận hàng'],
-    ['Tồn lệch, không rõ phiếu nào sai', 'Kiểm kê'],
-    ['Quyền lợi số đã cấp sai', 'Thu hồi quyền'],
-    ['Đơn giá nhập sai, hàng đã xuất một phần', 'Chuyển Kế toán điều chỉnh giá trị, số lượng không đổi']
-  ];
   function lienKet(p) {
     const ra = [];
     if (p.goc) ra.push({ quanHe: 'Phiếu gốc', ma: p.goc, co: !!phieu(p.goc) });
+    if (p.saoTu) ra.push({ quanHe: 'Sao chép từ', ma: p.saoTu, co: !!phieu(p.saoTu) });
+    doc().phieu.filter((x) => x.saoTu === p.ma).forEach((x) => ra.push({ quanHe: 'Bản sao', ma: x.ma, co: true, trangThai: x.trangThai }));
     phieuSua(p.ma, 'dao').forEach((x) => ra.push({ quanHe: 'Chứng từ đảo', ma: x.ma, co: true, trangThai: x.trangThai }));
     phieuSua(p.ma, 'dieuChinh').forEach((x) => ra.push({ quanHe: 'Chứng từ điều chỉnh', ma: x.ma, co: true, trangThai: x.trangThai }));
     if (p.yeuCauNguon) ra.push({ quanHe: 'Yêu cầu nguồn', ma: p.yeuCauNguon, co: !!phieu(p.yeuCauNguon) });
@@ -942,14 +943,7 @@
   }
 
   // ---------- Kho và đại lý ----------
-  function luuKho0(o, maNguoi, laMoi) {
-    const ma = String(o.ma || '').trim().toUpperCase(); const tenK = String(o.ten || '').trim();
-    if (!ma || !tenK) return { ok: false, loi: 'Nhập mã kho và tên kho.' };
-    if (laMoi && kho(ma)) return { ok: false, loi: `Mã kho ${ma} đã có.` };
-    if (laMoi) { doc().khos.push({ ma, ten: tenK, cap: 0, donVi: 'Công ty', trangThai: 'Đang dùng' }); ghiNhatKy(maNguoi, 'Thêm kho cấp 0', ma, '', tenK); } else { const k = kho(ma); ghiNhatKy(maNguoi, 'Sửa tên kho', ma, k.ten, tenK); k.ten = tenK; }
-    luu();
-    return { ok: true };
-  }
+  // Công ty chỉ có một kho tổng cấp 0, khai báo sẵn: chỉ sửa được tên
   // CRM báo kích hoạt đại lý. Gọi lại cùng đại lý thì trả kho cũ, không tạo thêm.
   function kichHoatDaiLy(maDl) {
     const d = doc().daiLy.find((x) => x.ma === maDl); if (!d) return { ok: false, loi: 'Không tìm thấy đại lý.' };
@@ -1003,7 +997,8 @@
   const rongToiThieu = (ma) => { const v = vachCode128(ma); return v ? Math.ceil((v.reduce((a, b) => a + b, 0) + 20) * 0.25) : 0; };
 
   // ---------- Mã và tem ----------
-  const timMa = (ma) => { const q = chuan(ma); return q ? doc().maVach.find((m) => chuan(m.ma) === q || (m.serial && chuan(m.serial) === q)) || null : null; };
+  // Serial của mã đã hủy được dùng lại, nên ưu tiên mã còn hiệu lực
+  const timMa = (ma) => { const q = chuan(ma); if (!q) return null; const ds = doc().maVach.filter((m) => chuan(m.ma) === q || (m.serial && chuan(m.serial) === q)); return ds.find((m) => m.hieuLuc !== 'Đã hủy') || ds[0] || null; };
   function sinhMa(loai, maSku, soLuong, them) {
     const c = doc().cauHinhMa[loai]; const ra = [];
     while (ra.length < soLuong) {
@@ -1104,7 +1099,7 @@
     const canMd = dong ? dong.mucDich : (ctx.dong[0] || {}).mucDich;
     const them = (tenDk, dat, noiDung) => kq.dieuKien.push({ ten: tenDk, dat, noiDung });
 
-    const q = kiemQuyen(ctx.nguoi, { thaoTac: ctx.thaoTac || 'xacNhan', nghiepVu: ctx.nghiepVu, kho: ctx.kho, mucDich: canMd });
+    const q = kiemQuyen(ctx.nguoi, { thaoTac: ctx.thaoTac || 'xacNhan', nghiepVu: ctx.nghiepVu, kho: ctx.kho, mucDich: canMd, quaCongTy: ctx.nghiepVu === 'qua' && ctx.dong.every((d) => chuCua(d) === CONG_TY) });
     them('Quyền', q.ok, q.ok ? 'Được làm nghiệp vụ này tại kho này' : q.loi.join(' '));
     const skuDung = !!s && s.status === 'Đang dùng' && !!dungSku.length;
     them('SKU', skuDung, skuDung ? 'Đúng dòng hàng của phiếu' : (s && s.status !== 'Đang dùng') ? `${m.sku} đang ở trạng thái ${chuan(s.status)}.` : `Mã này là ${kq.tenHang || m.sku}, phiếu đang cần ${ctx.dong.map((d) => (sku(d.sku) || {}).name || d.sku).join(', ')}.`);
@@ -1154,18 +1149,18 @@
   function capNhatMa(dsMa, them) { dsMa.forEach((x) => { const m = timMa(x.ma || x); if (m && m.loai !== 'PRD') Object.assign(m, them); }); luu(); }
 
   global.KhoChung = {
-    anGiaVoi, cheTien, xemTongDuoc, soTienGiu,
+    anGiaVoi, cheTien, xemTongDuoc, soTienGiu, xemGiaVon, thayTong,
     nguoiDuyetThay, doiNguoiDuyet, duocDuyetNhieu, duyetNhieu,
-    KEY, KHO0, KHO_MB, MUC_DICH, NGUONG_GOC, TT_PHIEU, TT_YEU_CAU, LY_DO_IN_LAI, BAN_CHAT, THEO_DOI, CACH_DUYET, LOAI_PHIEU, THAO_TAC, NGHIEP_VU, NV_CUA_LOAI, BO_QUYEN, CACH_SUA, TEN_DM,
+    KEY, KHO0, KHO_MB, MUC_DICH, NGUONG_GOC, TT_PHIEU, TT_YEU_CAU, LY_DO_IN_LAI, BAN_CHAT, THEO_DOI, CACH_DUYET, LOAI_PHIEU, THAO_TAC, NGHIEP_VU, NV_CUA_LOAI, BO_QUYEN, TEN_DM,
     doc, luu, datLai, so, tien, ngayGio, chuan, boDau,
     nguoi, ten, kho, tenKho, sku, phieu, tenLoai, laYeuCau, ghiNhatKy,
     kiemQuyen, luuNguoiDung, batQuyenKho,
     luuCauHinhDuyet, guiDuyet, buocDuyet, nguoiDuyetHienTai, duocDuyet, duyetPhieu, tuChoi, moLai, ghiSo, kiemTraGhiSo,
     coTheHuy, duocHuy, huy, dieuKienDao, lapDao, lapDieuChinh, lienKet, phieuSua, taoPhieu, gioCho, quaHan, huongDong, riengGoc, laCachLy: (t) => CACH_LY.includes(t),
     skuGanGiong, maSkuMoi, luuSku, vuongNgungSku, doiTrangThaiSku, dangDungDm, luuDanhMuc, doiTrangThaiDm, xoaDanhMuc,
-    luuKho0, kichHoatDaiLy, vuongDoiCap, doiCapDaiLy,
+    kichHoatDaiLy, vuongDoiCap, doiCapDaiLy,
     svgCode128, vachCode128, rongToiThieu, timMa, sinhMa, loaiMaCua, loaiMaNsx, ganMaNsx, goMa, luuCauHinhMa, mauMa, luuMauTem, inTem, quetMa, maDungTiep, dayMaMau, capNhatMa,
     CONG_TY, chuCua, dongTon, khaDung, tacDong, maCuaDong, laPhanMem, nghe, ghiSoNgay, ghiSu, soPhieuMoi, lapChinhSach, cauHinhCho, rieng, datRieng,
-    saoChep
+    saoChep, laQuaCongTy
   };
 })(typeof window !== 'undefined' ? window : globalThis);

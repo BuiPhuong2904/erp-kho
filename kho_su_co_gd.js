@@ -42,14 +42,14 @@
 
   // =================== SCR-KHO10-02: TẠO PHIẾU ===================
   let F = null;
-  function formTao(id, ma) {
-    const c = MAN[id] || {}; const n = K.nguoi(nguoi()); const p = ma ? K.phieu(ma) : null; const s = p ? p.sc : {};
+  function formTao(id, ma, saoTu) {
+    const c = MAN[id] || {}; const n = K.nguoi(nguoi()); const p = ma || saoTu ? K.phieu(ma || saoTu) : null; const s = p ? p.sc : {};
     const capMac = n.vaiTro.includes('Sale') ? 'Sale báo thay khách' : n.vaiTro.includes('Nhân viên') && n.vaiTro.length === 1 ? 'Nhân viên' : c.kho && (K.kho(c.kho) || {}).cap === 1 ? 'Đại lý cấp 1' : 'Kho cấp 0';
-    F = { id, ma: ma || '', capGui: s.capGui || capMac };
+    F = { id, ma: ma || '', saoTu: saoTu || '', capGui: s.capGui || capMac };
     const capDs = capMac === 'Đại lý cấp 1' ? ['Đại lý cấp 1', 'Đại lý cấp 2'] : [capMac];
     const goc = K.doc().phieu.filter((x) => ['xuatBan', 'xuatQua', 'banGiao'].includes(x.loai) && x.trangThai === 'Đã ghi sổ' && (!c.kho || x.kho === c.kho));
     const goiY = n.vaiTro.includes('Nhân viên') && n.vaiTro.length === 1 ? T.cuaNguoi(n.ma, true).filter((x) => x.ma).map((x) => [x.ma, `${x.ten === undefined ? '' : ''}${(K.sku(x.sku) || {}).name} - ${x.ma}`]) : K.doc().maVach.filter((m) => m.loai === 'UNT' && m.trangThai === 'Đã bán' && m.hieuLuc === 'Đang hiệu lực').slice(-5).map((m) => [m.ma, `${(K.sku(m.sku) || {}).name} - ${m.ma} - ${m.nguoiGiu}`]);
-    G.mo({ co: 'rong', tieuDe: p ? `Sửa phiếu ${p.ma}` : 'Tạo phiếu sự cố', phu: 'Quét mã thiết bị. Thiết bị không có mã riêng thì chọn đơn hoặc phiếu gốc và số lượng.', than:
+    G.mo({ co: 'rong', tieuDe: ma ? `Sửa phiếu ${p.ma}` : saoTu ? `Tạo phiếu sự cố, sao chép từ ${saoTu}` : 'Tạo phiếu sự cố', phu: 'Quét mã thiết bị. Thiết bị không có mã riêng thì chọn đơn hoặc phiếu gốc và số lượng.', than:
       luoi([chon('scLoai', 'Loại phiếu', C.LOAI, true, 'Chọn loại'), chon('scCap', 'Cấp gửi', capDs, true),
         o('Mã thiết bị hoặc Serial', `<input id="scMa" list="scGoiY" placeholder="Quét hoặc nhập UNT, Serial" onchange="KhoSCGD.xemTb()"><datalist id="scGoiY">${goiY.map(([v, t]) => `<option value="${esc(v)}">${esc(t)}</option>`).join('')}</datalist>`, false, 'ca'),
         o('Hoặc phiếu gốc', `<select id="scGoc" onchange="KhoSCGD.doiGoc()">${luaChon(goc.map((x) => [x.ma, `${x.ma} - ${x.dich}`]), '', 'Không chọn')}</select>`), o('Mặt hàng trên phiếu gốc', '<select id="scSku" onchange="KhoSCGD.xemTb()"><option value="">-</option></select>'), nhap('scSl', 'Số lượng', false, 'type="number" min="1" value="1"')])
@@ -75,6 +75,7 @@
   function gui(guiDi) {
     const r = C.luu(docForm(), nguoi(), guiDi);
     if (!r.ok) { baoLoi(r.loi); return; }
+    G.ganSao(r, F.saoTu);
     G.dong(1); G.lamMoi(); toast(guiDi ? `Đã gửi ${r.phieu.ma}.` : `Đã lưu nháp ${r.phieu.ma}.`); moSc(r.phieu.ma);
   }
 
@@ -95,7 +96,7 @@
     const d = K.duocDuyet(p, toi); if (!d.ok) return `<div class="kg-bao">${esc(d.loi)}</div>`;
     if (!p.sc.kiemTra) return '';
     const chonSan = p.sc.phuongAn || p.sc.kiemTra.deXuat; const lan2 = b === 2;
-    return khoi(lan2 ? 'Duyệt cuối' : 'Chấp nhận và chọn phương án', `${p.giaTri >= K.NGUONG_GOC ? `<div class="kg-goi">Đổi hoặc trả hàng giá trị ${tien(p.giaTri)} cần duyệt cuối.</div>` : ''}` + luoi([o('Phương án', `<select id="dyPa" ${lan2 ? 'disabled' : ''}>${luaChon(C.paHop(p).map((x) => [x, C.PA[x]]), chonSan)}</select>`, true), nhap('dyYk', 'Ý kiến')]), `${nut(lan2 ? 'Duyệt cuối' : 'Chấp nhận', `duyet('${p.ma}')`, 'btn-primary')}<button type="button" class="btn btn-danger" onclick="KhoSCGD.tuChoi('${p.ma}')">Từ chối</button>`);
+    return khoi(lan2 ? 'Duyệt cuối' : 'Chấp nhận và chọn phương án', `${p.giaTri >= K.NGUONG_GOC ? `<div class="kg-goi">Đổi hoặc trả hàng ${K.thayTong(nguoi(), p) ? `giá trị ${tien(p.giaTri)}` : 'từ ngưỡng duyệt cuối'} cần duyệt cuối.</div>` : ''}` + luoi([o('Phương án', `<select id="dyPa" ${lan2 ? 'disabled' : ''}>${luaChon(C.paHop(p).map((x) => [x, C.PA[x]]), chonSan)}</select>`, true), nhap('dyYk', 'Ý kiến')]), `${nut(lan2 ? 'Duyệt cuối' : 'Chấp nhận', `duyet('${p.ma}')`, 'btn-primary')}<button type="button" class="btn btn-danger" onclick="KhoSCGD.tuChoi('${p.ma}')">Từ chối</button>`);
   }
   const duyet = (ma) => { const r = C.duyet(ma, gt('dyPa'), gt('dyYk'), nguoi()); xong(r, ma, r.cho ? 'Đã duyệt lần một, chờ duyệt cuối.' : 'Đã duyệt.'); };
   const tuChoi = (ma) => G.hoiLyDo({ tieuDe: `Từ chối ${ma}`, phu: 'Hàng đang giữ cho phiếu sẽ được nhả.', nut: 'Từ chối phiếu', xong: (l) => { const r = K.tuChoi(ma, nguoi(), l); if (r.ok) { G.lamMoi(); moSc(ma); toast('Đã từ chối.'); } return r; } });
@@ -117,7 +118,7 @@
       ra += khoi('Kiểm định sau sửa', luoi([chon('kdDat', 'Kết quả', [['co', 'Đạt'], ['khong', 'Không đạt']], true, 'Chọn'), nhap('kdNd', 'Nội dung đã sửa, nhận xét', true), nhap('kdCp', 'Chi phí', false, 'type="number" min="0" value="0"'), s.maHang ? nhap('kdSr', 'Serial mới nếu hãng đổi chiếc khác') : '']), nut('Lưu kiểm định', `kiemDinh('${p.ma}')`, 'btn-primary'));
     } else if (C.canGuiVe(p)) ra += khoi('Gửi lại kho cấp 1', `<div class="kg-goi">Sửa xong, gửi về ${esc(K.tenKho(s.chuyenTu))} ${s.chuLoai === 'khach' ? 'để trả khách' : 'để nhập lại'}.</div>`, nut('Gửi lại kho cấp 1', `guiVe('${p.ma}')`, 'btn-primary'));
     else if (s.dangVe) ra += khoi('Hàng đang gửi về', '<div class="kg-goi">Quét nhận thiết bị đã sửa.</div>', nut('Nhận lại từ cấp 0', `nhanVe('${p.ma}')`, 'btn-primary'));
-    else ra += khoi(s.trongKho || s.chuLoai === 'taiSan' ? 'Đưa hàng ra khỏi khu cách ly' : 'Giao trả', s.trongKho || s.chuLoai === 'taiSan' ? `<div class="kg-goi">Hàng về đúng nhóm cũ.${s.chuLoai === 'taiSan' ? ' Giao lại cho người dùng bằng phiếu bàn giao mới.' : ''}</div>` : luoi([nhap('gtNguoi', 'Người nhận xác nhận', true)]), nut(s.trongKho || s.chuLoai === 'taiSan' ? 'Nhập lại kho' : 'Xác nhận giao trả', `giaoTra('${p.ma}')`, 'btn-primary'));
+    else ra += khoi(s.trongKho || s.chuLoai === 'taiSan' ? 'Đưa hàng ra khỏi khu cách ly' : 'Giao trả', s.trongKho || s.chuLoai === 'taiSan' ? `<div class="kg-goi">Hàng về đúng nhóm cũ.${s.chuLoai === 'taiSan' ? ' Giao lại cho người dùng bằng phiếu bàn giao mới.' : ''}</div>` + luoi([nhap('gtPhiVc', 'Phí vận chuyển', false, 'type="number" min="0" value="0"')]) : luoi([nhap('gtNguoi', 'Người nhận xác nhận', true), nhap('gtPhiVc', 'Phí vận chuyển', false, 'type="number" min="0" value="0"')]), nut(s.trongKho || s.chuLoai === 'taiSan' ? 'Nhập lại kho' : 'Xác nhận giao trả', `giaoTra('${p.ma}')`, 'btn-primary'));
     return ra;
   }
   const tiepNhan = (ma) => xong(C.tiepNhan(ma, { tinhTrang: gt('tnTt'), phuKien: gt('tnPk'), henTra: gt('tnHen'), thoaThuan: gt('tnTht') }, nguoi()), ma, 'Đã tiếp nhận thiết bị.');
@@ -125,7 +126,7 @@
   const kiemDinh = (ma) => xong(C.kiemDinh(ma, { dat: gt('kdDat'), ketQua: gt('kdNd'), chiPhi: gt('kdCp'), serialMoi: gt('kdSr') }, nguoi()), ma, 'Đã lưu kiểm định.');
   const guiVe = (ma) => xong(C.guiVe(ma, nguoi()), ma, 'Đã gửi lại kho cấp 1.');
   const nhanVe = (ma) => xong(C.nhanVe(ma, nguoi()), ma, 'Đã nhận lại thiết bị.');
-  const giaoTra = (ma) => xong(C.giaoTra(ma, { nguoiNhan: gt('gtNguoi') }, nguoi()), ma, 'Đã đóng phiếu.');
+  const giaoTra = (ma) => xong(C.giaoTra(ma, { nguoiNhan: gt('gtNguoi'), phiVc: gt('gtPhiVc') }, nguoi()), ma, 'Đã đóng phiếu.');
 
   // SCR-KHO10-05
   function phanDoi(p, toi) {
@@ -146,7 +147,7 @@
       return ra + khoi('Chọn thiết bị thay thế', `<div class="kg-goi">Khả dụng cùng mẫu: ${so(K.khaDung(K.dongTon(p.kho, s.sku, C.mdThay(s))))}.</div>` + luoi([o('Mặt hàng', `<select id="dtSku" onchange="KhoSCGD.doiSku('${p.ma}')">${luaChon(skus.map((k) => [k, `${(K.sku(k) || {}).name}${k === s.sku ? ' (cùng mẫu)' : ''}`]), s.sku)}</select>`, true), o('Chiếc thay thế', `<select id="dtMa">${luaChon(con.map((m) => [m.ma, `${m.ma} ${m.serial}`]), '', 'Chọn')}</select>`)]) + '<label class="kg-chon" style="margin-top:8px;"><input type="checkbox" id="dtDy"><span>Đổi mẫu khác: người báo đã đồng ý.</span></label>' + trangThaiMau(s) + `<div style="margin-top:8px;">${nut('Xin Người duyệt đồng ý đổi mẫu', `xinMau('${p.ma}')`)}</div>`, nut('Giữ thiết bị', `giuTt('${p.ma}')`, 'btn-primary'));
     }
     if (!b.thu) return ra + khoi('Nhận thiết bị lỗi', s.maHang ? luoi([nhap('dtThu', 'Quét mã thiết bị lỗi', true, `placeholder="${s.maHang}"`)]) : '<div class="kg-goi">Đếm đủ số lượng lỗi trước khi nhận.</div>', nut('Nhận và cách ly', `thuMay('${p.ma}')`, 'btn-primary'));
-    if (!b.xuat) return ra + khoi('Xuất thiết bị thay thế', `<div class="kg-goi">${s.chuLoai === 'taiSan' ? 'Tồn giảm khi người nhận xác nhận.' : 'Ghi sổ phiếu xuất thay thế.'}</div>`, nut('Xuất thiết bị thay thế', `xuatThay('${p.ma}')`, 'btn-primary'));
+    if (!b.xuat) return ra + khoi('Xuất thiết bị thay thế', `<div class="kg-goi">${s.chuLoai === 'taiSan' ? 'Tồn giảm khi người nhận xác nhận.' : 'Ghi sổ phiếu xuất thay thế.'}</div>` + luoi([nhap('dtPhiVc', 'Phí vận chuyển', false, 'type="number" min="0" value="0"')]), nut('Xuất thiết bị thay thế', `xuatThay('${p.ma}')`, 'btn-primary'));
     if (!b.nhanMoi) return ra + khoi('Người nhận xác nhận', s.chuLoai === 'taiSan' ? `<div class="kg-goi">${esc(s.nguoiGiu)} xác nhận đã nhận thiết bị.</div>` : luoi([nhap('dtNguoi', 'Người nhận', true)]), nut('Xác nhận đã nhận', `xacNhanDoi('${p.ma}')`, 'btn-primary'));
     return ra;
   }
@@ -161,7 +162,7 @@
     return `<div class="card"><div class="card-header"><h3 class="card-title">Đề nghị đổi mẫu thiết bị chờ bạn đồng ý</h3></div><div class="table-wrap"><table class="data-table"><thead><tr><th>Phiếu sự cố</th><th>Thiết bị hiện tại</th><th>Đổi sang</th><th></th></tr></thead><tbody>${ds.map((p) => `<tr><td class="kg-ma">${p.ma}</td><td>${esc(p.dong[0].ten)}</td><td>${esc((K.sku(p.sc.dongYMau.sku) || {}).name)}</td><td><button type="button" class="btn btn-sm" onclick="KhoSCGD.moSc('${p.ma}')">Mở phiếu</button></td></tr>`).join('')}</tbody></table></div></div>`;
   }
   const thuMay = (ma) => xong(C.thuMayLoi(ma, { ma: gt('dtThu') }, nguoi()), ma, 'Đã nhận thiết bị lỗi vào khu cách ly.');
-  const xuatThay = (ma) => xong(C.xuatThay(ma, nguoi()), ma, 'Đã xuất thiết bị thay thế.');
+  const xuatThay = (ma) => xong(C.xuatThay(ma, nguoi(), { phiVc: gt('dtPhiVc') }), ma, 'Đã xuất thiết bị thay thế.');
   const xacNhanDoi = (ma) => xong(C.xacNhanDoi(ma, { nguoiNhan: gt('dtNguoi') }, nguoi()), ma, 'Đã đóng phiếu.');
 
   function moSc(ma) {
@@ -170,11 +171,14 @@
     const nutDs = [];
     if (K.coTheHuy(p).ok && K.duocHuy(p, toi).ok) nutDs.push(`<button type="button" class="btn btn-danger" onclick="KhoSCGD.huy('${ma}')">Hủy phiếu</button>`);
     if (p.nguoiLap === toi && p.trangThai === 'Nháp') { const id = Object.keys(MAN).find((k) => el('nx-' + k)); nutDs.push(nut('Sửa', `formTao('${id || ''}','${ma}')`), nut('Gửi phiếu', `guiLai('${ma}')`, 'btn-primary')); }
+    nutDs.push(...G.nutSao(p));
+    if (p.saoTu) nutDs.unshift(`<span class="kg-goi">Sao chép từ ${lkPhieu(p.saoTu)}</span>`);
     if (p.nguoiLap === toi && p.trangThai === 'Từ chối') nutDs.push(nut('Mở lại để sửa', `moLai('${ma}')`, 'btn-primary'));
     if ((K.kho(p.kho) || {}).cap === 1 && ['Chờ duyệt', 'Đã duyệt'].includes(p.trangThai) && C.laKho(toi, p.kho)) nutDs.push(nut('Chuyển lên cấp 0', `chuyen('${ma}')`));
     if (p.trangThai === 'Đang thực hiện' && C.laDuyet(toi) && s.phuongAn === 'sua') nutDs.push(nut('Chọn lại phương án', `formLai('${ma}')`));
     const thuPhi = s.phi && p.trangThai !== 'Đã hủy' && s.phi.dongY !== true && (toi === p.nguoiLap || C.laKho(toi, p.kho));
     let than = (p.trangThai === 'Từ chối' ? `<div class="kg-loi"><b>Lý do từ chối:</b> ${esc(p.lyDoTuChoi || '')}</div>` : '')
+      + (p.luuY ? `<div class="kg-bao">${esc(p.luuY)}</div>` : '')
       + kv([['Loại phiếu', s.loai], ['Cấp gửi', s.capGui], ['Người báo', `${esc(K.ten(p.nguoiLap))}, ${ngayGio(p.ngayLap)}`], ['Kho xử lý', esc(K.tenKho(p.kho))], ['Người liên hệ', esc(s.lienHe)], ['Phương án', paTen(p)], ['Mô tả', esc(s.moTa), true], s.anh && ['Ảnh, video', esc(s.anh), true]])
       + muc('Thiết bị') + theTb({ ten: p.dong[0].ten, serial: s.serial, chu: s.chu, chuLoai: s.chuLoai, goc: s.goc, nguoiGiu: s.nguoiGiu, baoHanh: s.baoHanh, lichSu: C.ds().filter((x) => x.ma !== ma && s.maHang && x.sc.maHang === s.maHang) })
       + (s.maHang ? `<div class="kg-goi">Mã <span class="kg-ma">${esc(s.maHang)}</span>${s.maCu ? `, thay cho <span class="kg-ma">${esc(s.maCu)}</span>` : ''}</div>` : '')
@@ -187,6 +191,8 @@
       else if (s.phuongAn === 'doi') than += phanDoi(p, toi);
       else than += muc(C.PA[s.phuongAn]) + `<div class="kg-bao">${p.trangThai === 'Hoàn tất' ? `Đã đóng theo ${esc(s.buoc.hoan || s.buoc.bienBan || '-')}.` : s.phuongAn === 'tra' ? `Lập phiếu nhập hoàn ${s.goc ? `từ phiếu xuất ${esc(s.goc)}` : 'từ phiếu xuất của khách'}, trả đúng ${s.maHang ? `mã ${esc(s.maHang)}` : 'số lượng trên phiếu này'}. Ghi sổ xong thì phiếu sự cố tự đóng.` : 'Lập biên bản ở màn Biên bản mất, hỏng hẳn. Biên bản được duyệt thì phiếu sự cố tự đóng.'}</div>`;
     }
+    const cp = s.chiPhiBh;
+    if (cp && (C.laKho(toi, p.kho) || K.xemGiaVon(toi))) than += muc('Chi phí bảo hành') + `<div class="kg-goi">Phí sửa ${tien(cp.sua)}. Vận chuyển ${tien(cp.vanChuyen)}.${K.xemGiaVon(toi) ? ` Thiết bị thay thế ${tien(cp.thayThe)}. <b>Tổng ${tien(cp.tong)}</b>.` : ''} Đã gửi Kế toán.</div>`;
     than += muc('Dòng thời gian') + `<ul class="kg-dong">${p.lichSu.slice().reverse().map((h) => `<li><b>${esc(h.hanhDong)}</b> <span class="phu">- ${esc(h.nguoi)}, ${ngayGio(h.luc)}</span>${h.yKien ? `<div class="phu">${esc(h.yKien)}</div>` : ''}</li>`).join('')}</ul>`;
     G.mo({ ben: true, tieuDe: `${p.ma} - Phiếu sự cố`, phu: `${tt(p.trangThai)} ${ttBh(s.baoHanh)}`, than, chan: nutDs.join('') });
   }
@@ -206,5 +212,6 @@
 
   const moCu = G.moThay; G.moThay = (ma) => { const p = K.phieu(ma); if (p && p.sc) { moSc(ma); return true; } return moCu ? moCu(ma) : false; };
 
+  G.themSao(['ycSuCo'], (ma) => formTao('', '', ma));
   global.KhoSCGD = { man, formTao, baoMa, doiGoc, xemTb, gui, moSc, luuKt, duyet, tuChoi, tiepNhan, guiHang, kiemDinh, giaoTra, guiVe, nhanVe, doiSku, giuTt, xinMau, dongYMau, theDoiMau, thuMay, xuatThay, xacNhanDoi, huy, guiLai, moLai, nhan, chuyen, phi, datPhi, formLai, lai };
 })(window);

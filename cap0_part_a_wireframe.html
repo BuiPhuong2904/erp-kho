@@ -1301,7 +1301,7 @@
     <div class="main-area">
       <header class="topbar">
         <div class="topbar-left">
-          <span class="role-pill">Thủ kho cấp 0 - Nguyễn Thị Lan</span>
+          <span class="role-pill" id="vaiCap0">Thủ kho cấp 0 - Nguyễn Thị Lan</span>
           <span class="muted small">3 quỹ: <strong>Hàng bán / Quà tặng / Tài sản nội bộ</strong> + Sổ số <strong>Quyền lợi số</strong></span>
         </div>
       </header>
@@ -1702,7 +1702,7 @@
         s6: renderScreen6
       };
       renderSidebar();
-      el.innerHTML = KhoGD.thanhCap0(state.screen, SCREENS.map((s) => s.id), './cap0_part_b_wireframe.html') + (map[state.screen] || renderScreen1)();
+      el.innerHTML = KhoGD.thanhCap0(state.screen, SCREENS.map((s) => s.id), './cap0_part_b_wireframe.html') + (KhoGD.duocCap0(state.screen) ? (map[state.screen] || renderScreen1)() : KhoGD.chanCap0());
       enhanceCompactBanners();
     }
 
@@ -1721,9 +1721,10 @@
     }
 
     // Init
-    KhoGD.caiDat({ nguoi: () => 'NV-0011', lamMoi: () => renderCurrent() });
+    KhoGD.caiDat({ nguoi: () => KhoGD.nguoiCap0(), lamMoi: () => renderCurrent() });
+    if (KhoGD.nguoiCap0() === 'NV-0021') document.getElementById('vaiCap0').textContent = 'Hành chính - Lê Thu Hà';
     KhoTSGD.moNhap = () => goScreen('s3');
-    KhoNXGD.caiDat({ nguoi: () => 'NV-0011', sauTab: () => renderSidebar(), hop: () => state.viewMode !== 'normal' ? renderStateBox(state.viewMode, 'dữ liệu') : '', trang: { idNhap: 's3', nhap: () => goScreen('s3'), banGiao: () => { location.href = './cap0_part_b_wireframe.html#s8'; } } });
+    KhoNXGD.caiDat({ nguoi: () => KhoGD.nguoiCap0(), sauTab: () => renderSidebar(), hop: () => state.viewMode !== 'normal' ? renderStateBox(state.viewMode, 'dữ liệu') : '', trang: { idNhap: 's3', nhap: () => goScreen('s3'), banGiao: () => { location.href = './cap0_part_b_wireframe.html#s8'; } } });
     const VALID_SCREENS = SCREENS.map(s => s.id);
     state.screen = resolveScreenFromUrl(VALID_SCREENS, 's1');
     window.addEventListener('hashchange', () => {
