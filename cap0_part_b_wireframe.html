@@ -1453,7 +1453,7 @@
         return n > 0 ? { count: n, cls: 'b-alert-indigo', title: `${n} phiếu chuyển đổi chưa ghi sổ` } : null;
       }
       if (id === 's11') {
-        const n = KhoChung.doc().phieu.filter(p => !KhoChung.laYeuCau(p) && p.kho === KhoChung.KHO0 && ['Chờ duyệt', 'Đã xác nhận', 'Từ chối'].includes(p.trangThai)).length;
+        const n = KhoChung.doc().phieu.filter(p => !KhoChung.laYeuCau(p) && p.kho === KhoChung.KHO0 && ['Chờ duyệt', 'Đã xác nhận', 'Từ chối'].includes(p.trangThai) && (!KhoChung.chiNoiBo(KhoGD.nguoiCap0()) || KhoChung.laNoiBo(p))).length;
         return n > 0 ? { count: n, cls: 'b-alert-amber', title: `${n} phiếu chờ duyệt hoặc bị từ chối` } : null;
       }
       return null;
@@ -1629,7 +1629,7 @@
     // =====================================================================
     function renderScreen11() {
       const f = state.s11;
-      const phieu = KhoChung.doc().phieu.filter(p => !KhoChung.laYeuCau(p) && p.kho === KhoChung.KHO0);
+      const phieu = KhoChung.doc().phieu.filter(p => !KhoChung.laYeuCau(p) && p.kho === KhoChung.KHO0 && (!KhoChung.chiNoiBo(KhoGD.nguoiCap0()) || KhoChung.laNoiBo(p)));
       const dem = (...ds) => phieu.filter(p => ds.includes(p.trangThai)).length;
       const nut = (id, ten) => `<button class="tab-btn ${f.tab===id?'active':''}" onclick="state.s11.tab='${id}';renderCurrent();">${ten}</button>`;
       return `

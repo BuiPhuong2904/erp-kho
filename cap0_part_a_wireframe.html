@@ -1458,7 +1458,7 @@
         return n > 0 ? { count: n, cls: 'b-alert-amber', title: `${n} dòng hàng dưới mức tối thiểu hoặc báo hết` } : null;
       }
       if (id === 's2') {
-        const n = KhoChung.doc().maVach.filter(m => m.kho === KhoChung.KHO0 && m.trangThai === 'Cách ly').length;
+        const n = KhoChung.doc().maVach.filter(m => m.kho === KhoChung.KHO0 && m.trangThai === 'Cách ly' && (!KhoChung.chiNoiBo(KhoGD.nguoiCap0()) || m.mucDich === 'internal')).length;
         return n > 0 ? { count: n, cls: 'b-alert-amber', title: `${n} mã đang cách ly` } : null;
       }
       if (id === 's3') {

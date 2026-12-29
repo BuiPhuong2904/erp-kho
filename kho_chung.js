@@ -97,7 +97,7 @@
 
   const BO_QUYEN = {
     'Thủ kho': { thaoTac: ['xem', 'lap', 'xacNhan', 'dao'], nghiepVu: ['maTem'].concat(NV_KHO), mucDich: ['sale', 'gift', 'internal'] },
-    'Hành chính': { thaoTac: ['xem', 'lap', 'xacNhan', 'dao'], nghiepVu: ['maTem', 'taiSan', 'suCo', 'kiemKe'], mucDich: ['internal'] },
+    'Hành chính': { thaoTac: ['xem', 'lap', 'xacNhan', 'dao'], nghiepVu: ['maTem', 'nhap', 'taiSan', 'suCo', 'kiemKe'], mucDich: ['internal'] },
     'Sale': { thaoTac: ['xem', 'lap'], nghiepVu: ['xuatBan', 'qua', 'suCo'], mucDich: ['sale', 'gift'], chiCuaMinh: true },
     'Nhân viên': { thaoTac: ['xem', 'lap'], nghiepVu: ['taiSan', 'suCo'], mucDich: ['internal'], chiCuaMinh: true },
     'Người duyệt': { thaoTac: ['xem', 'duyet'], nghiepVu: NV_KHO.slice(), mucDich: ['sale', 'gift', 'internal'] },
@@ -105,6 +105,10 @@
     'Kế toán': { thaoTac: ['xem'], nghiepVu: NV_KHO.slice(), mucDich: ['sale', 'gift', 'internal'] },
     'Quản trị': { thaoTac: ['xem', 'cauHinh'], nghiepVu: ['danhMuc', 'cauHinh'], mucDich: [] }
   };
+
+  // Người chỉ có vai Hành chính thì chỉ thấy hàng internal (BRD-KHO-11, BRD-KHO-12)
+  const chiNoiBo = (ma) => { const v = (nguoi(ma) || {}).vaiTro || []; return v.length > 0 && v.every((x) => x === 'Hành chính'); };
+  const laNoiBo = (p) => ((p.dong || []).length ? p.dong.every((d) => (d.mucDich || p.mucDich) === 'internal') : p.mucDich === 'internal');
 
   // ---------- Dữ liệu mẫu ----------
   function taoMau() {
@@ -1153,7 +1157,7 @@
     nguoiDuyetThay, doiNguoiDuyet, duocDuyetNhieu, duyetNhieu,
     KEY, KHO0, KHO_MB, MUC_DICH, NGUONG_GOC, TT_PHIEU, TT_YEU_CAU, LY_DO_IN_LAI, BAN_CHAT, THEO_DOI, CACH_DUYET, LOAI_PHIEU, THAO_TAC, NGHIEP_VU, NV_CUA_LOAI, BO_QUYEN, TEN_DM,
     doc, luu, datLai, so, tien, ngayGio, chuan, boDau,
-    nguoi, ten, kho, tenKho, sku, phieu, tenLoai, laYeuCau, ghiNhatKy,
+    nguoi, ten, kho, tenKho, sku, phieu, tenLoai, laYeuCau, ghiNhatKy, chiNoiBo, laNoiBo,
     kiemQuyen, luuNguoiDung, batQuyenKho,
     luuCauHinhDuyet, guiDuyet, buocDuyet, nguoiDuyetHienTai, duocDuyet, duyetPhieu, tuChoi, moLai, ghiSo, kiemTraGhiSo,
     coTheHuy, duocHuy, huy, dieuKienDao, lapDao, lapDieuChinh, lienKet, phieuSua, taoPhieu, gioCho, quaHan, huongDong, riengGoc, laCachLy: (t) => CACH_LY.includes(t),

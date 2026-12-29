@@ -276,7 +276,7 @@
 
   // =================== SCR-KHO12-05: DASHBOARD ===================
   const DB_VAI = { thuKho: 'Thủ kho', hanhChinh: 'Hành chính', daiLy: 'Đại lý', quanLy: 'Quản lý', keToan: 'Kế toán' };
-  const vaiXem = () => (cd.vai === 'cap1' ? ['daiLy'] : cd.vai === 'duyet' ? ['quanLy', 'keToan'] : ['thuKho', 'hanhChinh']);
+  const vaiXem = () => (cd.vai === 'cap1' ? ['daiLy'] : cd.vai === 'duyet' ? ['quanLy', 'keToan'] : K.chiNoiBo(nguoi()) ? ['hanhChinh'] : ['thuKho', 'hanhChinh']);
   function chiSo(vai, kho) {
     const viec = D.viecCuaNguoi(kho, nguoi()); const ton = (kho ? [kho] : dsKho().map((k) => k[0])).flatMap((k) => N.dsTon(k));
     const P = K.doc().phieu.filter((p) => !kho || p.kho === kho); const ts = T.ts().giu.filter((c) => c.sl > 0 && (!kho || c.kho === kho));
@@ -308,17 +308,19 @@
 
   // =================== SCR-KHO12-06: BÁO CÁO ===================
   const NHOM_BC = ['Tổng quan', 'Hàng bán', 'Quà vật lý', 'Quà số', 'Tài sản', 'Nhân viên, phòng ban', 'Điều chuyển', 'Chuyển đổi', 'Barcode', 'Kiểm kê', 'Hiệu suất', 'Kiểm soát'];
+  const nhomBc = () => (K.chiNoiBo(nguoi()) ? ['Tổng quan', 'Tài sản', 'Nhân viên, phòng ban', 'Barcode', 'Kiểm kê', 'Hiệu suất', 'Kiểm soát'] : NHOM_BC);
   function duLieuBc(f) {
+    const nb = K.chiNoiBo(nguoi());
     const kho = cd.vai === 'cap1' ? cd.kho : f.kho || ''; const gia = xemGia();
     const khos = kho ? [kho] : dsKho().map((k) => k[0]);
     const trong = (iso) => !f.ky || String(iso).slice(0, 7) === f.ky;
-    const P = K.doc().phieu.filter((p) => (!kho || p.kho === kho) && trong(p.ngayLap) && (!f.sku || (p.dong || []).some((d) => d.sku === f.sku)));
-    const ton = khos.flatMap((k) => N.dsTon(k)).filter((r) => !f.sku || r.sku === f.sku);
+    const P = K.doc().phieu.filter((p) => (!kho || p.kho === kho) && (!nb || K.laNoiBo(p)) && trong(p.ngayLap) && (!f.sku || (p.dong || []).some((d) => d.sku === f.sku)));
+    const ton = khos.flatMap((k) => N.dsTon(k)).filter((r) => (!f.sku || r.sku === f.sku) && (!nb || r.mucDich === 'internal'));
     const bangPhieu = (ds) => ({ dau: ['Mã', 'Loại', 'Nội dung', 'Kho', 'Trạng thái'].concat(gia ? ['Giá trị'] : []), dong: ds.map((p) => [p.ma, K.tenLoai(p.loai), p.noiDung, K.tenKho(p.kho), p.trangThai].concat(gia ? [tien(p.giaTri)] : [])) });
     const bangTon = (md) => { const ds = ton.filter((r) => r.mucDich === md); return { dau: ['Kho', 'SKU', 'Mặt hàng', 'Chủ sở hữu', 'Nhập', 'Xuất', 'Tồn', 'Giữ', 'Khả dụng', md === 'sale' ? 'Chưa xuất bán' : 'Chưa xuất'].concat(gia ? ['Giá vốn', 'Giá trị tồn'] : []), dong: ds.map((r) => { const ps = N.phatSinh(r.kho).filter((x) => x.sku === r.sku && x.mucDich === md && x.chu === r.chu); const trongKy = ps.filter((x) => trong(x.luc)); const c = (ds_) => ds_.reduce((s, x) => s + x.sl, 0); const soCham = N.chinhSach().ngayCham; const cuoi = ps.find((x) => x.sl < 0 && (md !== 'sale' || x.kieu === 'xuatBan')); const tuoi = cuoi ? D.soNgay(cuoi.luc) : null; return [K.tenKho(r.kho), r.sku, r.ten, r.chu, c(trongKy.filter((x) => x.sl > 0)), -c(trongKy.filter((x) => x.sl < 0)), r.ton, r.giu, r.khaDung, tuoi == null ? 'Chưa xuất lần nào' : tuoi < 30 ? 'Dưới 30 ngày' : tuoi < 90 ? '30 đến dưới 90' : tuoi < 180 ? '90 đến dưới 180' : 'Từ 180 ngày'].concat(gia ? [tien(r.giaVon), tien(r.ton * r.giaVon)] : []); }) }; };
     const loai = (...ds) => bangPhieu(P.filter((p) => ds.includes(p.loai)));
-    switch (f.nhom || NHOM_BC[0]) {
-      case 'Tổng quan': return { dau: ['Chỉ số', 'Giá trị'], dong: Object.entries(K.MUC_DICH).map(([k, t]) => [`Tồn ${K.chuan(t)}`, so(ton.filter((r) => r.mucDich === k).reduce((s, r) => s + r.ton, 0))]).concat([['Cảnh báo đang mở', so(D.dsCanhBao(kho).length)], ['Công việc chờ', so(D.dsViec(kho).length)]]) };
+    switch (nhomBc().includes(f.nhom) ? f.nhom : NHOM_BC[0]) {
+      case 'Tổng quan': return { dau: ['Chỉ số', 'Giá trị'], dong: Object.entries(K.MUC_DICH).filter(([k]) => !nb || k === 'internal').map(([k, t]) => [`Tồn ${K.chuan(t)}`, so(ton.filter((r) => r.mucDich === k).reduce((s, r) => s + r.ton, 0))]).concat(nb ? [['Công việc chờ', so(D.viecCuaNguoi(kho, nguoi()).length)]] : [['Cảnh báo đang mở', so(D.dsCanhBao(kho).length)], ['Công việc chờ', so(D.dsViec(kho).length)]]) };
       case 'Hàng bán': return bangTon('sale');
       case 'Quà vật lý': return bangTon('gift');
       case 'Quà số': return { dau: ['Mã', 'Gói', 'Số lượng', 'Người nhận', 'Trạng thái'], dong: N.nx().quyen.filter((q) => !kho || q.kho === kho).map((q) => [q.ma, ten(q.sku), q.sl, q.nguoiNhan, q.tt]) };
@@ -326,7 +328,7 @@
       case 'Nhân viên, phòng ban': return { dau: ['Người giữ', 'Đơn vị', 'Mã', 'Tài sản', 'Số lượng', 'Hạn trả', 'Tình trạng'], dong: T.ts().giu.filter((c) => c.sl > 0 && (!kho || c.kho === kho)).map((c) => [c.ten, c.donVi || '-', c.ma || '-', ten(c.sku), c.sl, c.han ? T.dmy(c.han) : '-', c.han && c.han < T.homNay() ? 'Quá hạn trả' : 'Đang giữ']) };
       case 'Điều chuyển': return loai('ycCapHang', 'ycTraHang', 'xuatDieuChuyen', 'nhanDieuChuyen', 'xlNgoaiLe');
       case 'Chuyển đổi': return loai('chuyenMucDich');
-      case 'Barcode': return { dau: ['Mã', 'Loại', 'SKU', 'Số lần in', 'Hiệu lực', 'Trạng thái'], dong: K.doc().maVach.filter((m) => (!f.sku || m.sku === f.sku) && (!kho || !m.kho || m.kho === kho)).map((m) => [m.ma, m.loai, m.sku, m.soLanIn || 0, m.hieuLuc, m.trangThai || '-']) };
+      case 'Barcode': return { dau: ['Mã', 'Loại', 'SKU', 'Số lần in', 'Hiệu lực', 'Trạng thái'], dong: K.doc().maVach.filter((m) => (!nb || m.mucDich === 'internal') && (!f.sku || m.sku === f.sku) && (!kho || !m.kho || m.kho === kho)).map((m) => [m.ma, m.loai, m.sku, m.soLanIn || 0, m.hieuLuc, m.trangThai || '-']) };
       case 'Kiểm kê': return loai('bbKiemKe', 'dieuChinhKiemKe');
       case 'Hiệu suất': { const da = P.filter((p) => p.guiLuc && p.duyet.length); return { dau: ['Mã', 'Loại', 'Số giờ đến duyệt cuối', 'Quá hạn duyệt'], dong: da.map((p) => { const g = Math.round((new Date(p.duyet[p.duyet.length - 1].luc) - new Date(p.guiLuc)) / 3600000); return [p.ma, K.tenLoai(p.loai), g, g > ((p.chinhSach || {}).han || 2) * 24 ? 'Có' : 'Không']; }) }; }
       default: return bangPhieu(P.filter((p) => (p.loiGhiSo || []).length || p.loiDongBo));
@@ -347,9 +349,9 @@
   }
   function baoCao() {
     const f = S[id('bc')]; const b = duLieuBc(f);
-    return dauTrang('Báo cáo', `Mười hai nhóm. ${xemGia() ? '' : 'Bạn không có quyền xem giá nên cột giá được ẩn.'}`, nut('Xuất file', 'KhoTDGD.xuatBc()'))
-      + `<div class="card">${loc([chon('bc', 'Nhóm báo cáo', 'nhom', NHOM_BC), o('Kỳ', `<input type="month" value="${esc(f.ky || '')}" onchange="KhoNXGD.datVe('${id('bc')}','ky',this.value)">`), cd.vai === 'cap1' ? '' : chon('bc', 'Kho', 'kho', dsKho(), 'Tất cả'), chon('bc', 'SKU', 'sku', K.doc().skus.map((s) => [s.sku, s.name]), 'Tất cả')])}</div>`
-      + (f.nhom === 'Hàng bán' ? bangDon(f) : '')
+    return dauTrang('Báo cáo', `${K.chiNoiBo(nguoi()) ? 'Chỉ số liệu tài sản nội bộ.' : 'Mười hai nhóm.'} ${xemGia() ? '' : 'Bạn không có quyền xem giá nên cột giá được ẩn.'}`, nut('Xuất file', 'KhoTDGD.xuatBc()'))
+      + `<div class="card">${loc([chon('bc', 'Nhóm báo cáo', 'nhom', nhomBc()), o('Kỳ', `<input type="month" value="${esc(f.ky || '')}" onchange="KhoNXGD.datVe('${id('bc')}','ky',this.value)">`), cd.vai === 'cap1' ? '' : chon('bc', 'Kho', 'kho', dsKho(), 'Tất cả'), chon('bc', 'SKU', 'sku', K.doc().skus.map((s) => [s.sku, s.name]), 'Tất cả')])}</div>`
+      + (f.nhom === 'Hàng bán' && !K.chiNoiBo(nguoi()) ? bangDon(f) : '')
       + the(b.dau, b.dong.map((r) => `<tr>${r.map((x) => `<td>${esc(typeof x === 'number' ? so(x) : x)}</td>`).join('')}</tr>`), 'Không có số liệu theo bộ lọc này.');
   }
   function xuatBc() {

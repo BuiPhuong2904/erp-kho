@@ -148,7 +148,7 @@
     // ----- Chính sách nghiệp vụ -----
     function manChinhSach() {
       const c = KhoNX.chinhSach(); const so_ = (id, v, them) => `<input id="${id}" type="number" min="0" ${them || ''} value="${v}">`;
-      return dauTrang('Chính sách nghiệp vụ', 'Để 0 là không giới hạn. Thay đổi áp dụng cho phiếu lập sau.', '<button class="btn btn-primary" onclick="luuChinhSach()">Lưu chính sách</button>')
+      return dauTrang('Chính sách nghiệp vụ', 'Hạn mức và số ngày được trả để 0 là không giới hạn. Thay đổi áp dụng cho phiếu lập sau.', '<button class="btn btn-primary" onclick="luuChinhSach()">Lưu chính sách</button>')
         + '<div class="card"><div class="card-header"><h3 class="card-title">Trả hàng</h3></div><div class="card-body"><div class="kg-luoi">'
         + o('Số ngày được trả kể từ ngày xuất', so_('csNgay', c.traNgay)) + o('Quà kèm đơn khi trả hàng', '<select id="csQua">' + chonDs(KhoNX.QUA_KEM.map((x) => [x, x]), c.traQua) + '</select>')
         + '<div class="kg-o ca"><label>Nhóm hàng không nhận trả</label><div id="csNhom">' + K.doc().nhomHang.map((n) => `<label class="kg-chon"><input type="checkbox" value="${esc(n.ten)}" ${c.traNhomCam.includes(n.ten) ? 'checked' : ''}><span>${esc(n.ten)}</span></label>`).join('') + '</div></div></div></div></div>'
@@ -156,10 +156,11 @@
         + o('Mỗi đơn hàng, tự duyệt đến (đồng)', so_('csDon', c.hanMucQua, 'step="100000"')) + o('Mỗi người nhận trong tháng (đồng)', so_('csNhan', c.hanMucNguoiNhan, 'step="100000"')) + o('Mỗi chương trình (đồng)', so_('csCt', c.hanMucCt, 'step="100000"'))
         + '</div><div class="kg-goi">Vượt hạn mức người nhận hoặc chương trình thì yêu cầu phải duyệt, kể cả khi còn trong hạn mức đơn.</div></div></div>'
         + '<div class="card"><div class="card-header"><h3 class="card-title">Thuế trong giá vốn</h3></div><div class="card-body"><div class="kg-luoi">' + o('Thuế GTGT đầu vào', '<select id="csThue">' + chonDs([['co', 'Được khấu trừ: giá vốn tính theo đơn giá chưa thuế'], ['khong', 'Không được khấu trừ: giá vốn tính theo đơn giá có thuế']], c.khauTruThue ? 'co' : 'khong') + '</select>') + '</div><div class="kg-goi">Áp dụng cho phiếu nhập ghi sổ sau khi lưu. Giá vốn hàng tồn tính theo bình quân gia quyền di động.</div></div></div>'
+        + '<div class="card"><div class="card-header"><h3 class="card-title">Đơn giữ hàng lâu</h3></div><div class="card-body"><div class="kg-luoi">' + o('Nhắc khi đơn giữ hàng quá số ngày', so_('csGiu', c.nhacGiu, 'step="1"')) + '</div><div class="kg-goi">Từ 1 ngày trở lên. Hệ thống nhắc Sale và quản lý, không tự nhả hàng.</div></div></div>'
         + '<div class="card"><div class="card-header"><h3 class="card-title">Hàng chậm luân chuyển</h3></div><div class="card-body"><div class="kg-luoi">' + o('Không xuất bán trong số ngày', so_('csCham', c.ngayCham)) + '</div></div></div>';
     }
     function luuChinhSach() {
-      const r = KhoNX.luuChinhSach({ traNgay: Number(gt('csNgay')), traQua: gt('csQua'), traNhomCam: Array.from(document.querySelectorAll('#csNhom input:checked')).map((x) => x.value), hanMucQua: Number(gt('csDon')), hanMucNguoiNhan: Number(gt('csNhan')), hanMucCt: Number(gt('csCt')), ngayCham: Number(gt('csCham')), khauTruThue: gt('csThue') === 'co' }, NGUOI());
+      const r = KhoNX.luuChinhSach({ traNgay: Number(gt('csNgay')), traQua: gt('csQua'), traNhomCam: Array.from(document.querySelectorAll('#csNhom input:checked')).map((x) => x.value), hanMucQua: Number(gt('csDon')), hanMucNguoiNhan: Number(gt('csNhan')), hanMucCt: Number(gt('csCt')), ngayCham: Number(gt('csCham')), nhacGiu: Number(gt('csGiu')), khauTruThue: gt('csThue') === 'co' }, NGUOI());
       if (!r.ok) { showToast(r.loi[0], 'error'); return; } ve(); showToast('Đã lưu chính sách.', 'success');
     }
 

@@ -133,6 +133,7 @@
       if (kieu === 'xong' && !(p.duyet.concat(p.duyetCu || []).some((d) => d.nguoi === n.ma) || p.lichSu.some((h) => h.hanhDong === 'Từ chối' && h.nguoi === n.ten))) return false;
       if (kieu === 'ghiSo' && p.trangThai !== 'Đã ghi sổ') return false;
       if (kieu === 'kho' && K.laYeuCau(p)) return false;
+      if (K.chiNoiBo(n.ma) && !K.laNoiBo(p)) return false;
       if (n.kho.length && !n.kho.includes(p.kho)) return false;
       if (kieu === 'cho' && f.cuaToi && !K.duocDuyet(p, n.ma).ok) return false;
       if (q && !K.boDau([p.ma, K.ten(p.nguoiLap), p.noiDung, p.nguon, p.dich, p.goc, p.dong.map((d) => d.sku + ' ' + d.ten).join(' ')].join(' ')).includes(q)) return false;
@@ -509,7 +510,7 @@
   // Kho cấp 0 có hai người thao tác: Thủ kho và Hành chính. Hành chính chỉ làm tài sản, sự cố, kiểm kê
   const KHOA_VAI_CAP0 = 'ERP_KHO_VAI_CAP0';
   const VAI_CAP0 = ['NV-0011', 'NV-0021'];
-  const MAN_HANH_CHINH = ['td_viec', 'td_cb', 'td_nhanh', 's2', 's7', 'td_bh', 'td_mat', 's8', 's9'];
+  const MAN_HANH_CHINH = ['td_viec', 'td_cb', 'td_nhanh', 's1', 's2', 's3', 's11', 'td_bc', 'td_dash', 's7', 'td_bh', 'td_mat', 's8', 's9'];
   const nguoiCap0 = () => { try { const m = global.localStorage.getItem(KHOA_VAI_CAP0); return VAI_CAP0.includes(m) ? m : VAI_CAP0[0]; } catch (_e) { return VAI_CAP0[0]; } };
   const duocCap0 = (man) => nguoiCap0() === VAI_CAP0[0] || MAN_HANH_CHINH.includes(man);
   function doiVaiCap0(ma) {
@@ -521,7 +522,7 @@
   function thanhCap0(man, manCoSan, trangKia) {
     const vai = `<div style="display:flex;justify-content:flex-end;margin-bottom:8px;">${chonVai(VAI_CAP0, nguoiCap0(), 'KhoGD.doiVaiCap0')}</div>`;
     const n = nhomGop(man); if (!n || man === 's6' || !duocCap0(man)) return vai; // s6 đã có sẵn tab ký gửi
-    return vai + thanhTab(n.map(([id, title]) => ({ title, active: id === man, href: manCoSan.includes(id) ? '' : `${trangKia}#${id}`, onclick: `goScreen('${id}')` })));
+    return vai + thanhTab(n.filter(([id]) => duocCap0(id)).map(([id, title]) => ({ title, active: id === man, href: manCoSan.includes(id) ? '' : `${trangKia}#${id}`, onclick: `goScreen('${id}')` })));
   }
 
   // Menu Kho cấp 0, dùng chung cho hai trang; gom theo việc người dùng làm

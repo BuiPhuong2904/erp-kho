@@ -547,6 +547,7 @@
       if (g) kiemTraHang(o, g).forEach((x) => them(x, 0, 'Điều kiện trả hàng'));
       if (g) { const con = dongHoan(o.goc, o.ma); o.dong.forEach((r, i) => { const c = con.find((x) => x.sku === r.sku && x.mucDich === r.mucDich && x.chu === r.chu); if (!nguyenHoac0(r.dat) || !nguyenHoac0(r.khongDat)) them('số lượng phải là số nguyên từ 0.', i + 1, 'Số lượng'); else if (r.dat + r.khongDat > (c ? c.con : 0)) them(`trả ${so(r.dat + r.khongDat)}, phiếu gốc chỉ còn ${so(c ? c.con : 0)} chưa hoàn.`, i + 1, 'Số lượng'); }); }
       const q = K.kiemQuyen(nguoi, { thaoTac: 'lap', nghiepVu: 'nhap', kho: o.kho }); if (!q.ok) them(q.loi[0], 0, 'Quyền');
+      if (K.chiNoiBo(nguoi) && (o.loai === 'nhapQuyen' || o.dong.some((r) => Object.entries(r.pb || {}).some(([k, v]) => k !== 'internal' && Number(v) > 0) || (r.mucDich && r.mucDich !== 'internal')))) them('Hành chính chỉ lập phiếu nhập cho hàng tài sản nội bộ.', 0, 'Quyền');
       return l;
     }
     if (o.loai !== 'nhapMua' && !String(o.ncc || '').trim()) them(o.loai === 'nhapTang' ? 'Nhập đơn vị tặng.' : 'Chọn nhà cung cấp.', 0, 'Nhà cung cấp');
@@ -586,14 +587,15 @@
   const QUA_KEM = ['Quyết định theo từng phiếu', 'Bắt buộc thu lại quà', 'Khách được giữ quà'];
   function chinhSach() {
     const c = nx().cauHinh;
-    return { traNgay: c.traNgay || 0, traNhomCam: c.traNhomCam || [], traQua: c.traQua || QUA_KEM[0], hanMucQua: c.hanMucQua, hanMucNguoiNhan: c.hanMucNguoiNhan || 0, hanMucCt: c.hanMucCt || 0, ngayCham: c.ngayCham || 90, khauTruThue: c.khauTruThue !== false };
+    return { traNgay: c.traNgay || 0, traNhomCam: c.traNhomCam || [], traQua: c.traQua || QUA_KEM[0], hanMucQua: c.hanMucQua, hanMucNguoiNhan: c.hanMucNguoiNhan || 0, hanMucCt: c.hanMucCt || 0, ngayCham: c.ngayCham || 90, nhacGiu: c.nhacGiu || 7, khauTruThue: c.khauTruThue !== false };
   }
   function luuChinhSach(o, nguoi) {
     if (!((K.nguoi(nguoi) || {}).vaiTro || []).includes('Quản trị')) return loi('Chỉ Quản trị đổi được chính sách.');
     if (['traNgay', 'hanMucQua', 'hanMucNguoiNhan', 'hanMucCt'].some((k) => !(o[k] >= 0))) return loi('Số ngày và hạn mức phải từ 0 trở lên.');
     if (!(Number.isInteger(o.ngayCham) && o.ngayCham > 0)) return loi('Số ngày chậm luân chuyển phải từ 1.');
+    if (!(Number.isInteger(o.nhacGiu) && o.nhacGiu > 0)) return loi('Số ngày nhắc đơn giữ hàng phải từ 1.');
     const truoc = JSON.stringify(chinhSach()); Object.assign(nx().cauHinh, o);
-    K.ghiNhatKy(nguoi, 'Đổi chính sách nghiệp vụ', 'Giá vốn, trả hàng, hạn mức quà, chậm luân chuyển', truoc, JSON.stringify(chinhSach())); K.luu(); return { ok: true };
+    K.ghiNhatKy(nguoi, 'Đổi chính sách nghiệp vụ', 'Giá vốn, trả hàng, hạn mức quà, đơn giữ hàng lâu, chậm luân chuyển', truoc, JSON.stringify(chinhSach())); K.luu(); return { ok: true };
   }
   // Điều kiện trả hàng bán. Phiếu sự cố đã duyệt trả thì không xét số ngày và nhóm hàng
   function kiemTraHang(o, g) {
