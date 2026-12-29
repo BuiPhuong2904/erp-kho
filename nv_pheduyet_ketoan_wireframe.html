@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <link rel="icon" href="data:," />
-  <title>ERP CORE — Nhân viên nội bộ, Phê duyệt &amp; Kế toán</title>
+  <link rel="icon" href="./VP%20ERP.png" />
+  <title>ERP CORE - Nhân viên nội bộ, Phê duyệt &amp; Kế toán</title>
   <style>
     :root {
       --bg: #F4F6FB;
@@ -1334,6 +1334,7 @@
       cursor: pointer;
     }
   </style>
+<script src="./kho_mo_phong.js"></script>
 </head>
 <script src="./shared_state.js"></script>
   <script src="./kho_chung.js"></script>
@@ -1356,7 +1357,7 @@
     <!-- Sidebar -->
     <aside class="sidebar">
       <div class="brand">
-        <div class="brand-logo">EC</div>
+        <img class="brand-logo" src="./VP%20ERP.png" alt="VP ERP">
         <div>
           <div class="brand-title">ERP CORE - Kho</div>
           <div class="brand-sub" id="brandSub">Nhân viên nội bộ</div>
@@ -1376,20 +1377,6 @@
           <span class="role-pill" id="topbarRolePill">Nhân viên nội bộ · Lê Hoàng Nam (NV-0102 · IT)</span>
           <span class="badge b-blue" id="topbarScopeBadge">Custody &amp; HRM Sync</span>
         </div>
-        <div class="topbar-controls">
-          <div class="seg-control" title="Chuyển trạng thái hiển thị toàn cục để kiểm thử">
-            <button id="modeNormal" class="active" onclick="setViewMode('normal')">Dữ liệu mẫu</button>
-            <button id="modeEmpty" onclick="setViewMode('empty')">Trống</button>
-            <button id="modeError" class="err" onclick="setViewMode('error')">Lỗi tải</button>
-          </div>
-          <div class="seg-control sm-mode-pill" role="group" aria-label="Chế độ hiển thị nhãn Sitemap">
-            <button type="button" id="btnModeClean" class="active" onclick="toggleSmTags(false)">App gọn</button>
-            <label class="seg-pill-check" id="btnModeCompare" title="Bật hoặc tắt nhãn Kế thừa, Sửa, Mới">
-              <input type="checkbox" id="toggleTags" onchange="toggleSmTags(this.checked)" />
-              <span>So sánh bản cũ</span>
-            </label>
-          </div>
-        </div>
       </header>
 
       <main class="page-content" id="pageContent"></main>
@@ -1407,7 +1394,7 @@
 
   <script>
     /* =====================================================================
-       ERP CORE — ĐỢT 4: NHÂN VIÊN NỘI BỘ & NGƯỜI PHÊ DUYỆT / KẾ TOÁN
+       ERP CORE - ĐỢT 4: NHÂN VIÊN NỘI BỘ & NGƯỜI PHÊ DUYỆT / KẾ TOÁN
        Bám 100% 04_Output/SITEMAP_KHO_TO_BE_CHUAN_DGNL_MASTER.mm (Role 4 & 5)
        Single-file offline interactive wireframe
        ===================================================================== */
@@ -1625,7 +1612,7 @@
       id: 'NV-0005',
       name: 'Trần Văn Minh',
       role: 'Người phê duyệt & Kế toán trưởng',
-      dept: 'Khối Tài chính — Kế toán',
+      dept: 'Khối Tài chính - Kế toán',
       canApproveLevel2: true
     };
 
@@ -1649,13 +1636,13 @@
       // Audit log
       auditLogs: [
         { time: '14/12/2026 09:15', actor: 'Nguyễn Đức Anh (NV-0018)', action: 'Duyệt điều chuyển đi AT-2026-007', detail: 'Kiểm tra thiết bị đầy đủ phụ kiện, chuyển sang PENDING_CONFIRM.' },
-        { time: '13/12/2026 16:40', actor: 'Trần Văn Minh (NV-0005)', action: 'Ghi nhận bút toán WF-08 REC-2026-003', detail: 'Khấu trừ lương quyết toán HRM 3.200.000 ₫ — đồng bộ COMPLETED.' }
+        { time: '13/12/2026 16:40', actor: 'Trần Văn Minh (NV-0005)', action: 'Ghi nhận bút toán WF-08 REC-2026-003', detail: 'Khấu trừ lương quyết toán HRM 3.200.000 ₫ - đồng bộ COMPLETED.' }
       ],
       // Tài sản đang giữ, lấy từ sổ tài sản dùng chung
       get myAssets() { return KhoTSGD.taiSanCuaToi(); },
-      // Cụm 2 — Màn 5: Duyệt tập trung (Maker–Checker)
-      // Cụm 2 — Màn 6 Tab 2: Báo cáo Giá vốn / Chi phí
-      // Cụm 2 — Màn 6 Tab 3: Kỳ kế toán & Đối soát Sổ cái
+      // Cụm 2 - Màn 5: Duyệt tập trung (Maker–Checker)
+      // Cụm 2 - Màn 6 Tab 2: Báo cáo Giá vốn / Chi phí
+      // Cụm 2 - Màn 6 Tab 3: Kỳ kế toán & Đối soát Sổ cái
     };
 
     function getScreenBadge(id) {
@@ -1695,9 +1682,9 @@
     const TD = KhoTDGD.danhSach('duyet');
     const MENU_NV = [
       { group: 'Tài sản của tôi', items: [
-        { id: 'e2', code: '1', label: 'Yêu cầu cấp phát', meta: '', action: "goScreen('e2')", isActive: () => STATE.screen === 'e2' },
-        { id: 'e3', code: '2', label: 'Xác nhận bàn giao và điều chuyển', meta: '', action: "STATE.e3Tab='receive'; goScreen('e3')", isActive: () => STATE.screen === 'e3' && STATE.e3Tab !== 'recall' },
         { id: 'e1', code: '3', label: 'Tài sản đang giữ', meta: '', action: "goScreen('e1')", isActive: () => STATE.screen === 'e1' },
+        { id: 'e3', code: '2', label: 'Xác nhận bàn giao và điều chuyển', meta: '', action: "STATE.e3Tab='receive'; goScreen('e3')", isActive: () => STATE.screen === 'e3' && STATE.e3Tab !== 'recall' },
+        { id: 'e2', code: '1', label: 'Yêu cầu cấp phát', meta: '', action: "goScreen('e2')", isActive: () => STATE.screen === 'e2' },
         { id: 'e3t', code: '4', label: 'Trả tài sản', meta: '', action: "STATE.e3Tab='recall'; goScreen('e3')", isActive: () => STATE.screen === 'e3' && STATE.e3Tab === 'recall' },
         { id: 'e4', code: '5', label: 'Báo sự cố tài sản', meta: '', action: "goScreen('e4')", isActive: () => STATE.screen === 'e4' }
       ] }
@@ -1712,43 +1699,25 @@
         { id: 'a2', code: '4', label: 'Giá vốn, quà tặng và ký gửi', meta: '', action: "goScreen('a2',{a2Tab:'report'})", isActive: () => STATE.screen === 'a2' && STATE.a2Tab === 'report', primary: false },
         { id: 'a2', code: '5', label: 'Đối soát sổ kho', meta: '', action: "goScreen('a2',{a2Tab:'period'})", isActive: () => STATE.screen === 'a2' && STATE.a2Tab === 'period', primary: false }
       ] },
-      { group: 'Theo dõi', items: TD.map((m, i) => ({ id: 'td', code: String(6 + i), label: m.ten, meta: '', action: `goScreen('td',{tdKhoa:'${m.khoa}'})`, isActive: () => STATE.screen === 'td' && STATE.tdKhoa === m.khoa, primary: false })) }
+      { group: 'Theo dõi', items: TD.filter((m) => m.khoa !== 'dash').map((m, i) => ({ id: 'td', code: String(6 + i), label: m.ten, meta: '', action: `goScreen('td',{tdKhoa:'${m.khoa}'})`, isActive: () => STATE.screen === 'td' && (STATE.tdKhoa === m.khoa || (m.khoa === 'bc' && STATE.tdKhoa === 'dash')), primary: false })) }
     ];
+
+    // Màn theo dõi (td) cũng thuộc vai duyệt, không thì menu nhảy sang menu Nhân viên
+    const laManDuyet = () => STATE.screen.startsWith('a') || STATE.screen === 'td';
+    // Màn Kế toán chỉ mở cho Kế toán hoặc người được gán quyền xem giá
+    const chanKeToan = () => { const n = KhoChung.nguoi(STATE.nguoiDuyet); return !!n && !n.giaVon && !n.vaiTro.includes('Kế toán'); };
+    const manKeToan = () => STATE.screen === 'a2' || (STATE.screen === 'td' && STATE.tdKhoa === 'kg');
+    const menuDuyet = () => (chanKeToan() ? MENU_DUYET.filter(g => g.group !== 'Kế toán').map(g => ({ group: g.group, items: g.items.filter(n => !n.action.includes("tdKhoa:'kg'")) })) : MENU_DUYET);
 
     // ---------- Topbar / Sidebar Render ----------
     function renderChrome() {
-      const groupedHtml = (STATE.screen.startsWith('a') ? MENU_DUYET : MENU_NV).map(g => `
-        <div class="sidebar-group-label">${g.group}</div>
-        ${g.items.map(n => {
-          if (n.href) {
-            return `
-            <a class="nav-item nav-ext" href="${n.href}">
-              <span class="nav-code">${n.code}</span>
-              <span class="nav-text">
-                <span class="nav-label">${n.label}</span>
-                <span class="nav-meta">${n.meta}</span>
-              </span>
-              <span class="nav-ext-arrow" title="Mở Danh mục Cấp 0 (${n.href})">↗</span>
-            </a>`;
-          }
-          const badge = n.primary === false ? null : getScreenBadge(n.id);
-          return `
-          <button class="nav-item ${n.isActive() ? 'active' : ''}" onclick="${n.action}">
-            <span class="nav-code">${n.code}</span>
-            <span class="nav-text">
-              <span class="nav-label">${n.label}</span>
-              <span class="nav-meta">${n.meta}</span>
-            </span>
-            ${badge ? `<span class="nav-alert-badge ${badge.cls}" title="${esc(badge.title)}">${badge.count}</span>` : ''}
-          </button>`;
-        }).join('')}
-      `).join('');
-      const elEmp = document.getElementById('sidebarNavEmp');
+      KhoGD.veMenu('sidebarNavEmp', (laManDuyet() ? menuDuyet() : MENU_NV).map(g => ({ group: g.group, items: g.items.map(n => ({
+        title: n.label, href: n.href, active: !n.href && n.isActive(), badge: n.href || n.primary === false ? null : getScreenBadge(n.id), onclick: n.action
+      })) })));
       const elApp = document.getElementById('sidebarNavApp');
-      if (elEmp) elEmp.innerHTML = groupedHtml;
       if (elApp) elApp.innerHTML = '';
 
-      const isApprover = STATE.screen.startsWith('a');
+      const isApprover = laManDuyet();
       const pill = document.getElementById('topbarRolePill');
       const scope = document.getElementById('topbarScopeBadge');
       const foot = document.getElementById('sidebarFooter');
@@ -1763,13 +1732,10 @@
       }
       if (foot) {
         foot.innerHTML = isApprover
-          ? `<div>${esc(KhoChung.nguoi(nguoiDung()).donVi.join(', '))}</div><a href="./index.html" class="sidebar-back-btn">← Chọn vai trò khác</a>`
-          : `<div><strong>${CURRENT_EMP.id}</strong> · ${CURRENT_EMP.dept}</div><a href="./index.html" class="sidebar-back-btn">← Chọn vai trò khác</a>`;
+          ? `<div>${esc(KhoChung.nguoi(nguoiDung()).donVi.join(', '))}</div>`
+          : `<div><strong>${CURRENT_EMP.id}</strong> · ${CURRENT_EMP.dept}</div>`;
       }
 
-      document.getElementById('modeNormal')?.classList.toggle('active', STATE.viewMode === 'normal');
-      document.getElementById('modeEmpty')?.classList.toggle('active', STATE.viewMode === 'empty');
-      document.getElementById('modeError')?.classList.toggle('active', STATE.viewMode === 'error');
       const cbTags = document.getElementById('toggleTags');
       if (cbTags && cbTags.checked !== Boolean(STATE.showTags)) cbTags.checked = Boolean(STATE.showTags);
       document.getElementById('btnModeClean')?.classList.toggle('active', !STATE.showTags);
@@ -1801,6 +1767,7 @@
     }
 
     function setViewMode(mode) {
+      KhoMP.ghiCheDo(mode);
       STATE.viewMode = mode;
       render();
     }
@@ -1833,7 +1800,7 @@
     }
 
     /* =====================================================================
-       CỤM 2 — MÀN 5 (a1): HÀNG CHỜ PHÊ DUYỆT TẬP TRUNG (MAKER–CHECKER)
+       CỤM 2 - MÀN 5 (a1): HÀNG CHỜ PHÊ DUYỆT TẬP TRUNG (MAKER–CHECKER)
        ===================================================================== */
     const NGUOI_DUYET = ['NV-0005', 'NV-0003', 'NV-0012', 'NV-0007'];
     function doiNguoiDuyet(ma) { STATE.nguoiDuyet = ma; render(); }
@@ -1851,7 +1818,7 @@
         </div>
         ${keToan ? '<div class="kg-tin">Kế toán xem được mọi phiếu, không có quyền duyệt.</div>' : ''}
         <div class="tabs">${nut('pending', 'Chờ duyệt')}${nut('history', 'Tôi đã xử lý')}${nut('posted', 'Đã ghi sổ')}</div>
-        ${STATE.viewMode !== 'normal' ? `<div class="card">${renderStateBox(STATE.viewMode, 'phiếu chờ duyệt')}</div>` : KhoGD.manPhieu('duyet-' + kieu, kieu)}
+        ${STATE.viewMode !== 'normal' ? `<div class="card">${renderStateBox(STATE.viewMode, 'phiếu chờ duyệt')}</div>` : (kieu === 'cho' ? KhoSCGD.theDoiMau() : '') + KhoGD.manPhieu('duyet-' + kieu, kieu)}
       `;
     }
 
@@ -1926,9 +1893,10 @@
         case 'e4': html = renderE4(); break;
         case 'a1': html = renderA1(); break;
         case 'a2': html = renderA2(); break;
-        case 'td': html = (STATE.tdKhoa === 'tong' ? KhoGD.chonVai(NGUOI_DUYET, STATE.nguoiDuyet, 'doiNguoiDuyet') : '') + KhoTDGD.man(STATE.tdKhoa); break;
+        case 'td': html = (['bc', 'dash'].includes(STATE.tdKhoa) ? KhoGD.thanhTab([['bc', 'Báo cáo'], ['dash', 'Dashboard']].map(([k, title]) => ({ title, active: STATE.tdKhoa === k, onclick: `goScreen('td',{tdKhoa:'${k}'})` }))) : '') + (STATE.tdKhoa === 'tong' ? KhoGD.chonVai(NGUOI_DUYET, STATE.nguoiDuyet, 'doiNguoiDuyet') : '') + KhoTDGD.man(STATE.tdKhoa); break;
         default: html = renderNhanVien('e1');
       }
+      if (manKeToan() && chanKeToan()) html = KhoGD.chonVai(NGUOI_DUYET, STATE.nguoiDuyet, 'doiNguoiDuyet') + '<div class="kg-bao">Màn này dành cho Kế toán hoặc người được gán quyền xem giá.</div>';
       root.innerHTML = html;
       enhanceCompactBanners();
     }
@@ -1944,7 +1912,7 @@
         render();
       }
     });
-    const nguoiDung = () => STATE.screen.startsWith('e') ? CURRENT_EMP.id : STATE.screen === 'a2' || (STATE.screen === 'td' && !['dash', 'tong'].includes(STATE.tdKhoa)) ? 'NV-0007' : STATE.nguoiDuyet;
+    const nguoiDung = () => STATE.screen.startsWith('e') ? CURRENT_EMP.id : chanKeToan() ? STATE.nguoiDuyet : STATE.screen === 'a2' || (STATE.screen === 'td' && !['dash', 'tong'].includes(STATE.tdKhoa)) ? 'NV-0007' : STATE.nguoiDuyet;
     KhoGD.caiDat({ nguoi: nguoiDung, lamMoi: () => render() });
     KhoNXGD.caiDat({ nguoi: nguoiDung });
     render();

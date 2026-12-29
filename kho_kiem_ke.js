@@ -28,6 +28,11 @@
 
   // ---------- Phạm vi ----------
   // Mỗi dòng tồn hoặc mỗi bản ghi người giữ là một dòng đếm; hàng khác chủ sở hữu đếm riêng
+  // Hành chính chỉ kiểm tài sản đang dùng của đơn vị được giao; null là không giới hạn
+  function pbDuoc(nguoi) {
+    const n = K.nguoi(nguoi); if (!n || !n.vaiTro.includes('Hành chính')) return null;
+    return n.phongBan && n.phongBan.length ? n.phongBan : T.ts().phongBan.filter((x) => n.donVi.includes(x.donVi)).map((x) => x.ma);
+  }
   function dongPhamVi(o) {
     const ra = [];
     if (o.nhom.includes('so')) return N.nx().quyen.filter((q) => !['Đã giữ', 'Đã nhả', 'Đang cấp', 'Lỗi cấp'].includes(q.tt)).map((q) => ({ khoa: 'Q|' + q.ma, quyen: q.ma, sku: q.sku, ten: (K.sku(q.sku) || {}).name || q.sku, nhom: 'so', soTt: q.tt, ncc: null }));
@@ -37,7 +42,7 @@
         ra.push({ khoa: ['T', o.kho, t.sku, t.mucDich, chu].join('|'), sku: t.sku, ten: (K.sku(t.sku) || {}).name || t.sku, nhom: n, mucDich: t.mucDich, chu, rieng: K.loaiMaCua(t.sku, t.mucDich) === 'UNT' });
       });
     });
-    if (o.nhom.includes('dung')) T.giuMo((c) => c.kho === o.kho && (!o.pb || c.donVi === o.pb) && (!o.sku || c.sku === o.sku)).forEach((c) => ra.push({ khoa: 'G|' + c.id, giuId: c.id, sku: c.sku, ten: (K.sku(c.sku) || {}).name || c.sku, nhom: 'dung', mucDich: 'internal', chu: c.chu, ma: c.ma, nguoiGiu: c.ten, pb: c.donVi, rieng: !!c.ma }));
+    if (o.nhom.includes('dung')) T.giuMo((c) => c.kho === o.kho && (!o.pb || c.donVi === o.pb) && (!o.dsPb || !c.donVi || o.dsPb.includes(c.donVi)) && (!o.sku || c.sku === o.sku)).forEach((c) => ra.push({ khoa: 'G|' + c.id, giuId: c.id, sku: c.sku, ten: (K.sku(c.sku) || {}).name || c.sku, nhom: 'dung', mucDich: 'internal', chu: c.chu, ma: c.ma, nguoiGiu: c.ten, pb: c.donVi, rieng: !!c.ma }));
     return ra;
   }
   function trung(dong, tru) {
@@ -53,12 +58,13 @@
     if (o.nhom.includes('so') && o.nhom.length > 1) l.push('Quyền lợi số lập đợt riêng, không chọn chung nhóm khác.');
     if (vai(nguoi).includes('Hành chính') && o.nhom.some((n) => !['ts', 'dung'].includes(n))) l.push('Hành chính kiểm tài sản, không kiểm hàng bán, quà hoặc quyền lợi số.');
     if (o.loaiDot === 'Đột xuất' && !LY_DO_DOT_XUAT.includes(o.lyDo)) l.push('Đợt đột xuất phải chọn lý do.');
+    if (o.pb && pbDuoc(nguoi) && !pbDuoc(nguoi).includes(o.pb)) l.push(`${T.tenPb(o.pb)} không thuộc đơn vị bạn được giao kiểm.`);
     if (!o.thamGia.length) l.push('Chọn người tham gia đếm.');
     return l;
   }
   function tao(o, nguoi, batDau) {
     const l = kiemTao(o, nguoi); if (l.length) return loi(...l);
-    const dong = dongPhamVi(o);
+    const dong = dongPhamVi(Object.assign({ dsPb: pbDuoc(nguoi) }, o));
     if (!dong.length) return loi('Phạm vi đã chọn không có dòng nào để kiểm.');
     if (batDau) { const t = trung(dong, o.ma); if (t) return loi(`Phạm vi trùng với đợt đang mở ${t.ma}. Chờ đợt đó đóng hoặc thu hẹp phạm vi.`); }
     const kk = { loaiDot: o.loaiDot, lyDo: o.lyDo || '', nhom: o.nhom.slice(), sku: o.sku || '', pb: o.pb || '', khu: o.khu || '', thamGia: o.thamGia.slice(), dong: [], ngoai: [], demXong: false, chotLuc: '', chungTu: [] };
@@ -74,7 +80,7 @@
   function chot(ma, nguoi) {
     const p = K.phieu(ma);
     if (p.trangThai !== 'Nháp') return loi('Đợt đã chốt số.');
-    const dong = dongPhamVi(Object.assign({ kho: p.kho }, p.kk));
+    const dong = dongPhamVi(Object.assign({ kho: p.kho, dsPb: pbDuoc(p.nguoiLap) }, p.kk));
     const t = trung(dong, ma); if (t) return loi(`Phạm vi trùng với đợt đang mở ${t.ma}.`);
     p.kk.dong = dong.map((d) => Object.assign(d, { chot: d.quyen ? 1 : d.giuId ? T.giuCua(d.giuId).sl : tonDong(p.kho, d), dem: null, sau: 0, hong: 0, viTri: '', khoKhac: '', nguoiThuc: '', dsMa: [], nguyenNhan: '', xuLy: '', tep: '', cu: [], nguoiDem: '' }));
     p.kk.chotLuc = bayGio(); ghi(p, nguoi, 'Bắt đầu đếm, chốt số dư', `${so(p.kk.dong.length)} dòng.`, 'Đang kiểm kê');
@@ -96,12 +102,23 @@
     K.luu(); return { ok: true, phieu: p };
   }
   // Mã sản phẩm quét lặp thì cộng; mã riêng quét lặp thì cảnh báo
+  const dongPrd = (p, sku) => p.kk.dong.map((d, i) => i).filter((i) => p.kk.dong[i].sku === sku && !p.kk.dong[i].giuId && !p.kk.dong[i].quyen);
+  function chonDongPrd(ma, sku, i, nguoi) {
+    const p = K.phieu(ma); if (!duocDem(p, nguoi)) return loi('Bạn không có tên trong đợt này.');
+    p.kk.chonPrd = Object.assign({}, p.kk.chonPrd, { [sku]: i }); K.luu(); return { ok: true };
+  }
   function quet(ma, chuoi, nguoi) {
     const p = K.phieu(ma); if (!duocDem(p, nguoi)) return loi('Bạn không có tên trong danh sách người đếm của đợt này.');
     const s = String(chuoi || '').trim(); if (!s) return loi('Chưa có mã.');
     const m = K.timMa(s);
     if (!m) { if (p.kk.ngoai.some((x) => x.ma === s)) return loi(`Mã ${s} đã ghi vào danh sách ngoài.`); p.kk.ngoai.push({ ma: s, ten: 'Không có trong hệ thống', soSach: 'Không cộng tồn, tạm giữ hiện vật', ghiChu: '', la: true }); K.luu(); return { ok: true, tin: `Mã ${s} không có trong hệ thống. Tạm giữ hiện vật, ghi chú và chụp ảnh.` }; }
-    let i = p.kk.dong.findIndex((d) => (d.giuId ? d.ma === m.ma : m.loai === 'PRD' ? d.sku === m.sku && !d.giuId : d.sku === m.sku && d.mucDich === m.mucDich && m.kho === p.kho && d.chu === K.chuCua(m)));
+    let i = p.kk.dong.findIndex((d) => (d.giuId ? d.ma === m.ma : d.sku === m.sku && d.mucDich === m.mucDich && m.kho === p.kho && d.chu === K.chuCua(m)));
+    // Mã sản phẩm không mang mục đích và chủ sở hữu: SKU có nhiều dòng thì người đếm phải chọn dòng
+    if (m.loai === 'PRD') {
+      const ds = dongPrd(p, m.sku);
+      i = ds.length === 1 ? ds[0] : ds.includes((p.kk.chonPrd || {})[m.sku]) ? p.kk.chonPrd[m.sku] : -1;
+      if (i < 0 && ds.length > 1) return loi(`${p.kk.dong[ds[0]].ten} có ${so(ds.length)} dòng đếm riêng. Chọn dòng đang đếm rồi quét lại.`);
+    }
     if (i >= 0) {
       const d = p.kk.dong[i];
       if (m.loai === 'UNT') { if (p.kk.dong.some((x) => x.dsMa.includes(m.ma))) return loi(`Mã ${m.ma} đã quét, không cộng thêm.`); d.dsMa.push(m.ma); }
@@ -147,8 +164,29 @@
   }
   function demLai(ma, i, nguoi) {
     const p = K.phieu(ma); if (p.trangThai !== 'Đang kiểm kê' || !duocDem(p, nguoi)) return loi('Chỉ đếm lại trước khi gửi duyệt.');
-    const d = p.kk.dong[i]; d.cu.push({ dem: d.dem, luc: bayGio(), nguoi: K.ten(d.nguoiDem || nguoi) }); d.dem = null; d.dsMa = []; d.hong = 0; p.kk.demXong = false;
+    const d = p.kk.dong[i]; d.cu.push({ dem: d.dem, luc: bayGio(), nguoi: K.ten(d.nguoiDem || nguoi) }); d.dem = null; d.dsMa = []; d.maThieu = []; d.hong = 0; p.kk.demXong = false;
     ghi(p, nguoi, 'Đếm lại một dòng', `${d.ten}, số cũ ${so(d.cu[d.cu.length - 1].dem)}.`); K.luu(); return { ok: true, phieu: p };
+  }
+  // Hàng theo từng chiếc bị thiếu phải biết đúng mã nào thiếu, không để hệ thống tự gỡ mã bất kỳ
+  const maTrenSo = (p, d) => K.doc().maVach.filter((m) => m.loai === 'UNT' && m.sku === d.sku && m.kho === p.kho && m.mucDich === d.mucDich && K.chuCua(m) === d.chu && m.hieuLuc === 'Đang hiệu lực' && (m.trangThai === 'Trong kho' || K.laCachLy(m.trangThai)));
+  const soThieuMa = (d) => (d.rieng && !d.giuId && !d.quyen && chenh(d) < 0 ? -chenh(d) : 0);
+  function maThieu(p, d) {
+    if (!soThieuMa(d)) return [];
+    if (d.maThieu && d.maThieu.length) return d.maThieu;
+    // Đã quét đủ mọi chiếc đếm được thì mã còn lại chính là mã thiếu
+    if (d.dsMa.length !== d.dem) return [];
+    const ds = maTrenSo(p, d).filter((m) => !d.dsMa.includes(m.ma)).map((m) => m.ma);
+    return ds.length === soThieuMa(d) ? ds : [];
+  }
+  function ghiMaThieu(ma, i, chuoi, nguoi) {
+    const p = K.phieu(ma); if (p.trangThai !== 'Đang kiểm kê' || !duocDem(p, nguoi)) return loi('Đợt không còn ở bước giải trình.');
+    const d = p.kk.dong[i]; const ds = []; const sai = [];
+    String(chuoi || '').split(/[,;\n]+/).map((x) => x.trim()).filter(Boolean).forEach((x) => {
+      const m = K.timMa(x);
+      if (!m || !maTrenSo(p, d).some((y) => y.ma === m.ma) || d.dsMa.includes(m.ma)) sai.push(x); else if (!ds.includes(m.ma)) ds.push(m.ma);
+    });
+    if (sai.length) return loi(`Mã không thuộc dòng này hoặc đã quét thấy: ${sai.join(', ')}.`);
+    d.maThieu = ds; K.luu(); return { ok: true, phieu: p };
   }
   function guiDuyet(ma, nguoi) {
     const p = K.phieu(ma);
@@ -157,6 +195,9 @@
     const ds_ = lech(p);
     const thieu = ds_.filter((d) => !co(d.nguyenNhan) || !co(d.xuLy));
     if (thieu.length) return loi(`Còn ${so(thieu.length)} dòng lệch chưa có nguyên nhân và đề xuất xử lý.`);
+    const chuaMa = ds_.find((d) => soThieuMa(d) && maThieu(p, d).length !== soThieuMa(d));
+    if (chuaMa) return loi(`${chuaMa.ten}: thiếu ${so(soThieuMa(chuaMa))} chiếc, ghi đúng ${so(soThieuMa(chuaMa))} mã hoặc Serial bị thiếu.`);
+    ds_.forEach((d) => { if (soThieuMa(d)) d.maThieu = maThieu(p, d).slice(); });
     if (p.kk.ngoai.some((x) => x.la && !co(x.ghiChu))) return loi('Ghi chú cho mã không có trong hệ thống.');
     p.dong = ds_.filter((d) => !d.quyen).map((d) => ({ sku: d.sku, ten: d.ten, sl: chenh(d), gia: giaDong(p, d), ma: d.ma || '', mucDich: d.mucDich, chu: d.chu }));
     if (!p.dong.length) p.dong = [{ sku: ds_[0] ? ds_[0].sku : p.kk.dong[0].sku, ten: ds_[0] ? ds_[0].ten : p.kk.dong[0].ten, sl: 0, gia: 0, ma: '' }];
@@ -181,13 +222,18 @@
     const dong = [];
     p.kk.dong.filter((d) => !d.quyen && !d.giuId).forEach((d) => {
       const c = chenh(d); const goc = { sku: d.sku, ten: d.ten, gia: giaDong(p, d), ma: '', mucDich: d.mucDich, chu: d.chu };
-      if (c) dong.push(Object.assign({ sl: Math.abs(c), huong: c > 0 ? 1 : -1 }, goc));
+      if (soThieuMa(d) && d.maThieu) {
+        // Mã đã được chứng từ khác giảm tồn thì không trừ lần nữa
+        const con = maTrenSo(p, d).filter((m) => d.maThieu.includes(m.ma));
+        [false, true].forEach((cl) => { const ds = con.filter((m) => K.laCachLy(m.trangThai) === cl).map((m) => m.ma); if (ds.length) dong.push(Object.assign({ sl: ds.length, huong: -1, cachLy: cl, dsMa: ds }, goc)); });
+        if (con.length < d.maThieu.length) ghi(p, '', 'Không trừ lại mã đã giảm tồn', d.maThieu.filter((x) => !con.some((m) => m.ma === x)).join(', '));
+      } else if (c) dong.push(Object.assign({ sl: Math.abs(c), huong: c > 0 ? 1 : -1 }, goc));
       if (d.hong > 0) dong.push(Object.assign({ sl: d.hong, doiCl: 1 }, goc));
     });
     let phieuDc = null;
     if (dong.length) {
       const loiGiu = [];
-      dong.filter((d) => d.huong === -1 || d.doiCl).forEach((d) => {
+      dong.filter((d) => (d.huong === -1 && !d.cachLy) || d.doiCl).forEach((d) => {
         const t = K.dongTon(p.kho, d.sku, d.mucDich, false, d.chu); if (K.khaDung(t) >= d.sl) return;
         const giu = N.nx().don.filter((x) => x.kho === p.kho && x.dong.some((y) => y.sku === d.sku && Object.values(y.giu || {}).some(Boolean))).map((x) => x.ma).concat(K.doc().phieu.filter((x) => x.giuCho && x.kho === p.kho && x.dong.some((y) => y.sku === d.sku)).map((x) => x.ma));
         loiGiu.push(`${d.ten}: giảm ${so(d.sl)} nhưng khả dụng chỉ ${so(K.khaDung(t))}.${giu.length ? ` Xử lý trước: ${[...new Set(giu)].slice(0, 5).join(', ')}.` : ''}`);
@@ -264,7 +310,7 @@
   mau();
 
   global.KhoKK = {
-    NHOM, LY_DO_DOT_XUAT, XU_LY, TEN_LECH, ds, dongPhamVi, trung, tao, chot, duocDem, ghiDem, quet, ghiChuNgoai, demXong, chenh, loaiLech, lech, giaDong, giaTriLech, giaiTrinh, demLai, guiDuyet, duocDuyet, daDem, lamLai, dieuChinh, datKetQua, layNcc,
+    NHOM, LY_DO_DOT_XUAT, XU_LY, TEN_LECH, ds, dongPhamVi, pbDuoc, trung, tao, chot, duocDem, ghiDem, quet, ghiChuNgoai, demXong, chenh, loaiLech, lech, giaDong, giaTriLech, giaiTrinh, demLai, soThieuMa, maThieu, ghiMaThieu, dongPrd, chonDongPrd, guiDuyet, duocDuyet, daDem, lamLai, dieuChinh, datKetQua, layNcc,
     dem: (kho) => ds().filter((p) => p.kho === kho && MO.includes(p.trangThai)).length
   };
 })(typeof window !== 'undefined' ? window : globalThis);

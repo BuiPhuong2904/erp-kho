@@ -71,6 +71,9 @@
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { const t = [2, 1].find((x) => el('kgNen' + x).classList.contains('mo')); if (t && !el('kgNen' + t).dataset.giu) dong(t); } });
   }
   function mo(o) {
+    // Mọi cửa sổ mở theo một phiếu đều che số tiền với người duyệt chưa có quyền xem giá
+    const ma = (String(o.tieuDe).match(/[A-Z]{2,4}-\d{6}-\d{3}/) || [])[0]; const p = ma ? K.phieu(ma) : null;
+    if (p && K.anGiaVoi(nguoi(), p)) { const giu = K.xemTongDuoc(nguoi(), p) ? K.soTienGiu(p) : []; o = Object.assign({}, o, { than: K.cheTien(o.than, giu), phu: o.phu && K.cheTien(o.phu, giu), chan: o.chan && K.cheTien(o.chan, giu) }); }
     const tang = o.tang || 1; const d = el('kgNen' + tang);
     d.className = 'kg-nen mo' + (o.ben ? ' ben' : '');
     if (o.giu) d.dataset.giu = '1'; else delete d.dataset.giu;
@@ -164,13 +167,20 @@
     if (!ds.length) return `<div class="kg-trong">${cho ? 'Không có phiếu nào chờ duyệt theo bộ lọc này.' : 'Không có phiếu theo bộ lọc này.'}</div>`;
     if (cho) ds.sort((a, b) => K.gioCho(b) - K.gioCho(a)); else ds.sort((a, b) => String(b.ngayGhiSo || b.ngayLap).localeCompare(String(a.ngayGhiSo || a.ngayLap)));
     let trang;
-    return `<div class="table-wrap"><table class="data-table"><thead><tr><th>Mã phiếu</th><th>Loại phiếu</th><th>Kho, mục đích</th><th>Người lập</th><th>Nội dung</th><th class="num">Giá trị</th><th>${cho ? 'Đang chờ' : 'Ngày ghi sổ'}</th><th>Trạng thái</th>${cho ? '<th>Cấp duyệt</th>' : ''}<th></th></tr></thead><tbody>
+    const nhieu = cho && ds.some((p) => K.duocDuyetNhieu(p, nguoi()));
+    return `${nhieu ? `<div style="margin:0 0 8px;"><button type="button" class="btn btn-primary btn-sm" onclick="KhoGD.duyetNhieu('${id}','${kieu}')">Duyệt các phiếu đã chọn</button> <span class="kg-goi">Chỉ chọn phiếu cùng loại. Phiếu không có ô chọn thì mở từng cái.</span></div>` : ''}<div class="table-wrap"><table class="data-table"><thead><tr>${nhieu ? '<th></th>' : ''}<th>Mã phiếu</th><th>Loại phiếu</th><th>Kho, mục đích</th><th>Người lập</th><th>Nội dung</th><th class="num">Giá trị</th><th>${cho ? 'Đang chờ' : 'Ngày ghi sổ'}</th><th>Trạng thái</th>${cho ? '<th>Cấp duyệt</th>' : ''}<th></th></tr></thead><tbody>
       ${(trang = chiaTrang(ds.map((p) => {
         const d = cho ? K.duocDuyet(p, nguoi()) : null;
-        return `<tr><td>${lkPhieu(p.ma)}<div class="small muted">${K.ngayGio(p.ngayLap)}</div></td><td>${esc(K.tenLoai(p.loai))}${p.goc ? `<div class="small muted">Gốc: ${esc(p.goc)}</div>` : ''}</td><td>${esc(K.tenKho(p.kho))}<div>${mucDich(p.mucDich)}</div></td><td>${esc(K.ten(p.nguoiLap))}</td><td style="min-width:190px;">${esc(p.noiDung)}</td><td class="num" style="white-space:nowrap;">${K.tien(p.giaTri)}</td>
+        return `<tr>${nhieu ? `<td>${K.duocDuyetNhieu(p, nguoi()) ? `<input type="checkbox" class="kgChonDuyet" aria-label="Chọn ${p.ma}" value="${p.ma}">` : ''}</td>` : ''}<td>${lkPhieu(p.ma)}<div class="small muted">${K.ngayGio(p.ngayLap)}</div></td><td>${esc(K.tenLoai(p.loai))}${p.goc ? `<div class="small muted">Gốc: ${esc(p.goc)}</div>` : ''}</td><td>${esc(K.tenKho(p.kho))}<div>${mucDich(p.mucDich)}</div></td><td>${esc(K.ten(p.nguoiLap))}</td><td style="min-width:190px;">${esc(p.noiDung)}</td><td class="num" style="white-space:nowrap;">${K.xemTongDuoc(nguoi(), p) ? K.tien(p.giaTri) : '(ẩn)'}</td>
         <td>${cho ? thoiGianCho(p) : K.ngayGio(p.ngayGhiSo)}</td><td>${ttPhieu(p)}${p.loiGhiSo.length ? '<div class="small" style="color:#BE123C;">Chưa ghi sổ được</div>' : ''}</td>${cho ? `<td>${K.buocDuyet(p) === 2 ? 'Duyệt cuối' : p.chinhSach.soCap === 2 ? 'Duyệt lần một' : 'Một cấp'}<div class="small muted">${esc(K.ten(K.nguoiDuyetHienTai(p)))}</div></td>` : ''}
         <td><button type="button" class="btn btn-sm ${d && d.ok ? 'btn-primary' : ''}" onclick="KhoGD.moPhieu('${p.ma}')">${d && d.ok ? 'Xem và duyệt' : 'Xem'}</button></td></tr>`;
       }))).than}</tbody></table></div>${trang.thanh}`;
+  }
+  function duyetNhieu(id, kieu) {
+    const ds = [...el('kgBang-' + id).querySelectorAll('.kgChonDuyet:checked')].map((x) => x.value);
+    const r = K.duyetNhieu(ds, nguoi()); if (!r.ok) { toast(r.loi[0], 'error'); return; }
+    lamMoi();
+    mo({ co: 'rong', tieuDe: `Đã xử lý ${K.so(r.kq.length)} phiếu`, than: `<div class="kg-cuon"><table class="kg-bang"><thead><tr><th>Mã phiếu</th><th>Kết quả</th></tr></thead><tbody>${r.kq.map((x) => `<tr><td>${lkPhieu(x.ma)}</td><td><span class="kg-tt ${x.ok ? 'luc' : 'do'}">${esc(x.tin)}</span></td></tr>`).join('')}</tbody></table></div>`, chan: '<button type="button" class="btn" onclick="KhoGD.dong(1)">Đóng</button>' });
   }
   function doiLoc(id, kieu, k, v) { giaTriLoc(id)[k] = v; const b = el('kgBang-' + id); if (b) b.innerHTML = bangPhieu(id, kieu); }
   function manPhieu(id, kieu) {
@@ -196,7 +206,7 @@
     const laDuyet = n.vaiTro.some((v) => v.startsWith('Người duyệt'));
     const lg = p.goc && K.phieu(p.goc) ? K.phieu(p.goc).loai : p.loai;
     const quyen = (t) => K.kiemQuyen(toi, { thaoTac: t, nghiepVu: K.NV_CUA_LOAI[lg], kho: p.kho, mucDich: p.mucDich }).ok;
-    const xemGia = n.giaVon || (p.nguoiLap === toi && !GIA_TU_TINH.includes(p.loai)) || laDuyet;
+    const xemGia = n.giaVon || (p.nguoiLap === toi && !GIA_TU_TINH.includes(p.loai));
     const nut = []; let ghiChu = '';
     // Phần riêng của phiếu nhập, xuất và quà do kho_nhap_xuat_gd.js bổ sung
     const rieng = global.KhoGD.themPhieu ? global.KhoGD.themPhieu(p) : { html: '', nut: [], thayGui: false };
@@ -226,7 +236,7 @@
         <div class="kg-kv">
           <div><span>Người lập</span>${esc(p.tuSinh ? 'Hệ thống Kho' : K.ten(p.nguoiLap))}, ${K.ngayGio(p.ngayLap)}</div><div><span>Kho</span>${esc(K.tenKho(p.kho))}</div>
           <div><span>Từ</span>${esc(p.nguon || '-')}</div><div><span>Đến</span>${esc(p.dich || '-')}</div>
-          <div><span>Giá trị cả phiếu</span>${xemGia ? K.tien(p.giaTri) : 'Không có quyền xem giá vốn'}</div><div><span>Ngày ghi sổ</span>${K.ngayGio(p.ngayGhiSo)}</div>
+          <div><span>Giá trị cả phiếu</span>${xemGia || (laDuyet && K.xemTongDuoc(toi, p)) ? K.tien(p.giaTri) : 'Không có quyền xem giá vốn'}</div><div><span>Ngày ghi sổ</span>${K.ngayGio(p.ngayGhiSo)}</div>
           <div style="grid-column:1/-1;"><span>Nội dung</span>${esc(p.noiDung || '-')}</div>${p.goc && p.lyDo ? `<div style="grid-column:1/-1;"><span>Lý do lập</span>${esc(p.lyDo)}</div>` : ''}
         </div>
         ${rieng.html}
@@ -285,6 +295,39 @@
     if (!r.ok) { baoLoi(r.loi, 2); return; } dong(2); lamMoi(); moPhieu(r.phieu.ma); toast(`Đã gửi duyệt điều chỉnh ${r.phieu.ma}.`);
   }
   const cachSua = () => `<div class="kg-cuon"><table class="kg-bang"><thead><tr><th>Tình huống</th><th>Cách sửa</th></tr></thead><tbody>${K.CACH_SUA.map((x) => `<tr><td>${esc(x[0])}</td><td>${esc(x[1])}</td></tr>`).join('')}</tbody></table></div>`;
+
+  // ---------- Quét bằng camera (mô phỏng) ----------
+  // Mã đọc được đi vào đúng ô đang đứng cạnh, nên kiểm tra như máy quét và nhập tay
+  function moCamera(oNhap) {
+    const ma = K.doc().maVach; const mau = [...ma.filter((m) => m.loai === 'UNT' && m.trangThai === 'Trong kho').slice(0, 3), ...ma.filter((m) => m.loai === 'PRD').slice(0, 2)];
+    const lop = document.createElement('div');
+    lop.setAttribute('role', 'dialog'); lop.setAttribute('aria-label', 'Quét bằng camera');
+    lop.style.cssText = 'position:fixed;inset:0;z-index:10000;background:rgba(15,23,42,.6);display:flex;align-items:center;justify-content:center;padding:16px;';
+    lop.innerHTML = `<div style="background:#fff;border-radius:14px;padding:16px;width:min(360px,100%);">
+      <strong>Quét bằng camera</strong><div class="kg-goi">Bản dựng thử không mở camera thật. Chọn hoặc nhập mã đang đưa vào khung.</div>
+      <div style="height:150px;margin:10px 0;border-radius:10px;background:#0F172A;display:flex;align-items:center;justify-content:center;"><div style="width:70%;height:2px;background:#EF4444;"></div></div>
+      <input list="kgCamDs" aria-label="Mã trong khung hình" style="width:100%;box-sizing:border-box;padding:9px 11px;border:1px solid #94A3B8;border-radius:10px;"><datalist id="kgCamDs">${mau.map((m) => `<option value="${esc(m.ma)}"></option>`).join('')}</datalist>
+      <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px;"><button type="button" class="btn" data-cam="dong">Đóng</button><button type="button" class="btn btn-primary" data-cam="doc">Đọc mã</button></div></div>`;
+    const nhap = lop.querySelector('input');
+    const doc = () => {
+      const v = nhap.value.trim(); if (!v) { nhap.focus(); return; }
+      lop.remove(); oNhap.value = v;
+      if (oNhap.onkeydown) oNhap.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
+      else if (oNhap.onchange) oNhap.dispatchEvent(new Event('change', { bubbles: true }));
+      else { const nut = oNhap.parentNode.querySelector('button:not([data-cam])'); if (nut) nut.click(); }
+    };
+    lop.addEventListener('click', (e) => { const v = e.target.dataset && e.target.dataset.cam; if (v === 'doc') doc(); else if (v === 'dong' || e.target === lop) lop.remove(); });
+    nhap.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); doc(); } else if (e.key === 'Escape') { e.stopPropagation(); lop.remove(); } });
+    document.body.appendChild(lop); nhap.focus();
+  }
+  function ganCamera() {
+    document.querySelectorAll('.kg-quet-o').forEach((h) => {
+      const oNhap = h.querySelector('input'); if (!oNhap || h.querySelector('[data-cam]')) return;
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'btn'; b.dataset.cam = 'mo'; b.textContent = 'Camera';
+      b.title = 'Quét bằng camera điện thoại'; b.onclick = () => moCamera(oNhap); h.appendChild(b);
+    });
+  }
+  new MutationObserver(ganCamera).observe(document.documentElement, { childList: true, subtree: true });
 
   // ---------- Ô quét mã dùng chung ----------
   const quet = {};
@@ -401,17 +444,84 @@
     el('kgItLoi-' + id).innerHTML = loi ? `<div class="kg-loi" style="margin:10px 0 0;">${esc(loi)}</div>` : ''; if (!loi) formInTem([m.ma]);
   }
 
-  // Menu Kho cấp 0, dùng chung cho hai trang; thứ tự theo sitemap
-  const MENU_CAP0 = [
-    { group: 'Tồn kho và mã hàng', items: [{ id: 's1', num: 1, title: 'Tồn kho' }, { id: 's2', num: 2, title: 'In tem và tra mã' }] },
-    { group: 'Nhập và xuất', items: [{ id: 's3', num: 3, title: 'Nhập kho' }, { id: 's4', num: 4, title: 'Xuất bán' }, { id: 's5', num: 5, title: 'Quà tặng và quyền lợi số' }] },
-    { group: 'Tài sản', items: [{ id: 's8', num: 6, title: 'Tài sản, cấp phát và thu hồi' }, { id: 's10', num: 7, title: 'Chuyển đổi mục đích' }] },
-    { group: 'Đại lý', items: [{ id: 's6', num: 8, title: 'Cấp hàng, trả hàng và ký gửi' }] },
-    { group: 'Xử lý và kiểm soát', items: [{ id: 's7', num: 9, title: 'Sự cố, bảo hành và đổi trả' }, { id: 's9', num: 10, title: 'Kiểm kê' }, { id: 's11', num: 11, title: 'Lịch sử phiếu và sửa sai' }] },
-    { group: 'Công việc và theo dõi', items: ['viec', 'nhanh', 'dash', 'bc', 'cb'].map((k, i) => ({ id: 'td_' + k, num: 12 + i, title: ['Trung tâm công việc', 'Quét nhanh', 'Dashboard', 'Báo cáo', 'Cảnh báo'][i] })) },
-    { group: 'Bổ sung, đối soát và sau bán', items: ['mm', 'kg', 'th', 'mat', 'bh', 'tong'].map((k, i) => ({ id: 'td_' + k, num: 17 + i, title: ['Đề xuất bổ sung, Min - Max', 'Đối soát ký gửi', 'Trả hàng và nhập hoàn', 'Biên bản mất, hỏng hẳn', 'Sắp hết bảo hành', 'Nghiệp vụ tổng hợp'][i] })) }
+  // ---------- Menu trái, dùng chung cho mọi vai trò ----------
+  // Câu giải thích ngắn dưới tên mục, để người mới đọc là biết mục đó làm gì
+  const GOI_Y = {
+    'Trung tâm công việc': 'Việc đang chờ, cảnh báo', 'Quét nhanh': 'Quét mã rồi chọn việc', 'Cảnh báo': 'Việc gấp, hàng sắp hết',
+    'Nhập kho': 'Hàng mới về kho', 'Xuất bán': 'Giao hàng theo đơn', 'Quà tặng và quyền lợi số': 'Quà kèm đơn, gói phần mềm',
+    'Trả hàng và nhập hoàn': 'Khách trả hàng về', 'Nghiệp vụ tổng hợp': 'Làm nhiều phiếu một lần', 'Xuất bán và quà kèm đơn': 'Giao hàng, giao quà, lịch sử',
+    'Tồn kho': 'Còn bao nhiêu, cần lấy thêm', 'Kiểm kê': 'Đếm hàng thực tế', 'Đề xuất bổ sung, Min - Max': 'Hàng nào cần lấy thêm', 'In tem và tra mã': 'In mã, xem hàng đã đi đâu', 'In tem': 'In mã dán lên hàng',
+    'Cấp hàng, trả hàng và ký gửi': 'Giao hàng cho đại lý, nhận lại', 'Yêu cầu cấp hàng, nhận và trả hàng': 'Xin hàng, nhận hàng, trả hàng', 'Đối soát ký gửi': 'Chốt tiền hàng gửi bán',
+    'Tài sản, cấp phát và thu hồi': 'Máy móc giao nhân viên dùng', 'Tài sản nội bộ': 'Máy móc giao nhân viên dùng', 'Chuyển đổi mục đích': 'Đổi hàng bán, quà, tài sản',
+    'Sự cố, bảo hành và đổi trả': 'Hàng lỗi, trả lại, bảo hành', 'Sự cố, bảo hành': 'Hàng lỗi, hàng hỏng', 'Sắp hết bảo hành': 'Thiết bị cần để ý', 'Biên bản mất, hỏng hẳn': 'Ghi nhận hàng không còn dùng',
+    'Lịch sử phiếu và sửa sai': 'Tìm phiếu cũ, sửa phiếu sai', 'Dashboard': 'Số liệu tổng quan', 'Báo cáo': 'Số liệu tổng quan, xuất file',
+    'Tài sản đang giữ': 'Đồ công ty bạn đang dùng', 'Xác nhận bàn giao và điều chuyển': 'Bấm xác nhận khi nhận đồ', 'Yêu cầu cấp phát': 'Xin cấp máy, đồ dùng', 'Trả tài sản': 'Trả đồ cho kho', 'Báo sự cố tài sản': 'Đồ bị hỏng, bị mất'
+  };
+  const MENU_CSS = `.nav-nhom-nut{width:100%;display:flex;align-items:center;gap:8px;border:0;background:transparent;cursor:pointer;text-align:left;font:700 12px/1.4 inherit;font-family:inherit;color:#334155;padding:10px 8px;border-radius:8px}
+  .nav-nhom-nut:hover{background:#F1F5F9}.nav-nhom-nut .mui{margin-left:auto;color:#94A3B8;transition:transform .15s}.nav-nhom.mo>.nav-nhom-nut .mui{transform:rotate(90deg)}
+  .nav-nhom-nut .cham{width:7px;height:7px;border-radius:50%;background:#F59E0B}.nav-nhom.mo>.nav-nhom-nut .cham{display:none}
+  .nav-nhom-than{display:none;padding-left:4px}.nav-nhom.mo>.nav-nhom-than{display:block}
+  .nav-list a.nav-item{text-decoration:none;display:flex;box-sizing:border-box}
+  .nav-list .nav-item{align-items:center}.nav-list .nav-label-wrap{display:flex;flex-direction:column;flex:1;min-width:0;text-align:left}.nav-list .nav-wf{font-weight:400}
+  tr.kg-bam{cursor:pointer}tr.kg-bam:hover>td{background:#F8FAFC}`;
+  const KHOA_MENU = 'ERP_KHO_MENU_MO';
+  const nhomDaLuu = () => { try { return JSON.parse(global.localStorage.getItem(KHOA_MENU)) || {}; } catch (_e) { return {}; } };
+  function cssMenu() { if (el('kgMenuCss')) return; const s = document.createElement('style'); s.id = 'kgMenuCss'; s.textContent = MENU_CSS; document.head.appendChild(s); }
+  // nhom: [{ group, items: [{ title, active, badge: { count, cls, title }, href, onclick }] }]
+  function veMenu(idNav, nhom) {
+    cssMenu();
+    const nav = el(idNav); if (!nav) return;
+    const ds = nhom.filter((g) => g.items.length); const luu = nhomDaLuu(); const it = ds.reduce((s, g) => s + g.items.length, 0) <= 8;
+    const muc = (m) => {
+      const ruot = `<span class="nav-label-wrap"><span class="nav-title">${m.title}</span><span class="nav-wf">${GOI_Y[m.title] || m.hint || ''}</span></span>${m.badge ? `<span class="nav-alert-badge ${m.badge.cls}" title="${esc(m.badge.title)}">${m.badge.count}</span>` : ''}`;
+      return m.href ? `<a class="nav-item ${m.active ? 'active' : ''}" href="${m.href}">${ruot}</a>` : `<button type="button" class="nav-item ${m.active ? 'active' : ''}" ${m.active ? 'aria-current="page"' : ''} onclick="${m.onclick}">${ruot}</button>`;
+    };
+    nav.innerHTML = ds.map((g, i) => {
+      if (it) return `<div class="sidebar-group-label">${g.group}</div>${g.items.map(muc).join('')}`;
+      const mo = g.items.some((m) => m.active) || (luu[g.group] != null ? luu[g.group] : i === 0);
+      return `<div class="nav-nhom ${mo ? 'mo' : ''}"><button type="button" class="nav-nhom-nut" aria-expanded="${mo}" data-nhom="${esc(g.group)}" onclick="KhoGD.moNhom(this)"><span>${g.group}</span>${g.items.some((m) => m.badge) ? '<span class="cham" title="Có việc đang chờ"></span>' : ''}<span class="mui" aria-hidden="true">›</span></button><div class="nav-nhom-than">${g.items.map(muc).join('')}</div></div>`;
+    }).join('');
+  }
+  function moNhom(nut) {
+    const mo = nut.parentNode.classList.toggle('mo'); nut.setAttribute('aria-expanded', mo);
+    const luu = nhomDaLuu(); luu[nut.dataset.nhom] = mo; try { global.localStorage.setItem(KHOA_MENU, JSON.stringify(luu)); } catch (_e) { /* trình duyệt chặn */ }
+  }
+  // Bấm cả dòng của bảng thì mở như bấm nút Xem hoặc Mở ở cuối dòng
+  const nutMoDong = (dong) => Array.from(dong.querySelectorAll('button')).find((b) => /^(Xem|Xem và duyệt|Mở|Mở đơn)$/.test(b.textContent.trim()));
+  const dongCua = (e) => (e.target.closest && !e.target.closest('a,button,input,select,textarea,label,summary') ? e.target.closest('tbody > tr') : null);
+  document.addEventListener('click', (e) => { const d = dongCua(e); const n = d && nutMoDong(d); if (n && !String(global.getSelection())) n.click(); });
+  document.addEventListener('mouseover', (e) => { const d = e.target.closest && e.target.closest('tbody > tr'); if (d && nutMoDong(d)) { cssMenu(); d.classList.add('kg-bam'); } });
+
+  // ---------- Tab gộp: màn phụ nằm trong màn chính ----------
+  // ds: [{ title, active, href, onclick }]
+  const thanhTab = (ds) => `<div class="tabs" role="navigation" aria-label="Các phần của mục này">${ds.map((t) => (t.href ? `<a class="tab-btn" style="text-decoration:none;" href="${t.href}">${t.title}</a>` : `<button type="button" class="tab-btn ${t.active ? 'active' : ''}" ${t.active ? 'aria-current="page"' : ''} onclick="${t.onclick}">${t.title}</button>`)).join('')}</div>`;
+  // Kho cấp 0: phần tử đầu của mỗi nhóm là màn chính, có mặt trên menu
+  const GOP_CAP0 = [
+    [['td_viec', 'Việc của tôi'], ['td_cb', 'Cảnh báo']],
+    [['td_bc', 'Báo cáo'], ['td_dash', 'Dashboard']],
+    [['s1', 'Tồn kho'], ['td_mm', 'Đề xuất bổ sung, Min - Max']],
+    [['s6', 'Cấp hàng, trả hàng'], ['td_kg', 'Đối soát ký gửi']],
+    [['s7', 'Phiếu sự cố'], ['td_th', 'Trả hàng và nhập hoàn'], ['td_bh', 'Sắp hết bảo hành'], ['td_mat', 'Biên bản mất, hỏng hẳn']]
   ];
-  const menuCap0 = (manCoSan, trangKia) => MENU_CAP0.map((n) => ({ group: n.group, items: n.items.map((m) => Object.assign({ wf: '' }, m, manCoSan.includes(m.id) ? {} : { href: `${trangKia}#${m.id}` })) }));
+  const nhomGop = (id) => GOP_CAP0.find((n) => n.some(([m]) => m === id));
+  const chinhCap0 = (id) => (nhomGop(id) ? nhomGop(id)[0][0] : id);
+  function thanhCap0(man, manCoSan, trangKia) {
+    const n = nhomGop(man); if (!n || man === 's6') return ''; // s6 đã có sẵn tab ký gửi
+    return thanhTab(n.map(([id, title]) => ({ title, active: id === man, href: manCoSan.includes(id) ? '' : `${trangKia}#${id}`, onclick: `goScreen('${id}')` })));
+  }
+
+  // Menu Kho cấp 0, dùng chung cho hai trang; gom theo việc người dùng làm
+  const nm = (group, ds) => ({ group, items: ds.map(([id, title]) => ({ id, title })) });
+  const MENU_CAP0 = [
+    nm('Việc hôm nay', [['td_viec', 'Trung tâm công việc'], ['td_nhanh', 'Quét nhanh']]),
+    nm('Nhập, xuất hàng', [['s3', 'Nhập kho'], ['s4', 'Xuất bán'], ['s5', 'Quà tặng và quyền lợi số'], ['td_tong', 'Nghiệp vụ tổng hợp']]),
+    nm('Hàng trong kho', [['s1', 'Tồn kho'], ['s9', 'Kiểm kê'], ['s2', 'In tem và tra mã']]),
+    nm('Đại lý', [['s6', 'Cấp hàng, trả hàng và ký gửi']]),
+    nm('Tài sản công ty', [['s8', 'Tài sản, cấp phát và thu hồi'], ['s10', 'Chuyển đổi mục đích']]),
+    nm('Hàng lỗi, bảo hành', [['s7', 'Sự cố, bảo hành và đổi trả']]),
+    nm('Tra cứu, báo cáo', [['s11', 'Lịch sử phiếu và sửa sai'], ['td_bc', 'Báo cáo']])
+  ];
+  const menuCap0 = (manCoSan, trangKia) => MENU_CAP0.map((n) => ({ group: n.group, items: n.items.map((m) => Object.assign({}, m, manCoSan.includes(m.id) ? {} : { href: `${trangKia}#${m.id}` })) }));
 
   // ---------- Form SKU ----------
   let fs = null;
@@ -441,7 +551,7 @@
         ${o('Nhóm hàng', `<select id="kgSkuNhom">${luaChon(dang('nhomHang', d.group), d.group, 'Chọn nhóm hàng')}</select>`, true)}${o('Đơn vị tính', `<select id="kgSkuDvt" ${khoa}>${luaChon(dang('donViTinh', d.uom), d.uom, 'Chọn đơn vị tính')}</select>`, true)}
         ${o('Bản chất', `<select id="kgSkuBc" ${khoa} onchange="KhoGD.doiSku()">${luaChon(K.BAN_CHAT, d.banChat)}</select>`, true)}${o('Cách theo dõi', `<select id="kgSkuTd" ${khoa} onchange="KhoGD.doiSku()">${luaChon(hop, d.method, hop.length > 1 ? 'Chọn cách theo dõi' : null)}</select>`, true)}
         ${o('Model', `<input id="kgSkuModel" value="${esc(d.model)}">`)}${o('Nhà cung cấp', `<select id="kgSkuNcc">${luaChon(dang('nhaCungCap', d.ncc), d.ncc, 'Không chọn')}</select>`)}
-        ${o('Bảo hành (tháng)', `<input id="kgSkuBh" type="number" min="0" step="1" value="${Number(d.warranty || 0)}">`)}
+        ${o('Bảo hành (tháng)', `<input id="kgSkuBh" type="number" min="0" step="1" value="${Number(d.warranty || 0)}"><div class="kg-goi">Dùng khi phiếu nhập không ghi hạn bảo hành.</div>`)}
         ${d.method === 'Theo từng chiếc' ? `<div class="kg-o"><label>Serial</label><label class="kg-chon"><input type="checkbox" id="kgSkuSerial" ${d.needSerial ? 'checked' : ''}><span>Bắt buộc nhập Serial khi nhập kho</span></label></div>` : ''}
         ${fs.nhanh ? '' : `<div class="kg-o ca"><label>Sản phẩm CRM bán bằng SKU này</label><div id="kgCrm" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));">${st.spCrm.map((c) => { const k = st.skus.find((s) => s.sku !== d.sku && (s.crm || []).includes(c.ma)); return `<label class="kg-chon"><input type="checkbox" value="${esc(c.ma)}" ${d.crm.includes(c.ma) ? 'checked' : ''} ${k ? 'disabled' : ''}><span>${esc(c.ten)}${k ? ` <span class="kg-goi">đang liên kết với ${esc(k.sku)}</span>` : ''}</span></label>`; }).join('')}</div><div class="kg-goi">Hàng chỉ dùng làm quà hoặc tài sản thì không cần liên kết.</div></div>`}
       </div>
@@ -467,9 +577,9 @@
 
   global.KhoGD = {
     caiDat, el, nguoi: () => nguoi(), lamMoi: () => lamMoi(), mo, dong, baoLoi, toast, esc, tt, mucDich, o, luaChon, gt, hoiLyDo, xongLyDo, chonVai,
-    manPhieu, doiLoc, chiaTrang, sangTrang, moPhieu, duyet, tuChoi, huy, gui, moLai, ghiLai, formDao, guiDao, formDieuChinh, guiDieuChinh, cachSua, lkPhieu,
+    manPhieu, doiLoc, duyetNhieu, chiaTrang, sangTrang, moPhieu, duyet, tuChoi, huy, gui, moLai, ghiLai, formDao, guiDao, formDieuChinh, guiDieuChinh, cachSua, lkPhieu,
     oQuet, nhanMa, quetMau, quetHet, boMa, datTay, quetDu, maDaQuet, xoaQuet, dangKyMa, luuDangKy,
-    formInTem, datTem, xacNhanIn, lichSuIn, oTem, manInTem, itTab, itDat, itTimLs, itChon, itChonTrang, itIn, itQuet, menuCap0,
+    formInTem, datTem, xacNhanIn, lichSuIn, oTem, manInTem, itTab, itDat, itTimLs, itChon, itChonTrang, itIn, itQuet, menuCap0, veMenu, moNhom, thanhTab, thanhCap0, chinhCap0,
     formSku, doiSku, goiY, dungSkuCu, luuSku, ganMa, sinhMaNb, goMa
   };
 })(window);

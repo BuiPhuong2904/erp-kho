@@ -163,7 +163,7 @@
   function moYc(p) {
     if (!xemDuoc(p, p.khoNhan)) { chan(p.ma); return; }
     const toi = nguoi(); const n = K.nguoi(toi); const tra = C.laTra(p); const b = K.buocDuyet(p); const d = b ? K.duocDuyet(p, toi) : null; const cs = p.chinhSach; const laDuyet = n.vaiTro.some((v) => v.startsWith('Người duyệt')); const max = b ? C.toiDaDuyet(p) : []; const N1 = []; const mo = C.MO.includes(p.trangThai);
-    const s = p.dong.map((_x, i) => soDong(p, i)); const gia = n.giaVon || laDuyet; const dots = C.dsDot(p.ma); const nls = C.ngoaiLeCua({ yc: p.ma }); const huyDuoc = tong(s, (x) => x.huyDuoc);
+    const s = p.dong.map((_x, i) => soDong(p, i)); const gia = n.giaVon; const dots = C.dsDot(p.ma); const nls = C.ngoaiLeCua({ yc: p.ma }); const huyDuoc = tong(s, (x) => x.huyDuoc);
     if (p.trangThai === 'Nháp' && p.nguoiLap === toi) N1.push(nut('Xóa nháp', `huyYc('${p.ma}')`, 'btn-danger'), nut('Sửa và gửi', `formYc('','','${p.ma}')`, 'btn-primary'));
     if (p.trangThai === 'Từ chối' && p.nguoiLap === toi) N1.push(`<button type="button" class="btn btn-primary" onclick="KhoGD.moLai('${p.ma}')">Mở lại để sửa</button>`);
     if (p.trangThai === 'Chờ duyệt' && K.duocHuy(p, toi).ok) N1.push(nut('Rút yêu cầu', `huyYc('${p.ma}')`, 'btn-danger'));
@@ -180,7 +180,7 @@
     G.mo({
       ben: true, tieuDe: `${p.ma} - ${K.tenLoai(p.loai)}`, phu: `${ttYc(p)}${C.lyDoQuaHan(p).map((x) => ` <span class="kg-tt do">${esc(x)}</span>`).join('')}`,
       than: `${p.trangThai === 'Từ chối' ? `<div class="kg-loi"><b>Lý do từ chối:</b> ${esc(p.lyDoTuChoi || '-')}</div>` : ''}
-      ${kv([['Kho gửi', esc(K.tenKho(p.kho))], ['Kho nhận', esc(K.tenKho(p.khoNhan))], ['Người lập', `${esc(p.tayLap ? K.ten(p.nguoiLap) : 'Hệ thống Kho')}, ${ngayGio(p.ngayLap)}`], ['Nguồn yêu cầu', nguonYc(p)], tra ? null : ['Ngày cần hàng', dmy(p.ngayCan)], gia ? ['Giá trị yêu cầu', tien(p.giaTri)] : null, ['Lý do', esc(p.lyDo || p.noiDung || '-'), true]])}
+      ${kv([['Kho gửi', esc(K.tenKho(p.kho))], ['Kho nhận', esc(K.tenKho(p.khoNhan))], ['Người lập', `${esc(p.tayLap ? K.ten(p.nguoiLap) : 'Hệ thống Kho')}, ${ngayGio(p.ngayLap)}`], ['Nguồn yêu cầu', nguonYc(p)], tra ? null : ['Ngày cần hàng', dmy(p.ngayCan)], gia || (laDuyet && K.xemTongDuoc(toi, p)) ? ['Giá trị yêu cầu', tien(p.giaTri)] : null, ['Lý do', esc(p.lyDo || p.noiDung || '-'), true]])}
       ${duyetHtml}
       ${muc('Hàng và tiến độ')}${bang(['Hàng'].concat(cot.map((x) => '#' + x[0])), p.dong.map((x, i) => `<tr><td>${hang(x)}<div>${mucDich(x.mucDich)}</div></td>${cot.map((y) => c(y[1])(x, i)).join('')}</tr>`))}
       ${mo && !tra ? `<div class="kg-goi">Còn phải cấp bằng số duyệt trừ số nhận tốt và số đang trên đường. Kho cấp 0 đang giữ ${so(tong(s, (x) => x.giu))} cho yêu cầu này.</div>` : ''}
@@ -243,8 +243,9 @@
       <div style="display:grid;grid-template-columns:repeat(4,1fr);text-align:center;margin-top:24px;min-height:80px;"><div><b>Người lập phiếu</b></div><div><b>Thủ kho xuất</b></div><div><b>Người vận chuyển</b></div><div><b>Thủ kho nhập</b></div></div>`;
   }
   const CSS_PXK = '.chPxk{font:13px/1.55 Arial,sans-serif;color:#111}.chPxk table{border-collapse:collapse;width:100%}.chPxk td,.chPxk th{border:1px solid #555;padding:5px 7px;text-align:left}.chPxk .so{text-align:right;white-space:nowrap}';
-  function moPxk(ma) { const d = C.dot(ma); G.mo({ tang: 2, co: 'rong', tieuDe: `Phiếu xuất kho ${d.dot.pxk.kyHieu} ${d.dot.pxk.so}`, phu: `Theo đợt ${esc(ma)}`, than: `<style>${CSS_PXK}</style><div class="chPxk">${pxkHtml(d)}</div>`, chan: `<button type="button" class="btn" onclick="KhoGD.dong(2)">Đóng</button>${nut('In phiếu', `inPxk('${ma}')`, 'btn-primary')}` }); }
-  function inPxk(ma) { const f = document.createElement('iframe'); f.style.cssText = 'position:fixed;width:0;height:0;border:0'; document.body.appendChild(f); f.contentDocument.write(`<title>${esc(ma)}</title><style>${CSS_PXK}body{margin:24px}</style><div class="chPxk">${pxkHtml(C.dot(ma))}</div>`); f.contentDocument.close(); f.contentWindow.focus(); f.contentWindow.print(); setTimeout(() => f.remove(), 2000); }
+  const pxkXem = (ma) => { const h = pxkHtml(C.dot(ma)); return K.anGiaVoi(nguoi(), K.phieu(ma)) ? K.cheTien(h) : h; };
+  function moPxk(ma) { const d = C.dot(ma); G.mo({ tang: 2, co: 'rong', tieuDe: `Phiếu xuất kho ${d.dot.pxk.kyHieu} ${d.dot.pxk.so}`, phu: `Theo đợt ${esc(ma)}`, than: `<style>${CSS_PXK}</style><div class="chPxk">${pxkXem(ma)}</div>`, chan: `<button type="button" class="btn" onclick="KhoGD.dong(2)">Đóng</button>${nut('In phiếu', `inPxk('${ma}')`, 'btn-primary')}` }); }
+  function inPxk(ma) { const f = document.createElement('iframe'); f.style.cssText = 'position:fixed;width:0;height:0;border:0'; document.body.appendChild(f); f.contentDocument.write(`<title>${esc(ma)}</title><style>${CSS_PXK}body{margin:24px}</style><div class="chPxk">${pxkXem(ma)}</div>`); f.contentDocument.close(); f.contentWindow.focus(); f.contentWindow.print(); setTimeout(() => f.remove(), 2000); }
 
   // =================== THỰC NHẬN ===================
   let R = null;

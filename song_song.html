@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ERP CORE - Kho - 2 vai trò song song</title>
+  <link rel="icon" href="./VP%20ERP.png" />
+  <link rel="stylesheet" href="./kho.css" />
+  <style>
+    body { display: flex; flex-direction: column; height: 100vh; }
+    .ss { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; padding: 10px; }
+    .ss-cot { display: flex; flex-direction: column; min-height: 0; background: var(--surface); border: 1px solid var(--border-strong); border-radius: var(--radius); overflow: hidden; }
+    .ss-dau { display: flex; gap: 8px; align-items: center; padding: 8px 10px; border-bottom: 1px solid var(--border); }
+    .ss-dau select { flex: 1; padding: 5px 8px; border-radius: 8px; border: 1px solid var(--border-strong); }
+    .ss-cot iframe { flex: 1; border: 0; width: 100%; }
+    @media (max-width: 900px) { body { height: auto; } .ss { grid-template-columns: 1fr; } .ss-cot { height: 80vh; } }
+  </style>
+  <script src="./kho_mo_phong.js"></script>
+</head>
+<body>
+  <main class="ss" id="ss"></main>
+  <script>
+    const VAI = [
+      ['Kho cấp 0', 'cap0_part_a_wireframe.html#s6'],
+      ['Kho cấp 1', 'cap1_wireframe.html#c2'],
+      ['Nhân viên nội bộ', 'nv_pheduyet_ketoan_wireframe.html#e1'],
+      ['Sale', 'sale_wireframe.html#don'],
+      ['Người duyệt, Kế toán, Quản lý', 'nv_pheduyet_ketoan_wireframe.html#a1'],
+      ['Quản trị', 'quan_tri_wireframe.html#sku']
+    ];
+    const ss = document.getElementById('ss');
+    [1, 0].forEach((chon, i) => {
+      const cot = document.createElement('section');
+      cot.className = 'ss-cot';
+      cot.innerHTML = '<div class="ss-dau"><select aria-label="Vai trò khung ' + (i + 1) + '">' + VAI.map((v, j) => '<option value="' + j + '"' + (j === chon ? ' selected' : '') + '>' + v[0] + '</option>').join('') + '</select><button type="button" class="btn">Tải lại</button></div><iframe title="Khung ' + (i + 1) + '"></iframe>';
+      ss.appendChild(cot);
+      const o = cot.querySelector('select'), khung = cot.querySelector('iframe');
+      const mo = () => {
+        const [trang, muc] = VAI[o.value][1].split('#');
+        khung.src = './' + trang + '?t=' + Date.now() + '#' + muc;
+      };
+      o.addEventListener('change', mo);
+      // Tải lại giữ nguyên màn đang xem trong khung
+      cot.querySelector('button').addEventListener('click', () => { try { khung.contentWindow.location.reload(); } catch (_e) { mo(); } });
+      mo();
+    });
+  </script>
+</body>
+</html>

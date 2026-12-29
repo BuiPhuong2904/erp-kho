@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <link rel="icon" href="data:," />
+  <link rel="icon" href="./VP%20ERP.png" />
   <title>ERP CORE - Kho Cấp 1 (Đại lý)</title>
   <style>
     :root {
@@ -1102,6 +1102,7 @@
       cursor: pointer;
     }
   </style>
+<script src="./kho_mo_phong.js"></script>
 </head>
 <script src="./shared_state.js"></script>
   <script src="./kho_chung.js"></script>
@@ -1124,9 +1125,9 @@
     <!-- Sidebar -->
     <aside class="sidebar">
       <div class="brand">
-        <div class="brand-logo">EC</div>
+        <img class="brand-logo" src="./VP%20ERP.png" alt="VP ERP">
         <div>
-          <div class="brand-title">ERP CORE — Kho</div>
+          <div class="brand-title">ERP CORE - Kho</div>
           <div class="brand-sub">Kho cấp 1</div>
         </div>
       </div>
@@ -1135,7 +1136,6 @@
 
       <div class="sidebar-footer">
         <div>ĐL Miền Bắc - WH-C1-MB01</div>
-        <a href="./index.html" class="sidebar-back-btn">← Chọn vai trò khác</a>
       </div>
     </aside>
 
@@ -1144,20 +1144,6 @@
       <header class="topbar">
         <div class="topbar-left">
           <span class="role-pill">Thủ kho cấp 1 - Đỗ Hải Yến, ĐL Miền Bắc</span>
-        </div>
-        <div class="topbar-controls">
-          <div class="seg-control" title="Chuyển trạng thái hiển thị toàn cục để kiểm thử">
-            <button id="modeNormal" class="active" onclick="setViewMode('normal')">Dữ liệu mẫu</button>
-            <button id="modeEmpty" onclick="setViewMode('empty')">Trống</button>
-            <button id="modeError" class="err" onclick="setViewMode('error')">Lỗi tải</button>
-          </div>
-          <div class="seg-control sm-mode-pill" role="group" aria-label="Chế độ hiển thị nhãn đối chiếu">
-            <button type="button" id="btnModeClean" class="active" onclick="toggleSmTags(false)">App gọn</button>
-            <label class="seg-pill-check" id="btnModeCompare" title="Bật hoặc tắt nhãn Kế thừa, Sửa, Mới">
-              <input type="checkbox" id="toggleTags" onchange="toggleSmTags(this.checked)" />
-              <span>So sánh bản cũ</span>
-            </label>
-          </div>
         </div>
       </header>
 
@@ -1262,7 +1248,7 @@
       setTimeout(() => { el.style.opacity = '0'; el.style.transition = 'opacity .25s'; setTimeout(() => el.remove(), 260); }, 3800);
     }
 
-    const TENANT_WH = 'Kho Cấp 1 — ĐL Miền Bắc (WH-C1-MB01)';
+    const TENANT_WH = 'Kho Cấp 1 - ĐL Miền Bắc (WH-C1-MB01)';
     const state = {
       screen: 'c1',
       viewMode: 'normal',
@@ -1275,7 +1261,7 @@
 
       exports: [
         { id: 'EXP-MB-044', date: '18/12/2026', customer: 'Hộ KD An Nhiên', type: 'Xuất cho khách hàng', purpose: 'sale', qty: 2, bc: 'UNT00011011 đến UNT00011012', status: 'COMPLETED', note: 'Đã nhận đủ', ship: 'Viettel Post · VP88219' },
-        { id: 'EXP-MB-041', date: '17/12/2026', customer: 'ĐL Cấp 2 — Bắc Ninh', type: 'Xuất qua đại lý Cấp 2', purpose: 'sale', qty: 12, bc: 'UNT00012001 đến UNT00012012', status: 'COMPLETED', note: 'Đã nhận đủ', ship: 'Giao trực tiếp' },
+        { id: 'EXP-MB-041', date: '17/12/2026', customer: 'ĐL Cấp 2 - Bắc Ninh', type: 'Xuất qua đại lý Cấp 2', purpose: 'sale', qty: 12, bc: 'UNT00012001 đến UNT00012012', status: 'COMPLETED', note: 'Đã nhận đủ', ship: 'Giao trực tiếp' },
         { id: 'RET-10-MB-003', date: '18/12/2026', customer: 'Kho Cấp 0 (Root)', type: 'Hoàn trả Cấp 0', purpose: 'sale', qty: 10, bc: 'UNT00011050 đến UNT00011059', status: 'IN_TRANSIT', note: 'Đang giao về Cấp 0', ship: 'GHN Express · GH9920' }
       ],
     };
@@ -1327,57 +1313,43 @@
 
     KhoTDGD.caiDat({ vai: 'cap1', kho: KhoChung.KHO_MB, di: { nhap: () => goScreen('c2', { c2Tab: 'direct' }), xuat: () => goScreen('c3', { c3Tab: 'orders' }), qua: () => goScreen('c3', { c3Tab: 'gift' }), cap: () => goScreen('c2'), chuyen: () => goScreen('c7'), kiemKe: () => goScreen('c5', { c5Tab: 'counts' }), taiSan: () => goScreen('c6'), suCo: () => goScreen('c4'), lichSu: () => goScreen('c5', { c5Tab: 'history' }) } });
     const TD = KhoTDGD.danhSach('cap1');
+    const muc = (id, title, action, isActive, khac) => Object.assign({ id, title, action, isActive }, khac);
+    const mucTd = (khoa) => { const m = TD.find((x) => x.khoa === khoa); return muc('td_' + khoa, m.ten, `goScreen('td_${khoa}')`, () => chinh(state.screen) === 'td_' + khoa); };
+    // Màn phụ nằm thành tab trong màn chính
+    const CHINH = { td_cb: 'td_viec', td_dash: 'td_bc', td_mm: 'c1', td_kg: 'c1', td_mat: 'c4' };
+    const chinh = (id) => CHINH[id] || id;
+    const tabTon = () => KhoGD.thanhTab([['Tồn kho', "goScreen('c1',{c1Tab:'physical'})", 'physical'], ['Sổ quyền lợi số', "goScreen('c1',{c1Tab:'digital'})", 'digital'], ['Kỳ đối soát ký gửi', "goScreen('c1',{c1Tab:'consignment'})", 'consignment'], ['Đề xuất bổ sung, Min - Max', "goScreen('td_mm')", 'mm']].map(([title, onclick, k]) => ({ title, onclick, active: state.screen === 'c1' ? state.c1.tab === k : k === { td_mm: 'mm', td_kg: 'consignment' }[state.screen] })));
+    function thanhGop(man) {
+      if (man === 'td_mm' || man === 'td_kg') return tabTon(); // c1 tự vẽ thanh này
+      const n = [[['td_viec', 'Việc của tôi'], ['td_cb', 'Cảnh báo']], [['td_bc', 'Báo cáo'], ['td_dash', 'Dashboard']], [['c4', 'Phiếu sự cố'], ['td_mat', 'Biên bản mất, hỏng hẳn']]].find((g) => g.some(([id]) => id === man));
+      return n ? KhoGD.thanhTab(n.map(([id, title]) => ({ title, active: id === man, onclick: `goScreen('${id}')` }))) : '';
+    }
     const SIDEBAR_GROUPS = [
-      {
-        group: 'Tồn kho và mã hàng',
-        items: [
-          { id: 'c1', num: '1', title: 'Tồn kho', wf: '', action: "goScreen('c1',{c1Tab:'physical'})", isActive: () => state.screen === 'c1' && state.c1.tab === 'physical' },
-          { id: 'c1', num: '2', title: 'Quyền lợi số và ký gửi', wf: '', action: "goScreen('c1',{c1Tab:'digital'})", isActive: () => state.screen === 'c1' && state.c1.tab !== 'physical', primary: false },
-          { id: 'c5', num: '3', title: 'In tem', wf: '', action: "goScreen('c5',{c5Tab:'tem'})", isActive: () => state.screen === 'c5' && state.c5.tab === 'tem', primary: false }
-        ]
-      },
-      {
-        group: 'Nhập và xuất',
-        items: [
-          { id: 'c2', num: '4', title: 'Yêu cầu cấp hàng, nhận và trả hàng', wf: '', action: "goScreen('c2')", isActive: () => state.screen === 'c2' },
-          { id: 'c3', num: '5', title: 'Xuất bán và quà kèm đơn', wf: '', action: "goScreen('c3',{c3Tab:'orders'})", isActive: () => state.screen === 'c3' && (state.c3.tab === 'gift' || KhoNXGD.tabDang('c3') !== 'ls') },
-          { id: 'c3', num: '6', title: 'Lịch sử xuất hàng', wf: '', action: "goScreen('c3',{c3Tab:'exports'})", isActive: () => state.screen === 'c3' && state.c3.tab !== 'gift' && KhoNXGD.tabDang('c3') === 'ls', primary: false }
-        ]
-      },
-      {
-        group: 'Xử lý và kiểm soát',
-        items: [
-          { id: 'c4', num: '7', title: 'Sự cố, bảo hành', wf: '', action: "goScreen('c4')", isActive: () => state.screen === 'c4' },
-          { id: 'c5', num: '8', title: 'Kiểm kê', wf: '', action: "goScreen('c5',{c5Tab:'counts'})", isActive: () => state.screen === 'c5' && state.c5.tab === 'counts' },
-          { id: 'c5', num: '9', title: 'Lịch sử phiếu và sửa sai', wf: '', action: "goScreen('c5',{c5Tab:'phieu'})", isActive: () => state.screen === 'c5' && ['phieu', 'history'].includes(state.c5.tab), primary: false }
-        ]
-      },
-      {
-        group: 'Tài sản và chuyển đổi',
-        items: [
-          { id: 'c6', num: '10', title: 'Tài sản nội bộ', wf: '', quyen: 'internal', action: "goScreen('c6')", isActive: () => state.screen === 'c6' },
-          { id: 'c7', num: '11', title: 'Chuyển đổi mục đích', wf: '', quyen: 'chuyenMucDich', action: "goScreen('c7')", isActive: () => state.screen === 'c7' }
-        ]
-      },
-      {
-        group: 'Công việc và theo dõi',
-        items: TD.map((m, i) => ({ id: 'td_' + m.khoa, num: String(12 + i), title: m.ten, wf: '', action: `goScreen('td_${m.khoa}')`, isActive: () => state.screen === 'td_' + m.khoa }))
-      }
+      { group: 'Việc hôm nay', items: [mucTd('viec'), mucTd('nhanh')] },
+      { group: 'Nhập, xuất hàng', items: [
+        muc('c2', 'Yêu cầu cấp hàng, nhận và trả hàng', "goScreen('c2')", () => state.screen === 'c2'),
+        muc('c3', 'Xuất bán và quà kèm đơn', "goScreen('c3',{c3Tab:'orders'})", () => state.screen === 'c3')
+      ] },
+      { group: 'Hàng trong kho', items: [
+        muc('c1', 'Tồn kho', "goScreen('c1',{c1Tab:'physical'})", () => chinh(state.screen) === 'c1'),
+        muc('c5', 'Kiểm kê', "goScreen('c5',{c5Tab:'counts'})", () => state.screen === 'c5' && state.c5.tab === 'counts'),
+        muc('c5', 'In tem', "goScreen('c5',{c5Tab:'tem'})", () => state.screen === 'c5' && state.c5.tab === 'tem', { primary: false })
+      ] },
+      { group: 'Tài sản và chuyển đổi', items: [
+        muc('c6', 'Tài sản nội bộ', "goScreen('c6')", () => state.screen === 'c6', { quyen: 'internal' }),
+        muc('c7', 'Chuyển đổi mục đích', "goScreen('c7')", () => state.screen === 'c7', { quyen: 'chuyenMucDich' })
+      ] },
+      { group: 'Hàng lỗi, bảo hành', items: [muc('c4', 'Sự cố, bảo hành', "goScreen('c4')", () => chinh(state.screen) === 'c4')] },
+      { group: 'Tra cứu, báo cáo', items: [
+        muc('c5', 'Lịch sử phiếu và sửa sai', "goScreen('c5',{c5Tab:'phieu'})", () => state.screen === 'c5' && ['phieu', 'history'].includes(state.c5.tab), { primary: false }),
+        muc('td_bc', 'Báo cáo', "goScreen('td_bc')", () => chinh(state.screen) === 'td_bc')
+      ] }
     ];
 
     function renderSidebar() {
-      document.getElementById('sidebarNav').innerHTML = SIDEBAR_GROUPS.map(g => ({ ...g, items: g.items.filter(s => !s.quyen || coQuyen(s.quyen)) })).filter(g => g.items.length).map(g => `
-        <div class="sidebar-group-label">${g.group}</div>
-        ${g.items.map(s => {
-          const badge = s.primary === false ? null : getScreenBadge(s.id);
-          return `
-          <button class="nav-item ${s.isActive() ? 'active' : ''}" onclick="${s.action}">
-            <span class="nav-num">${s.num}</span>
-            <span class="nav-label-wrap"><span class="nav-title">${s.title}</span><span class="nav-wf">${s.wf}</span></span>
-            ${badge ? `<span class="nav-alert-badge ${badge.cls}" title="${esc(badge.title)}">${badge.count}</span>` : ''}
-          </button>`;
-        }).join('')}
-      `).join('');
+      KhoGD.veMenu('sidebarNav', SIDEBAR_GROUPS.map(g => ({ group: g.group, items: g.items.filter(s => !s.quyen || coQuyen(s.quyen)).map(s => ({
+        title: s.title, active: s.isActive(), badge: s.primary === false ? null : getScreenBadge(s.id), onclick: s.action
+      })) })));
     }
     function resolveScreenFromUrl(validIds, fallback) {
       try {
@@ -1403,8 +1375,8 @@
       window.scrollTo({ top: 0, behavior: 'instant' });
     }
     function setViewMode(mode) {
+      KhoMP.ghiCheDo(mode);
       state.viewMode = mode;
-      ['modeNormal','modeEmpty','modeError'].forEach((id, idx) => document.getElementById(id).classList.toggle('active', mode === ['normal','empty','error'][idx]));
       renderCurrent();
     }
     function toggleSmTags(checked) {
@@ -1451,11 +1423,7 @@
     function renderScreen1() {
       const f = state.c1;
       return `
-        <div class="tabs">
-          <button class="tab-btn ${f.tab==='physical'?'active':''}" onclick="goScreen('c1',{c1Tab:'physical'})">Tồn kho</button>
-          <button class="tab-btn ${f.tab==='digital'?'active':''}" onclick="goScreen('c1',{c1Tab:'digital'})">Sổ quyền lợi số</button>
-          <button class="tab-btn ${f.tab==='consignment'?'active':''}" onclick="goScreen('c1',{c1Tab:'consignment'})">Kỳ đối soát ký gửi</button>
-        </div>
+        ${tabTon()}
         ${f.tab === 'digital' ? KhoNXGD.soQuyen('c1s', KhoChung.KHO_MB) : f.tab === 'consignment' ? renderC1Consignment() : KhoNXGD.tonKho('c1', KhoChung.KHO_MB)}`;
     }
 
@@ -1521,7 +1489,7 @@
       const map = { ...Object.fromEntries(TD.map((m) => ['td_' + m.khoa, () => KhoTDGD.man(m.khoa)])), c1: renderScreen1, c2: renderScreen2, c3: renderScreen3, c4: renderScreen4, c5: renderScreen5, c6: () => KhoTSGD.man('c6', KhoChung.KHO_MB), c7: () => KhoTSGD.manChuyen('c7', KhoChung.KHO_MB) };
       if ((state.screen === 'c6' && !coQuyen('internal')) || (state.screen === 'c7' && !coQuyen('chuyenMucDich'))) state.screen = 'c1';
       renderSidebar();
-      el.innerHTML = (map[state.screen] || renderScreen1)();
+      el.innerHTML = thanhGop(state.screen) + (map[state.screen] || renderScreen1)();
       enhanceCompactBanners();
     }
     function renderCurrentKeepFocus(inputEl) {

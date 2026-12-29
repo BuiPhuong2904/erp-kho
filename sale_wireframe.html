@@ -3,15 +3,17 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" href="./VP%20ERP.png" />
   <title>ERP CORE - Kho - Sale</title>
   <link rel="stylesheet" href="./kho.css" />
+<script src="./kho_mo_phong.js"></script>
 </head>
 <body>
   <div class="app-shell">
     <aside class="sidebar">
-      <div class="brand"><div class="brand-logo">EC</div><div><div class="brand-title">ERP CORE - Kho</div><div class="brand-sub">Sale</div></div></div>
+      <div class="brand"><img class="brand-logo" src="./VP%20ERP.png" alt="VP ERP"><div><div class="brand-title">ERP CORE - Kho</div><div class="brand-sub">Sale</div></div></div>
       <nav class="nav-list" id="sidebarNav"></nav>
-      <div class="sidebar-footer"><div>Thao tác trên đơn CRM</div><a href="./index.html" class="sidebar-back-btn">← Chọn vai trò khác</a></div>
+      <div class="sidebar-footer"><div>Thao tác trên đơn CRM</div></div>
     </aside>
     <div class="main-area">
       <header class="topbar"><div class="topbar-left"><span class="role-pill" id="vaiTro"></span></div><div class="topbar-controls" id="topPhai"></div></header>
@@ -44,16 +46,14 @@
     const bang = (dau, dong, trong) => dong.length ? `<div class="table-wrap"><table class="data-table"><thead><tr>${dau.map((x) => `<th>${x}</th>`).join('')}</tr></thead><tbody>${dong.join('')}</tbody></table></div>` : `<div class="kg-trong">${trong}</div>`;
 
     const VAI = 'Sale', NGUOI = () => 'NV-0060';
-    const S = { man: 'phieu', tim: '' };
+    const S = { man: 'viec', tim: '' };
     KhoTDGD.caiDat({ vai: 'sale', kho: '', di: { don: () => moMan('don'), xuat: () => moMan('don'), qua: () => moMan('qua') } });
     const MENU = [
-      { nhom: 'Công việc', muc: [{ id: 'viec', so: 5, ten: 'Trung tâm công việc', phu: 'Việc của đơn mình' }] },
-      { nhom: 'Phiếu của tôi', muc: [{ id: 'phieu', so: 1, ten: 'Yêu cầu tôi đã gửi', phu: 'Trạng thái và lịch sử' }] },
+      { nhom: 'Việc hôm nay', muc: [{ id: 'viec', so: 5, ten: 'Trung tâm công việc', phu: 'Việc của đơn mình' }] },
       { nhom: 'Đơn hàng CRM', muc: [{ id: 'don', so: 2, ten: 'Tồn kho và giữ chỗ trên đơn', phu: 'Lập đơn, giữ hàng, bàn giao' }, { id: 'qua', so: 3, ten: 'Quà kèm đơn', phu: 'Chọn, đổi, bỏ quà' }] },
       { nhom: 'Sau bán hàng', muc: [{ id: 'suco', so: 4, ten: 'Sự cố và đổi trả', phu: 'Báo và theo dõi cho khách' }] }
     ];
     const MAN = {
-      phieu: () => dauTrang('Yêu cầu tôi đã gửi', 'Sale chỉ xem và hủy yêu cầu do mình lập, không duyệt và không ghi sổ.') + '<div class="card">' + bang(['Mã', 'Loại', 'Nội dung', 'Ngày gửi', 'Trạng thái', ''], K.doc().phieu.filter((p) => p.nguoiLap === NGUOI()).map((p) => '<tr><td>' + G.lkPhieu(p.ma) + '</td><td>' + esc(K.tenLoai(p.loai)) + '</td><td>' + esc(p.noiDung) + '</td><td>' + K.ngayGio(p.guiLuc || p.ngayLap) + '</td><td>' + G.tt(p.trangThai) + '</td><td><button class="btn btn-sm" onclick="KhoGD.moPhieu(\'' + p.ma + '\')">Xem</button></td></tr>'), 'Bạn chưa gửi yêu cầu nào.') + '</div>',
       viec: () => KhoTDGD.man('viec'),
       don: () => KhoNXGD.donSale('don'),
       qua: () => KhoNXGD.quaSale('qua'),
@@ -61,9 +61,10 @@
     };
 
     function veMenu() {
-      document.getElementById('sidebarNav').innerHTML = MENU.map((n) => `<div class="sidebar-group-label">${n.nhom}</div>${n.muc.map((m) => `<button class="nav-item ${S.man === m.id ? 'active' : ''}" onclick="moMan('${m.id}')"><span class="nav-num">${m.so}</span><span class="nav-label-wrap"><span class="nav-title">${m.ten}</span><span class="nav-wf">${m.phu}</span></span></button>`).join('')}`).join('');
+      G.veMenu('sidebarNav', MENU.map((n) => ({ group: n.nhom, items: n.muc.map((m) => ({ title: m.ten, hint: m.phu, active: S.man === m.id, onclick: `moMan('${m.id}')` })) })));
     }
-    function ve() { veMenu(); const n = K.nguoi(NGUOI()); document.getElementById('vaiTro').textContent = VAI + ' - ' + n.ten; document.getElementById('pageContent').innerHTML = MAN[S.man](); }
+    function ve() { veMenu(); const n = K.nguoi(NGUOI()); document.getElementById('vaiTro').textContent = VAI + ' - ' + n.ten; document.getElementById('pageContent').innerHTML = KhoMP.hop() || MAN[S.man](); }
+    function setViewMode(mode) { KhoMP.ghiCheDo(mode); ve(); }
     function moMan(id) { S.man = id; try { history.replaceState(null, '', '#' + id); } catch (_e) { /* mở bằng file */ } ve(); window.scrollTo(0, 0); }
     G.caiDat({ nguoi: NGUOI, lamMoi: ve });
     KhoNXGD.caiDat({ nguoi: NGUOI });

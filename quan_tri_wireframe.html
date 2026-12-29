@@ -3,15 +3,17 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" href="./VP%20ERP.png" />
   <title>ERP CORE - Kho - Quản trị</title>
   <link rel="stylesheet" href="./kho.css" />
+<script src="./kho_mo_phong.js"></script>
 </head>
 <body>
   <div class="app-shell">
     <aside class="sidebar">
-      <div class="brand"><div class="brand-logo">EC</div><div><div class="brand-title">ERP CORE - Kho</div><div class="brand-sub">Quản trị</div></div></div>
+      <div class="brand"><img class="brand-logo" src="./VP%20ERP.png" alt="VP ERP"><div><div class="brand-title">ERP CORE - Kho</div><div class="brand-sub">Quản trị</div></div></div>
       <nav class="nav-list" id="sidebarNav"></nav>
-      <div class="sidebar-footer"><div>Danh mục, cấu hình và phân quyền</div><a href="./index.html" class="sidebar-back-btn">← Chọn vai trò khác</a></div>
+      <div class="sidebar-footer"><div>Danh mục, cấu hình và phân quyền</div></div>
     </aside>
     <div class="main-area">
       <header class="topbar"><div class="topbar-left"><span class="role-pill" id="vaiTro"></span></div><div class="topbar-controls" id="topPhai"></div></header>
@@ -47,10 +49,10 @@
     const S = { man: 'sku', tabSku: 'sku', f: { tim: '', nhom: '', td: '', tt: '' }, khoSua: '*', loaiSua: '', nk: '' };
     const MENU = [
       { nhom: 'Danh mục', muc: [{ id: 'sku', so: 1, ten: 'Danh mục SKU', phu: 'SKU, nhóm, đơn vị, nhà cung cấp' }, { id: 'kho', so: 2, ten: 'Danh mục kho', phu: 'Kho cấp 0 và cấp 1' }] },
-      { nhom: 'Cấu hình', muc: [{ id: 'ma', so: 3, ten: 'Mã và mẫu tem', phu: 'PRD, UNT, ENT, khổ tem' }, { id: 'duyet', so: 4, ten: 'Phê duyệt', phu: 'Ngưỡng và người duyệt' }, { id: 'cbch', so: 7, ten: 'Cấu hình cảnh báo', phu: 'Bật tắt, người nhận' }, { id: 'quyen', so: 5, ten: 'Phân quyền', phu: 'Đơn vị, kho, mục đích, nghiệp vụ' }] },
+      { nhom: 'Cấu hình', muc: [{ id: 'ma', so: 3, ten: 'Mã và mẫu tem', phu: 'PRD, UNT, ENT, khổ tem' }, { id: 'duyet', so: 4, ten: 'Phê duyệt', phu: 'Ngưỡng và người duyệt' }, { id: 'chinhsach', so: 8, ten: 'Chính sách nghiệp vụ', phu: 'Trả hàng, hạn mức quà' }, { id: 'cbch', so: 7, ten: 'Cấu hình cảnh báo', phu: 'Bật tắt, người nhận' }, { id: 'quyen', so: 5, ten: 'Phân quyền', phu: 'Đơn vị, kho, mục đích, nghiệp vụ' }] },
       { nhom: 'Theo dõi', muc: [{ id: 'nhatky', so: 6, ten: 'Lịch sử thay đổi', phu: 'Dữ liệu trước và sau' }] }
     ];
-    const MAN = { sku: manSku, kho: manKho, ma: manMa, duyet: manDuyet, quyen: manQuyen, nhatky: manNhatKy, cbch: () => KhoTDGD.man('cbch') };
+    const MAN = { chinhsach: manChinhSach, sku: manSku, kho: manKho, ma: manMa, duyet: manDuyet, quyen: manQuyen, nhatky: manNhatKy, cbch: () => KhoTDGD.man('cbch') };
 
     // ----- Danh mục SKU -----
     const DM = { nhomHang: 'Nhóm hàng', donViTinh: 'Đơn vị tính', nhaCungCap: 'Nhà cung cấp' };
@@ -94,7 +96,7 @@
       const st = K.doc();
       return dauTrang('Danh mục kho', 'Kho cấp 0 do Quản trị khai báo. Kho cấp 1 tự tạo khi đại lý cấp 1 được kích hoạt trên CRM.', '<button class="btn btn-primary" onclick="formKho()">Thêm kho cấp 0</button>')
         + '<div class="card">' + bang(['Mã kho', 'Tên kho', 'Cấp', 'Đơn vị sở hữu', 'Trạng thái', ''], st.khos.map((k) => `<tr><td class="kg-ma">${esc(k.ma)}</td><td>${esc(k.ten)}</td><td>Cấp ${k.cap}</td><td>${esc(k.donVi)}</td><td>${G.tt(k.trangThai)}</td><td>${k.trangThai === 'Đang dùng' ? '<button class="btn btn-sm" onclick="formKho(\'' + k.ma + '\')">Sửa tên</button>' : '<span class="small muted">Chỉ xem lịch sử</span>'}</td></tr>`), 'Chưa có kho.') + '</div>'
-        + '<div class="card"><div class="card-header"><h3 class="card-title">Đại lý từ CRM</h3></div><div class="card-body" style="padding-bottom:0;"><p class="small muted" style="margin-top:0;">Bảng này mô phỏng thông tin CRM gửi sang, để thử việc tự tạo kho và chặn đổi cấp.</p></div>' + bang(['Đại lý', 'Cấp', 'Trạng thái', 'Kho', ''], st.daiLy.map((d) => { const k = st.khos.find((x) => x.daiLy === d.ma); return `<tr><td>${esc(d.ten)}<div class="kg-ma">${esc(d.ma)}</div></td><td>Cấp ${d.cap}</td><td>${G.tt(d.trangThai)}</td><td>${k ? esc(k.ten) + ' ' + G.tt(k.trangThai) : 'Không có kho'}</td><td style="white-space:nowrap;"><button class="btn btn-sm" onclick="kichHoat('${d.ma}')">${d.trangThai === 'Chờ kích hoạt' ? 'CRM kích hoạt' : 'CRM gửi lại'}</button> <button class="btn btn-sm" onclick="doiCap('${d.ma}')">Đổi sang cấp ${d.cap === 1 ? 2 : 1}</button></td></tr>`; }), 'Chưa có đại lý.') + '</div>';
+        + '<div class="card"><div class="card-header"><h3 class="card-title">Đại lý từ CRM</h3></div><div class="card-body" style="padding-bottom:0;"><p class="small muted" style="margin-top:0;">Bảng này mô phỏng thông tin CRM gửi sang, để thử việc tự tạo kho và chặn đổi cấp.</p></div>' + bang(['Đại lý', 'Cấp', 'Trạng thái', 'Kho', ''], st.daiLy.map((d) => { const k = st.khos.find((x) => x.daiLy === d.ma); return `<tr><td>${esc(d.ten)}<div class="kg-ma">${esc(d.ma)}</div></td><td>Cấp ${d.cap}</td><td>${G.tt(d.trangThai)}</td><td>${k ? esc(k.ten) + ' ' + G.tt(k.trangThai) : 'Không có kho'}</td><td style="white-space:nowrap;"><button class="btn btn-sm" onclick="kichHoat('${d.ma}')">${d.trangThai === 'Chờ kích hoạt' ? 'Giả lập: CRM kích hoạt' : 'Giả lập: CRM gửi lại'}</button> <button class="btn btn-sm" onclick="doiCap('${d.ma}')">Đổi sang cấp ${d.cap === 1 ? 2 : 1}</button></td></tr>`; }), 'Chưa có đại lý.') + '</div>';
     }
     function formKho(ma) { const k = ma ? K.kho(ma) : null; G.mo({ co: 'hep', tieuDe: k ? 'Sửa tên kho' : 'Thêm kho cấp 0', than: o('Mã kho', '<input id="khoMa" value="' + esc(k ? k.ma : '') + '" ' + (k ? 'disabled' : 'placeholder="WH-ROOT-01"') + '>', true) + '<div style="height:12px;"></div>' + o('Tên kho', '<input id="khoTen" value="' + esc(k ? k.ten : '') + '">', true), chan: '<button class="btn" onclick="KhoGD.dong(1)">Đóng</button><button class="btn btn-primary" onclick="luuKho(' + (!k) + ')">Lưu</button>' }); }
     function luuKho(moi) { const r = K.luuKho0({ ma: gt('khoMa'), ten: gt('khoTen') }, NGUOI(), moi); if (!r.ok) { G.baoLoi(r.loi); return; } G.dong(1); ve(); showToast('Đã lưu kho.', 'success'); }
@@ -128,8 +130,37 @@
       const ds = st.cauHinhDuyet.slice().sort((a, b) => Object.keys(K.LOAI_PHIEU).indexOf(a.loai) - Object.keys(K.LOAI_PHIEU).indexOf(b.loai));
       return dauTrang('Cấu hình phê duyệt', 'Thay đổi chỉ áp dụng cho phiếu gửi sau. Phiếu đang chờ giữ cách duyệt lúc gửi.', '<button class="btn btn-primary" onclick="formDuyet(-1)">Thêm cấu hình cho một kho</button>')
         + '<div class="kg-tin">Phiếu từ ngưỡng trở lên, vượt mức duyệt của người duyệt hoặc cần xác nhận thực tế thì duyệt hai lần. Người lập không duyệt phiếu của mình, người duyệt lần một không duyệt cuối. Loại phiếu chưa cấu hình thì phải duyệt.</div>'
-        + '<div class="card">' + bang(['Loại phiếu', 'Kho', 'Cách xử lý', 'Ngưỡng duyệt cuối', 'Người duyệt lần một', 'Người duyệt cuối', 'Hạn duyệt', ''], ds.map((c) => `<tr><td>${esc(K.tenLoai(c.loai))}</td><td>${c.kho === '*' ? 'Mọi kho' : esc(K.tenKho(c.kho))}</td><td>${esc(K.CACH_DUYET[c.cach])}</td><td class="num" style="white-space:nowrap;">${['khiXacNhan', 'keThua'].includes(c.cach) ? 'Không xét' : K.tien(c.nguong)}</td><td>${esc(K.ten(c.nguoiDuyet1))}</td><td>${esc(K.ten(c.nguoiDuyetCuoi))}</td><td>${c.han} ngày</td><td><button class="btn btn-sm" onclick="formDuyet(${st.cauHinhDuyet.indexOf(c)})">Sửa</button></td></tr>`), '') + '</div>';
+        + '<div class="card">' + bang(['Loại phiếu', 'Kho', 'Cách xử lý', 'Ngưỡng duyệt cuối', 'Người duyệt lần một', 'Người duyệt cuối', 'Hạn duyệt', ''], ds.map((c) => `<tr><td>${esc(K.tenLoai(c.loai))}</td><td>${c.kho === '*' ? 'Mọi kho' : esc(K.tenKho(c.kho))}</td><td>${esc(K.CACH_DUYET[c.cach])}</td><td class="num" style="white-space:nowrap;">${['khiXacNhan', 'keThua'].includes(c.cach) ? 'Không xét' : K.tien(c.nguong)}</td><td>${esc(K.ten(c.nguoiDuyet1))}</td><td>${esc(K.ten(c.nguoiDuyetCuoi))}</td><td>${c.han} ngày</td><td><button class="btn btn-sm" onclick="formDuyet(${st.cauHinhDuyet.indexOf(c)})">Sửa</button></td></tr>`), '') + '</div>' + bangChoDuyet();
     }
+    // Phiếu đang chờ: đổi người duyệt khi người được giao mất quyền hoặc vắng lâu
+    function bangChoDuyet() {
+      const ds = K.doc().phieu.filter((p) => K.buocDuyet(p) > 0 && p.chinhSach);
+      return '<div class="card"><div class="card-header"><h3 class="card-title">Phiếu đang chờ duyệt</h3></div>' + bang(['Mã phiếu', 'Loại phiếu', 'Kho', 'Người duyệt', 'Đã chờ', ''], ds.map((p) => { const ng = K.nguoiDuyetHienTai(p); const q = ng ? K.duocDuyet(p, ng) : { ok: false }; const ngay = Math.floor(K.gioCho(p) / 24); return `<tr><td><button type="button" class="kg-lk kg-ma" onclick="KhoGD.moPhieu('${p.ma}')">${p.ma}</button></td><td>${esc(K.tenLoai(p.loai))}</td><td>${esc(K.tenKho(p.kho))}</td><td>${esc(ng ? K.ten(ng) : 'Chưa có người đủ quyền')}${q.ok ? '' : ' <span class="kg-tt do">Không còn đủ quyền</span>'}</td><td>${ngay} ngày${K.quaHan(p) ? ' <span class="kg-tt do">Quá hạn</span>' : ''}</td><td><button type="button" class="btn btn-sm" onclick="formDoiDuyet('${p.ma}')">Đổi người duyệt</button></td></tr>`; }), 'Không có phiếu chờ duyệt.') + '</div>';
+    }
+    function formDoiDuyet(ma) {
+      const ds = K.nguoiDuyetThay(K.phieu(ma));
+      G.mo({ co: 'hep', giu: true, tieuDe: 'Đổi người duyệt ' + ma, than: ds.length ? '<div class="kg-luoi">' + o('Người duyệt mới', '<select id="ddNguoi">' + chonDs(ds.map((u) => [u.ma, u.ten]), '', 'Chọn người') + '</select>', true, 'ca') + o('Lý do', '<input id="ddLyDo">', true, 'ca') + '</div>' : '<div class="kg-bao">Không còn ai khác đủ quyền duyệt phiếu này. Giao thêm quyền ở mục Phân quyền.</div>', chan: '<button class="btn" onclick="KhoGD.dong(1)">Đóng</button>' + (ds.length ? '<button class="btn btn-primary" onclick="luuDoiDuyet(\'' + ma + '\')">Đổi người duyệt</button>' : '') });
+    }
+    function luuDoiDuyet(ma) { const r = K.doiNguoiDuyet(ma, gt('ddNguoi'), gt('ddLyDo'), NGUOI()); if (!r.ok) { G.baoLoi(r.loi); return; } G.dong(1); ve(); showToast('Đã đổi người duyệt ' + ma + '.', 'success'); }
+
+    // ----- Chính sách nghiệp vụ -----
+    function manChinhSach() {
+      const c = KhoNX.chinhSach(); const so_ = (id, v, them) => `<input id="${id}" type="number" min="0" ${them || ''} value="${v}">`;
+      return dauTrang('Chính sách nghiệp vụ', 'Để 0 là không giới hạn. Thay đổi áp dụng cho phiếu lập sau.', '<button class="btn btn-primary" onclick="luuChinhSach()">Lưu chính sách</button>')
+        + '<div class="card"><div class="card-header"><h3 class="card-title">Trả hàng</h3></div><div class="card-body"><div class="kg-luoi">'
+        + o('Số ngày được trả kể từ ngày xuất', so_('csNgay', c.traNgay)) + o('Quà kèm đơn khi trả hàng', '<select id="csQua">' + chonDs(KhoNX.QUA_KEM.map((x) => [x, x]), c.traQua) + '</select>')
+        + '<div class="kg-o ca"><label>Nhóm hàng không nhận trả</label><div id="csNhom">' + K.doc().nhomHang.map((n) => `<label class="kg-chon"><input type="checkbox" value="${esc(n.ten)}" ${c.traNhomCam.includes(n.ten) ? 'checked' : ''}><span>${esc(n.ten)}</span></label>`).join('') + '</div></div></div></div></div>'
+        + '<div class="card"><div class="card-header"><h3 class="card-title">Hạn mức quà tặng</h3></div><div class="card-body"><div class="kg-luoi">'
+        + o('Mỗi đơn hàng, tự duyệt đến (đồng)', so_('csDon', c.hanMucQua, 'step="100000"')) + o('Mỗi người nhận trong tháng (đồng)', so_('csNhan', c.hanMucNguoiNhan, 'step="100000"')) + o('Mỗi chương trình (đồng)', so_('csCt', c.hanMucCt, 'step="100000"'))
+        + '</div><div class="kg-goi">Vượt hạn mức người nhận hoặc chương trình thì yêu cầu phải duyệt, kể cả khi còn trong hạn mức đơn.</div></div></div>'
+        + '<div class="card"><div class="card-header"><h3 class="card-title">Thuế trong giá vốn</h3></div><div class="card-body"><div class="kg-luoi">' + o('Thuế GTGT đầu vào', '<select id="csThue">' + chonDs([['co', 'Được khấu trừ: giá vốn tính theo đơn giá chưa thuế'], ['khong', 'Không được khấu trừ: giá vốn tính theo đơn giá có thuế']], c.khauTruThue ? 'co' : 'khong') + '</select>') + '</div><div class="kg-goi">Áp dụng cho phiếu nhập ghi sổ sau khi lưu. Giá vốn hàng tồn tính theo bình quân gia quyền di động.</div></div></div>'
+        + '<div class="card"><div class="card-header"><h3 class="card-title">Hàng chậm luân chuyển</h3></div><div class="card-body"><div class="kg-luoi">' + o('Không xuất bán trong số ngày', so_('csCham', c.ngayCham)) + '</div></div></div>';
+    }
+    function luuChinhSach() {
+      const r = KhoNX.luuChinhSach({ traNgay: Number(gt('csNgay')), traQua: gt('csQua'), traNhomCam: Array.from(document.querySelectorAll('#csNhom input:checked')).map((x) => x.value), hanMucQua: Number(gt('csDon')), hanMucNguoiNhan: Number(gt('csNhan')), hanMucCt: Number(gt('csCt')), ngayCham: Number(gt('csCham')), khauTruThue: gt('csThue') === 'co' }, NGUOI());
+      if (!r.ok) { showToast(r.loi[0], 'error'); return; } ve(); showToast('Đã lưu chính sách.', 'success');
+    }
+
     function formDuyet(i) {
       const st = K.doc(); const moi = i < 0; const c = moi ? { loai: '', kho: '', cach: 'phaiDuyet', nguong: K.NGUONG_GOC, nguoiDuyet1: '', nguoiDuyetCuoi: '', han: 2 } : st.cauHinhDuyet[i];
       const nguoiCo = (v) => st.nguoiDung.filter((n) => n.trangThai === 'Đang dùng' && n.vaiTro.includes(v)).map((n) => [n.ma, n.ten + (n.mucDuyet ? ' (đến ' + K.tien(n.mucDuyet) + ')' : '')]);
@@ -165,6 +196,7 @@
         + '<div class="kg-o"><label>Vai trò<span class="batbuoc">*</span></label>' + nhom('qVai', Object.keys(K.BO_QUYEN).map((v) => [v, v]), n.vaiTro) + '</div>'
         + '<div class="kg-o"><label>Đơn vị sở hữu<span class="batbuoc">*</span></label>' + nhom('qDv', [...new Set(st.khos.map((k) => k.donVi))].map((v) => [v, v]), n.donVi) + '</div>'
         + '<div class="kg-o"><label>Kho được giao</label>' + nhom('qKho', st.khos.filter((k) => k.trangThai === 'Đang dùng').map((k) => [k.ma, k.ten]), n.kho) + '</div>'
+        + '<div class="kg-o"><label>Phòng ban được kiểm tài sản (Hành chính)</label>' + nhom('qPb', KhoTS.ts().phongBan.map((x) => [x.ma, x.ten]), n.phongBan || []) + '<div class="kg-goi">Không chọn thì theo đơn vị sở hữu.</div></div>'
         + '<div class="kg-o"><label>Mục đích</label><label class="kg-chon"><input type="checkbox" id="qMdRieng" ' + (n.mucDich ? 'checked' : '') + '><span>Giới hạn riêng cho người này</span></label>' + nhom('qMd', Object.entries(K.MUC_DICH), n.mucDich || Object.keys(K.MUC_DICH)) + '<div class="kg-goi">Không chọn giới hạn riêng thì theo vai trò.</div></div>'
         + o('Mức duyệt lần một (đồng)', '<input id="qMuc" type="number" min="0" step="1000000" value="' + (n.mucDuyet || '') + '" placeholder="Để trống nếu không đặt">')
         + o('Trạng thái', '<select id="qTt">' + chonDs(['Đang dùng', 'Ngừng dùng'], n.trangThai) + '</select>')
@@ -173,7 +205,7 @@
     }
     function luuQuyen(ma) {
       const lay = (id) => Array.from(document.querySelectorAll('#' + id + ' input:checked')).map((x) => x.value); const muc = Number(gt('qMuc'));
-      const r = K.luuNguoiDung(ma, { vaiTro: lay('qVai'), donVi: lay('qDv'), kho: lay('qKho'), mucDich: document.getElementById('qMdRieng').checked ? lay('qMd') : null, mucDuyet: muc > 0 ? muc : null, giaVon: document.getElementById('qGia').checked, trangThai: gt('qTt') }, NGUOI());
+      const r = K.luuNguoiDung(ma, { vaiTro: lay('qVai'), donVi: lay('qDv'), phongBan: lay('qPb'), kho: lay('qKho'), mucDich: document.getElementById('qMdRieng').checked ? lay('qMd') : null, mucDuyet: muc > 0 ? muc : null, giaVon: document.getElementById('qGia').checked, trangThai: gt('qTt') }, NGUOI());
       if (!r.ok) { G.baoLoi(r.loi); return; } G.dong(1); ve(); showToast('Đã lưu quyền.', 'success');
     }
 
@@ -182,9 +214,10 @@
     function bangNk() { const q = K.boDau(S.nk); return bang(['Thời gian', 'Người thực hiện', 'Việc', 'Đối tượng', 'Trước', 'Sau'], K.doc().nhatKy.filter((x) => !q || K.boDau(x.nguoi + ' ' + x.viec + ' ' + x.doiTuong).includes(q)).map((x) => '<tr><td style="white-space:nowrap;">' + K.ngayGio(x.luc) + '</td><td>' + esc(x.nguoi) + '</td><td>' + esc(x.viec) + '</td><td>' + esc(x.doiTuong) + '</td><td class="small">' + esc(x.truoc || '-') + '</td><td class="small">' + esc(x.sau || '-') + '</td></tr>'), 'Không có thay đổi nào.'); }
 
     function veMenu() {
-      document.getElementById('sidebarNav').innerHTML = MENU.map((n) => `<div class="sidebar-group-label">${n.nhom}</div>${n.muc.map((m) => `<button class="nav-item ${S.man === m.id ? 'active' : ''}" onclick="moMan('${m.id}')"><span class="nav-num">${m.so}</span><span class="nav-label-wrap"><span class="nav-title">${m.ten}</span><span class="nav-wf">${m.phu}</span></span></button>`).join('')}`).join('');
+      G.veMenu('sidebarNav', MENU.map((n) => ({ group: n.nhom, items: n.muc.map((m) => ({ title: m.ten, hint: m.phu, active: S.man === m.id, onclick: `moMan('${m.id}')` })) })));
     }
-    function ve() { veMenu(); const n = K.nguoi(NGUOI()); document.getElementById('vaiTro').textContent = VAI + ' - ' + n.ten; document.getElementById('pageContent').innerHTML = MAN[S.man](); }
+    function ve() { veMenu(); const n = K.nguoi(NGUOI()); document.getElementById('vaiTro').textContent = VAI + ' - ' + n.ten; document.getElementById('pageContent').innerHTML = KhoMP.hop() || MAN[S.man](); }
+    function setViewMode(mode) { KhoMP.ghiCheDo(mode); ve(); }
     function moMan(id) { S.man = id; try { history.replaceState(null, '', '#' + id); } catch (_e) { /* mở bằng file */ } ve(); window.scrollTo(0, 0); }
     G.caiDat({ nguoi: NGUOI, lamMoi: ve });
     KhoNXGD.caiDat({ nguoi: NGUOI });

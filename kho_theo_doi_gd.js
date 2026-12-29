@@ -35,6 +35,8 @@
     const m = K.timMa(ma); if (!m) return;
     const tim = (f) => K.doc().phieu.find((p) => f(p) && chuaMa(p, m.ma));
     if (viec === 'baoMa') { global.KhoSCGD.baoMa(m.ma); return; }
+    if (viec === 'moGiu') { if (N.don(m.giuCho)) global.KhoNXGD.moDon(m.giuCho); else G.moPhieu(m.giuCho); return; }
+    if (viec === 'nhanLoi') { global.KhoSCGD.nhan(m.giuCho); return; }
     const dich = { chuyen: 'chuyen', banGiao: 'taiSan', thuHoi: 'taiSan', kiemTra: 'taiSan', nhanSua: 'taiSan', xuat: 'xuat', tang: 'qua', cap: 'cap', nhan: 'cap', hoan: 'hoan', nhap: 'nhap', suCo: 'suCo' }[viec];
     if (!dich) { di({ xemQuyen: 'qua', nhapMoi: 'nhap', kiemKe: 'kiemKe' }[viec]); return; }
     di(dich);
@@ -60,6 +62,11 @@
     const q = []; const them = (chu, viec, dich) => { if (cd.di[dich]) q.push([chu, `KhoTDGD.moVoiMa('${viec}','${m.ma}')`]); };
     const loiMa = (chu) => q.push([chu, `KhoTDGD.moVoiMa('baoMa','${m.ma}')`]);
     const c0 = cd.vai === 'cap0'; const tt = m.trangThai;
+    const pg = m.giuCho ? K.phieu(m.giuCho) : null;
+    // Máy lỗi cấp 1 chuyển lên: chỉ kho cấp 0 xác nhận, theo đúng phiếu sự cố
+    if (pg && pg.sc && pg.sc.choNhanCap0 && pg.sc.maHang === m.ma) { if (c0) q.push(['Xác nhận đã nhận', `KhoTDGD.moVoiMa('nhanLoi','${m.ma}')`]); return q; }
+    // Mã đang giữ chỗ: chưa được dùng cho việc khác
+    if (m.giuCho && tt === 'Trong kho') { q.push(['Mở chứng từ đang giữ hàng', `KhoTDGD.moVoiMa('moGiu','${m.ma}')`]); them('Kiểm kê', 'kiemKe', 'kiemKe'); return q; }
     if (m.loai === 'ENT') them('Xem gói và quyền lợi', 'xemQuyen', 'qua');
     else if (m.hieuLuc === 'Dự kiến') them('Mở phiếu nhập chứa mã', 'nhap', 'nhap');
     else if (m.hieuLuc !== 'Đang hiệu lực') return q;
@@ -79,10 +86,10 @@
     const m = tim ? K.timMa(tim) || K.doc().maVach.find((x) => x.serial && K.chuan(x.serial) === K.chuan(tim)) : null;
     let ra = '';
     if (tim && !m) ra = `<div class="kg-loi">Mã ${esc(tim)} chưa có trong hệ thống.</div>`;
-    if (m) ra = `<div class="card"><div class="card-body"><div class="kg-kv"><div><span>Mã</span><b class="kg-ma">${esc(m.ma)}</b></div><div><span>Mặt hàng</span>${esc(ten(m.sku))}<div class="kg-goi">${esc(m.sku)}</div></div><div><span>Mục đích</span>${K.MUC_DICH[m.mucDich] || '-'}</div><div><span>Kho</span>${m.kho ? esc(K.tenKho(m.kho)) : '-'}</div><div><span>Trạng thái</span>${esc(m.trangThai || m.hieuLuc)}</div></div>
+    if (m) ra = `<div class="card"><div class="card-body"><div class="kg-kv"><div><span>Mã</span><b class="kg-ma">${esc(m.ma)}</b></div><div><span>Mặt hàng</span>${esc(ten(m.sku))}<div class="kg-goi">${esc(m.sku)}</div></div><div><span>Mục đích</span>${K.MUC_DICH[m.mucDich] || '-'}</div>${m.giuCho ? `<div><span>Đang giữ cho</span><b class="kg-ma">${esc(m.giuCho)}</b></div>` : ''}<div><span>Kho</span>${m.kho ? esc(K.tenKho(m.kho)) : '-'}</div><div><span>Trạng thái</span>${esc(m.trangThai || m.hieuLuc)}</div></div>
       <div class="flex" style="flex-wrap:wrap;gap:8px;margin-top:14px;">${thaoTac(m).map(([chu, ham]) => nut(chu, ham)).join('')}${cd.di.lichSu ? nut('Tra cứu lịch sử', `KhoTDGD.lichSuMa('${m.ma}')`) : ''}</div></div></div>`;
     return dauTrang('Quét nhanh', 'Quét trước, chọn việc sau. Chỉ hiện việc đúng với trạng thái của mã và quyền của bạn.')
-      + `<div class="card">${loc([o('Quét hoặc nhập mã', `<input value="${esc(f.ma || '')}" placeholder="PRD, UNT, ENT, Serial rồi nhấn Enter" onchange="KhoNXGD.datVe('${id('nhanh')}','ma',this.value)">`)])}</div>${ra}`;
+      + `<div class="card">${loc([o('Quét hoặc nhập mã', `<div class="kg-quet-o"><input value="${esc(f.ma || '')}" placeholder="PRD, UNT, ENT, Serial rồi nhấn Enter" onchange="KhoNXGD.datVe('${id('nhanh')}','ma',this.value)"></div>`)])}</div>${ra}`;
   }
   function lichSuMa(ma) { global.KhoBC.timSan(ma); di('lichSu'); }
 
@@ -104,13 +111,27 @@
   }
 
   // =================== SCR-KHO07-09: ĐỐI SOÁT KÝ GỬI ===================
-  const MAU_KY = { daiLy: 'vang', lech: 'do', cap0: 'vang', choChot: 'xanh', chot: 'luc' };
+  const MAU_KY = { tam: 'xam', daiLy: 'vang', lech: 'do', cap0: 'vang', choChot: 'xanh', chot: 'luc' };
   const nhanKy = (k) => `<span class="kg-tt ${MAU_KY[k.tt]}">${D.TT_KY[k.tt]}</span>${D.quaHanKy(k) ? ' <span class="kg-tt do">Quá hạn phản hồi</span>' : ''}`;
   const tenThang = (t) => `Tháng ${t.slice(5)}/${t.slice(0, 4)}`;
   function kyGui(chiKho) {
     const ds = D.dsKy().filter((k) => !chiKho || k.kho === chiKho);
     return the(['Mã kỳ', 'Đại lý', 'Tháng', 'Số bán ra ròng', 'Thành tiền', 'Hạn phản hồi', 'Trạng thái', ''], ds.map((k) => `<tr><td class="kg-ma">${k.ma}</td><td>${esc(K.kho(k.kho).donVi)}</td><td>${tenThang(k.ky)}</td><td>${so(k.dong.reduce((s, d) => s + d.rong, 0))}</td><td>${tien(D.thanhTien(k))}</td><td>${T.dmy(k.han)}</td><td>${nhanKy(k)}</td><td>${nut('Xem', `KhoTDGD.moKy('${k.ma}')`, 'btn-sm')}</td></tr>`), 'Chưa có kỳ đối soát.');
   }
+  // Danh sách hàng ký gửi đại lý đã báo thiếu; chỉ giảm tồn sau khi biên bản được duyệt
+  function thieuKyGui(chiKho) {
+    const ds = D.dsBaoThieu().filter((x) => !chiKho || x.kho === chiKho);
+    const ketoan = K.nguoi(nguoi()).vaiTro.includes('Kế toán');
+    const kq = (x) => { if (!x.bienBan) return x.xuLy ? esc(x.xuLy) : `Chờ Kế toán sửa chứng từ${ketoan ? ' ' + nut('Ghi đã xử lý', `KhoTDGD.formXuLyThieu('${x.id}')`, 'btn-sm') : ''}`; const p = K.phieu(x.bienBan); return `${lkPhieu(x.bienBan)} <span class="small muted">${p ? esc(p.trangThai) : ''}</span>`; };
+    return ds.length ? `<div class="card"><div class="card-header"><h3 class="card-title">Hàng ký gửi báo thiếu</h3></div></div>` + the(['Ngày báo', 'Đại lý', 'Mặt hàng', 'Số lượng', 'Nguyên nhân', 'Giải trình', 'Xử lý'], ds.map((x) => `<tr><td>${ngayGio(x.luc)}<div class="small muted">${esc(x.nguoi)}</div></td><td>${esc(K.kho(x.kho).donVi)}</td><td>${esc(ten(x.sku))}<div class="small muted">${esc(x.maHang || x.sku)}</div></td><td>${so(x.sl)}</td><td>${esc(x.nguyenNhan)}</td><td>${esc(x.giaiTrinh)}</td><td>${kq(x)}</td></tr>`), '') : '';
+  }
+  function formThieu() {
+    const ds = D.hangKyGui(cd.kho);
+    G.mo({ co: 'rong', giu: true, tieuDe: 'Báo hàng ký gửi thiếu', phu: 'Dùng khi đếm thực tế ít hơn sổ. Tồn chưa giảm cho đến khi được duyệt.', than: `<div class="kg-luoi">${o('Mặt hàng', `<select id="thSku">${luaChon(ds.map((r) => [r.sku + '|' + r.mucDich, `${ten(r.sku)} (đang ghi ${so(r.ton)})`]), '', 'Chọn')}</select>`, true)}${nhapO('thMa', 'Mã hoặc Serial (hàng theo từng chiếc)')}${nhapO('thSl', 'Số lượng thiếu (hàng theo số lượng)', 'type="number" min="1" value="1"')}${o('Nguyên nhân', `<select id="thNn">${luaChon(['Sai chứng từ', 'Mất thật'], '', 'Chọn')}</select>`, true)}${nhapO('thGt', 'Giải trình', '', true)}${nhapO('thBc', 'Bằng chứng (bắt buộc khi mất thật)')}</div><div class="kg-goi">Sai chứng từ: Kế toán bổ sung hoặc điều chỉnh chứng từ. Mất thật: lập biên bản, Người duyệt cấp 0 duyệt rồi mới giảm tồn.</div>`, chan: `<button type="button" class="btn" onclick="KhoGD.dong(1)">Đóng</button>${nut('Gửi báo thiếu', 'KhoTDGD.guiThieu()', 'btn-primary')}` });
+  }
+  function guiThieu() { const r = D.baoThieu({ kho: cd.kho, dong: gt('thSku'), maHang: gt('thMa').trim(), sl: gt('thSl'), nguyenNhan: gt('thNn'), giaiTrinh: gt('thGt').trim(), bangChung: gt('thBc').trim() }, nguoi()); xong(r, r.ok ? (r.bienBan ? `Đã lập biên bản ${r.bienBan}, chờ cấp 0 duyệt.` : 'Đã báo Kế toán kiểm tra chứng từ.') : ''); }
+  const formXuLyThieu = (id) => hoi('Đã xử lý chứng từ', nhapO('thXl', 'Chứng từ đã bổ sung hoặc điều chỉnh', '', true), 'Lưu', `KhoTDGD.luuXuLyThieu('${id}')`);
+  const luuXuLyThieu = (id) => xong(D.xuLyThieu(id, gt('thXl').trim(), nguoi()), 'Đã lưu.');
   function moKy(ma) {
     const k = D.ky(ma); const v = cd.vai; const n = K.nguoi(nguoi()); const ketoan = n.vaiTro.includes('Kế toán');
     const daiLy = v === 'cap1' && k.tt === 'daiLy'; const ds = [];
@@ -163,12 +184,12 @@
     const cho = SC.ds().filter((p) => p.sc.phuongAn === 'bienBan' && ['Đã duyệt', 'Đang thực hiện'].includes(p.trangThai) && (!khoCua() || p.kho === khoCua()) && !D.dsBienBan().some((b) => b.mh.maHang === p.sc.maHang));
     return dauTrang('Biên bản mất, hỏng hẳn', 'Duyệt xong mới xử lý tồn theo chủ sở hữu. Kho không tính mức bồi thường.', nut('Lập biên bản', 'KhoTDGD.formBienBan()', 'btn-primary'))
       + (cho.length ? `<div class="kg-bao">Phiếu sự cố đã chọn lập biên bản: ${cho.map((p) => `${lkPhieu(p.ma)} ${nut('Lập biên bản', `KhoTDGD.formBienBan('${esc(p.sc.maHang)}')`, 'btn-sm')}`).join(' ')}</div>` : '')
-      + the(['Mã biên bản', 'Nguyên nhân', 'Hàng', 'Chủ sở hữu', 'Giá trị', 'Trạng thái', 'Xử lý tồn'], ds.map((p) => `<tr><td>${lkPhieu(p.ma)}<div class="small muted">${ngayGio(p.ngayLap)}</div></td><td>${esc(p.mh.nguyenNhan)}<div class="small muted">${esc(p.mh.bangChung)}, ${esc(p.mh.lienQuan)}</div></td><td>${so(p.dong[0].sl)} ${esc(p.dong[0].ten)}<div class="small muted">${esc(p.mh.maHang || '')}</div></td><td>${esc(p.mh.chu)}</td><td>${tien(p.giaTri)}</td><td>${esc(p.trangThai)}</td><td>${p.mh.ketQua ? `${esc(p.mh.ketQua)}<div class="small muted">${esc(p.mh.hoSo)}</div>` : 'Chờ duyệt'}</td></tr>`), 'Chưa có biên bản.');
+      + the(['Mã biên bản', 'Nguyên nhân', 'Hàng', 'Chủ sở hữu', ...(xemGia() ? ['Giá trị'] : []), 'Trạng thái', 'Xử lý tồn'], ds.map((p) => `<tr><td>${lkPhieu(p.ma)}<div class="small muted">${ngayGio(p.ngayLap)}</div></td><td>${esc(p.mh.nguyenNhan)}<div class="small muted">${esc(p.mh.bangChung)}, ${esc(p.mh.lienQuan)}</div></td><td>${so(p.dong[0].sl)} ${esc(p.dong[0].ten)}<div class="small muted">${esc(p.mh.maHang || '')}</div></td><td>${esc(p.mh.chu)}</td>${xemGia() ? `<td>${tien(p.giaTri)}</td>` : ''}<td>${esc(p.trangThai)}</td><td>${p.mh.ketQua ? `${esc(p.mh.ketQua)}<div class="small muted">${esc(p.mh.hoSo)}</div>` : 'Chờ duyệt'}</td></tr>`), 'Chưa có biên bản.');
   }
   function formBienBan(ma) {
     const goc = K.doc().phieu.filter((x) => ['xuatBan', 'xuatQua'].includes(x.loai) && x.trangThai === 'Đã ghi sổ');
     G.mo({ co: 'rong', giu: true, tieuDe: 'Lập biên bản mất, hỏng hẳn', than: `<div class="kg-luoi">${nhapO('bbMa', 'Mã thiết bị hoặc Serial', `value="${esc(ma || '')}"`)}${o('Hoặc phiếu gốc', `<select id="bbGoc">${luaChon(goc.map((x) => [x.ma, `${x.ma} - ${x.dich}`]), '', 'Không chọn')}</select>`)}${o('Mặt hàng (khi không có mã)', `<select id="bbSku">${luaChon(K.doc().skus.filter((s) => s.banChat === 'Vật lý').map((s) => [s.sku, s.name]), '', 'Chọn')}</select>`)}${nhapO('bbSl', 'Số lượng', 'type="number" min="1" value="1"')}
-      ${o('Nguyên nhân', `<select id="bbNn">${luaChon(D.NN_MAT, '', 'Chọn')}</select>`, true)}${nhapO('bbGia', 'Giá trị (để trống lấy giá vốn)', 'type="number" min="0"')}${nhapO('bbBc', 'Bằng chứng', '', true)}${nhapO('bbLq', 'Người liên quan', '', true)}${nhapO('bbDx', 'Đề xuất', '', true)}</div><div class="kg-goi">Còn hiện vật thì thu hồi và cách ly trước khi lập.</div>`, chan: `<button type="button" class="btn" onclick="KhoGD.dong(1)">Đóng</button>${nut('Gửi duyệt', 'KhoTDGD.guiBienBan()', 'btn-primary')}` });
+      ${o('Nguyên nhân', `<select id="bbNn">${luaChon(D.NN_MAT, '', 'Chọn')}</select>`, true)}${nhapO('bbGia', 'Giá trị (để trống lấy giá vốn)', 'type="number" min="0"')}${nhapO('bbBc', 'Bằng chứng', '', true)}${o('Người liên quan', `<select id="bbLq">${luaChon(K.doc().nguoiDung.map((x) => [x.ten, `${x.ten} (${x.ma})`]).concat([['Đơn vị vận chuyển', 'Đơn vị vận chuyển'], ['Chưa xác định', 'Chưa xác định']]), '', 'Chọn')}</select>`, true)}${nhapO('bbDx', 'Đề xuất', '', true)}</div><div class="kg-goi">Còn hiện vật thì thu hồi và cách ly trước khi lập.</div>`, chan: `<button type="button" class="btn" onclick="KhoGD.dong(1)">Đóng</button>${nut('Gửi duyệt', 'KhoTDGD.guiBienBan()', 'btn-primary')}` });
   }
   function guiBienBan() { const r = D.lapBienBan({ maHang: gt('bbMa').trim(), goc: gt('bbMa').trim() ? '' : gt('bbGoc'), sku: gt('bbMa').trim() ? '' : gt('bbSku'), sl: gt('bbSl'), nguyenNhan: gt('bbNn'), giaTri: Number(gt('bbGia')), bangChung: gt('bbBc').trim(), lienQuan: gt('bbLq').trim(), deXuat: gt('bbDx').trim() }, nguoi()); xong(r, r.ok ? `Đã gửi ${r.phieu.ma}.` : ''); }
 
@@ -182,7 +203,7 @@
   }
 
   // =================== SCR-KHO12-03: TRUNG TÂM CÔNG VIỆC ===================
-  const viecCua = () => D.dsViec(khoCua()).filter((v) => cd.vai !== 'sale' || (N.don(v.ma) || K.phieu(v.ma) || {}).nguoiLap === nguoi() || !!N.don(v.ma));
+  const viecCua = () => D.viecCuaNguoi(khoCua(), nguoi());
   function trungTam() {
     const f = S[id('viec')]; const tat = viecCua();
     const ds = tat.filter((v) => (!f.nhom || v.nhom === f.nhom) && (!f.md || v.md === f.md) && (!f.kho || v.kho === f.kho) && (!f.tt || v.tt === f.tt) && (!f.han || v.han === f.han));
@@ -191,7 +212,7 @@
       + `<div class="card">${loc([khoCua() ? '' : chon('viec', 'Kho', 'kho', dsKho(), 'Tất cả'), chon('viec', 'Nhóm việc', 'nhom', D.NHOM_VIEC, 'Tất cả'), chon('viec', 'Mục đích', 'md', Object.entries(K.MUC_DICH), 'Tất cả'), chon('viec', 'Trạng thái', 'tt', [...new Set(tat.map((v) => v.tt))], 'Tất cả'), chon('viec', 'Hạn xử lý', 'han', ['Quá hạn', 'Trong hạn'], 'Tất cả')])}</div>`
       + the(['Nhóm việc', 'Chứng từ', 'Nội dung', 'Kho', 'Trạng thái', 'Hạn', ''], ds.map((v) => `<tr><td>${v.nhom}</td><td class="kg-ma">${v.ma}</td><td>${esc(v.mo)}</td><td>${esc(K.tenKho(v.kho))}</td><td>${esc(v.tt)}</td><td>${v.han === 'Quá hạn' ? '<span class="kg-tt do">Quá hạn</span>' : 'Trong hạn'}</td><td>${nut('Mở', `KhoTDGD.moViec('${v.ma}')`, 'btn-sm')}</td></tr>`), 'Không có việc chờ.');
   }
-  function moViec(ma) { if (D.ky(ma)) moKy(ma); else if (N.don(ma)) { if (cd.vai === 'sale') di('don'); else di('xuat'); } else if (K.phieu(ma) || (G.coMa && G.coMa(ma))) G.moPhieu(ma); else di('qua'); }
+  function moViec(ma) { const v = viecCua().find((x) => x.ma === ma); if (v && v.tt === 'Chênh lệch đối soát') G.mo({ co: 'hep', tieuDe: 'Chênh lệch đối soát', than: `<p>${esc(v.mo)}</p>` }); else if (D.ky(ma)) moKy(ma); else if (N.don(ma)) { if (cd.vai === 'sale') di('don'); else di('xuat'); } else if (K.phieu(ma) || (G.coMa && G.coMa(ma))) G.moPhieu(ma); else di('qua'); }
 
   // =================== SCR-KHO12-04: NGHIỆP VỤ TỔNG HỢP ===================
   // =================== SCR-KHO12-04: NGHIỆP VỤ TỔNG HỢP ===================
@@ -257,7 +278,7 @@
   const DB_VAI = { thuKho: 'Thủ kho', hanhChinh: 'Hành chính', daiLy: 'Đại lý', quanLy: 'Quản lý', keToan: 'Kế toán' };
   const vaiXem = () => (cd.vai === 'cap1' ? ['daiLy'] : cd.vai === 'duyet' ? ['quanLy', 'keToan'] : ['thuKho', 'hanhChinh']);
   function chiSo(vai, kho) {
-    const viec = D.dsViec(kho); const ton = (kho ? [kho] : dsKho().map((k) => k[0])).flatMap((k) => N.dsTon(k));
+    const viec = D.viecCuaNguoi(kho, nguoi()); const ton = (kho ? [kho] : dsKho().map((k) => k[0])).flatMap((k) => N.dsTon(k));
     const P = K.doc().phieu.filter((p) => !kho || p.kho === kho); const ts = T.ts().giu.filter((c) => c.sl > 0 && (!kho || c.kho === kho));
     const vt = (ds) => ds.map((v) => [v.ma, v.mo]); const tn = (ds, f) => ds.map((r) => [r.sku, `${r.ten} tại ${K.tenKho(r.kho)}: ${so(f ? f(r) : r.ton)}`]); const ph = (ds) => ds.map((p) => [p.ma, `${p.noiDung}, ${tien(p.giaTri)}`]);
     const gs = (l) => P.filter((p) => p.loai === l && p.trangThai === 'Đã ghi sổ' && String(p.ngayGhiSo).slice(0, 7) === f_ky());
@@ -271,7 +292,7 @@
     if (vai === 'thuKho') return [cs('Việc chờ', vt(viec), 'Chứng từ chưa đóng'), cs('Việc quá hạn', vt(viec.filter((v) => v.han === 'Quá hạn')), 'Việc chờ từ 2 ngày'), ...md, cs('Sắp hết, Báo hết', tn(ton.filter((r) => r.tt === 'Sắp hết' || r.tt === 'Báo hết'), (r) => r.khaDung), 'Khả dụng dưới Min'), cs('Đang về', veNX, 'Đợt giao chưa nhận xong'), ngoaiLe];
     if (vai === 'hanhChinh') { const ma = (t) => K.doc().maVach.filter((m) => m.loai === 'UNT' && m.mucDich === 'internal' && m.trangThai === t && (!kho || m.kho === kho)).map((m) => [m.ma, ten(m.sku)]); return [cs('Tài sản trong kho', ma('Trong kho'), 'Mã tài sản trạng thái Trong kho'), cs('Đang dùng', ts.map((c) => [c.ma || c.phieu, `${c.ten}: ${ten(c.sku)}`]), 'Custody đang mở'), cs('Đang sửa chữa', ma('Đang sửa chữa'), 'Mã tài sản đang sửa'), cs('Chờ bàn giao', ph(P.filter((p) => p.loai === 'banGiao' && !['Đã ghi sổ', 'Đã hủy', 'Từ chối'].includes(p.trangThai))), 'Phiếu bàn giao chưa xong'), cs('Chờ thu hồi', ph(P.filter((p) => p.loai === 'thuHoi' && !['Đã ghi sổ', 'Đã hủy'].includes(p.trangThai))), 'Phiếu thu hồi chưa xong'), cs('Quá hạn trả', ts.filter((c) => c.han && c.han < T.homNay()).map((c) => [c.ma || c.phieu, `${c.ten}: ${ten(c.sku)}`]), 'Hạn trả đã qua'), cs('Sắp hết bảo hành', D.sapHetBaoHanh().map((x) => [x.ma, x.ten]), 'Trong số ngày báo trước')]; }
     if (vai === 'daiLy') return [...md, cs('Yêu cầu cấp hàng', ph(K.doc().phieu.filter((p) => p.loai === 'ycCapHang' && p.khoNhan === cd.kho)), 'Yêu cầu của đại lý'), cs('Đang về', veNX, 'Đợt giao chưa nhận xong'), cs('Lịch sử giao nhận', ph(K.doc().phieu.filter((p) => p.loai === 'nhanDieuChuyen' && p.kho === cd.kho)), 'Phiếu nhận hàng')];
-    if (vai === 'quanLy') { const don = N.nx().don.filter((d) => ['Chờ xác nhận', 'Đã xác nhận'].includes(d.tt) && (!kho || d.kho === kho)); const cho = don.filter((d) => N.thieuCua(d) > 0); const cham = ton.filter((r) => r.ton && !N.phatSinh(r.kho).some((x) => x.sku === r.sku && x.sl < 0 && D.soNgay(x.luc) < 90)); const duyet = K.doc().phieu.filter((p) => K.buocDuyet(p) > 0 && (!kho || p.kho === kho)); const da = P.filter((p) => p.guiLuc && p.duyet.length); return [tonGia, ...md, cs('Tỷ lệ đơn chờ hàng', cho.map((d) => [d.ma, d.khach]), 'Đơn còn thiếu hàng chia đơn đang mở', don.length ? `${Math.round(cho.length / don.length * 100)}%` : '0%'), cs('Hàng chậm luân chuyển', tn(cham), 'Không xuất trong 90 ngày'), cs('Chờ duyệt', ph(duyet), 'Phiếu chưa có quyết định'), cs('Thời gian xử lý', ph(da), 'Trung bình từ lúc gửi đến lần duyệt cuối', da.length ? `${Math.round(da.reduce((s, p) => s + (new Date(p.duyet[p.duyet.length - 1].luc) - new Date(p.guiLuc)) / 3600000, 0) / da.length)} giờ` : '-')]; }
+    if (vai === 'quanLy') { const don = N.nx().don.filter((d) => ['Chờ xác nhận', 'Đã xác nhận'].includes(d.tt) && (!kho || d.kho === kho)); const cho = don.filter((d) => N.thieuCua(d) > 0); const soCham = N.chinhSach().ngayCham; const cham = ton.filter((r) => r.mucDich === 'sale' && r.ton && !N.phatSinh(r.kho).some((x) => x.sku === r.sku && x.mucDich === 'sale' && x.kieu === 'xuatBan' && x.sl < 0 && D.soNgay(x.luc) < soCham)); const duyet = K.doc().phieu.filter((p) => K.buocDuyet(p) > 0 && (!kho || p.kho === kho)); const da = P.filter((p) => p.guiLuc && p.duyet.length); return [tonGia, ...md, cs('Tỷ lệ đơn chờ hàng', cho.map((d) => [d.ma, d.khach]), 'Đơn còn thiếu hàng chia đơn đang mở', don.length ? `${Math.round(cho.length / don.length * 100)}%` : '0%'), cs('Hàng chậm luân chuyển', tn(cham), `Hàng bán còn tồn, không xuất bán trong ${soCham} ngày`), cs('Chờ duyệt', ph(duyet), 'Phiếu chưa có quyết định'), cs('Thời gian xử lý', ph(da), 'Trung bình từ lúc gửi đến lần duyệt cuối', da.length ? `${Math.round(da.reduce((s, p) => s + (new Date(p.duyet[p.duyet.length - 1].luc) - new Date(p.guiLuc)) / 3600000, 0) / da.length)} giờ` : '-')]; }
     return [tonGia, cs('Chi phí quà trong kỳ', ph(gs('xuatQua')), 'Phiếu xuất quà đã ghi sổ', tien(tong(gs('xuatQua')))), cs('Giá trị chuyển đổi', ph(gs('chuyenMucDich')), 'Phiếu chuyển mục đích đã ghi sổ', tien(tong(gs('chuyenMucDich')))), cs('Chênh lệch kiểm kê', ph(cl), 'Phiếu điều chỉnh sau kiểm kê', tien(tong(cl))), cs('Giao dịch chưa đồng bộ', P.filter((p) => p.loiDongBo).map((p) => [p.ma, p.noiDung]), 'Phiếu đã ghi sổ nhưng bên nhận chưa nhận')];
   }
   const f_ky = () => (S[id('dash')] || {}).ky || new Date().toISOString().slice(0, 7);
@@ -294,7 +315,7 @@
     const P = K.doc().phieu.filter((p) => (!kho || p.kho === kho) && trong(p.ngayLap) && (!f.sku || (p.dong || []).some((d) => d.sku === f.sku)));
     const ton = khos.flatMap((k) => N.dsTon(k)).filter((r) => !f.sku || r.sku === f.sku);
     const bangPhieu = (ds) => ({ dau: ['Mã', 'Loại', 'Nội dung', 'Kho', 'Trạng thái'].concat(gia ? ['Giá trị'] : []), dong: ds.map((p) => [p.ma, K.tenLoai(p.loai), p.noiDung, K.tenKho(p.kho), p.trangThai].concat(gia ? [tien(p.giaTri)] : [])) });
-    const bangTon = (md) => { const ds = ton.filter((r) => r.mucDich === md); return { dau: ['Kho', 'SKU', 'Mặt hàng', 'Chủ sở hữu', 'Nhập', 'Xuất', 'Tồn', 'Giữ', 'Khả dụng', 'Chưa xuất 90 ngày'].concat(gia ? ['Giá vốn', 'Giá trị tồn'] : []), dong: ds.map((r) => { const ps = N.phatSinh(r.kho).filter((x) => x.sku === r.sku && x.mucDich === md && x.chu === r.chu); const trongKy = ps.filter((x) => trong(x.luc)); const c = (ds_) => ds_.reduce((s, x) => s + x.sl, 0); const cuoi = ps.find((x) => x.sl < 0); const tuoi = cuoi ? D.soNgay(cuoi.luc) : null; return [K.tenKho(r.kho), r.sku, r.ten, r.chu, c(trongKy.filter((x) => x.sl > 0)), -c(trongKy.filter((x) => x.sl < 0)), r.ton, r.giu, r.khaDung, tuoi == null ? 'Chưa xuất lần nào' : tuoi < 30 ? 'Dưới 30 ngày' : tuoi < 90 ? '30 đến dưới 90' : tuoi < 180 ? '90 đến dưới 180' : 'Từ 180 ngày'].concat(gia ? [tien(r.giaVon), tien(r.ton * r.giaVon)] : []); }) }; };
+    const bangTon = (md) => { const ds = ton.filter((r) => r.mucDich === md); return { dau: ['Kho', 'SKU', 'Mặt hàng', 'Chủ sở hữu', 'Nhập', 'Xuất', 'Tồn', 'Giữ', 'Khả dụng', md === 'sale' ? 'Chưa xuất bán' : 'Chưa xuất'].concat(gia ? ['Giá vốn', 'Giá trị tồn'] : []), dong: ds.map((r) => { const ps = N.phatSinh(r.kho).filter((x) => x.sku === r.sku && x.mucDich === md && x.chu === r.chu); const trongKy = ps.filter((x) => trong(x.luc)); const c = (ds_) => ds_.reduce((s, x) => s + x.sl, 0); const soCham = N.chinhSach().ngayCham; const cuoi = ps.find((x) => x.sl < 0 && (md !== 'sale' || x.kieu === 'xuatBan')); const tuoi = cuoi ? D.soNgay(cuoi.luc) : null; return [K.tenKho(r.kho), r.sku, r.ten, r.chu, c(trongKy.filter((x) => x.sl > 0)), -c(trongKy.filter((x) => x.sl < 0)), r.ton, r.giu, r.khaDung, tuoi == null ? 'Chưa xuất lần nào' : tuoi < 30 ? 'Dưới 30 ngày' : tuoi < 90 ? '30 đến dưới 90' : tuoi < 180 ? '90 đến dưới 180' : 'Từ 180 ngày'].concat(gia ? [tien(r.giaVon), tien(r.ton * r.giaVon)] : []); }) }; };
     const loai = (...ds) => bangPhieu(P.filter((p) => ds.includes(p.loai)));
     switch (f.nhom || NHOM_BC[0]) {
       case 'Tổng quan': return { dau: ['Chỉ số', 'Giá trị'], dong: Object.entries(K.MUC_DICH).map(([k, t]) => [`Tồn ${K.chuan(t)}`, so(ton.filter((r) => r.mucDich === k).reduce((s, r) => s + r.ton, 0))]).concat([['Cảnh báo đang mở', so(D.dsCanhBao(kho).length)], ['Công việc chờ', so(D.dsViec(kho).length)]]) };
@@ -329,14 +350,18 @@
       + `<div class="card">${loc([chon('cb', 'Loại cảnh báo', 'loai', Object.entries(D.LOAI_CB).map(([k, v]) => [k, v[0]]), 'Tất cả'), cd.vai === 'cap1' ? '' : chon('cb', 'Kho', 'kho', dsKho(), 'Tất cả')])}</div>`
       + the(['Loại', 'Đối tượng', 'Nội dung', 'Kho', 'Người nhận', 'Mức'], ds.map((c) => `<tr><td>${D.LOAI_CB[c.loai][0]}</td><td>${lkPhieu(c.ma)}</td><td>${esc(c.noiDung)}</td><td>${esc(K.tenKho(c.kho))}</td><td>${esc(c.nhan)}</td><td><span class="kg-tt ${c.nang ? 'do' : 'vang'}">${c.nang ? 'Cao' : 'Thường'}</span></td></tr>`), 'Không có cảnh báo đang mở.');
   }
+  // Ô chọn nhiều người nhận: tên đang chọn hiện ngay trên ô
+  const oNhan = (k) => { const chon = D.dsNhan(k); return `<details class="cb-nhan" id="cbN-${k}"><summary style="cursor:pointer;padding:6px 10px;border:1px solid var(--border);border-radius:8px;background:#fff;">${esc(chon.join('; ') || 'Chọn người nhận')}</summary><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:6px 14px;padding:10px 4px;">${D.nhomNhan(k).map((n) => `<label style="display:flex;gap:6px;align-items:center;cursor:pointer;"><input type="checkbox" value="${esc(n)}" ${chon.includes(n) ? 'checked' : ''} onchange="KhoTDGD.doiNhan(this)">${esc(n)}</label>`).join('')}</div></details>`; };
+  const nhanDaChon = (k) => Array.from(el('cbN-' + k).querySelectorAll('input:checked')).map((x) => x.value);
+  function doiNhan(x) { const d = x.closest('details'); d.querySelector('summary').textContent = nhanDaChon(d.id.slice(4)).join('; ') || 'Chọn người nhận'; }
   function cauHinhCanhBao() {
     const c = D.td().canhBao;
     return dauTrang('Cấu hình cảnh báo', 'Một cấu hình dùng chung cho mọi kho.', nut('Lưu cấu hình', 'KhoTDGD.luuCb()', 'btn-primary'))
-      + `<div class="card">${loc([nhapO('cbNgay', 'Số ngày báo trước hết bảo hành', `type="number" min="1" value="${c.ngayBaoHanh}"`)])}<div class="table-wrap"><table class="data-table"><thead><tr><th>Bật</th><th>Loại cảnh báo</th><th>Vai trò nhận</th></tr></thead><tbody>${Object.entries(D.LOAI_CB).map(([k, v]) => `<tr><td><input type="checkbox" id="cbB-${k}" ${c.tat.includes(k) ? '' : 'checked'}></td><td>${v[0]}</td><td><input id="cbN-${k}" style="width:100%;" value="${esc(D.nhanCB(k))}"></td></tr>`).join('')}</tbody></table></div></div>`;
+      + `<div class="card">${loc([nhapO('cbNgay', 'Số ngày báo trước hết bảo hành', `type="number" min="1" value="${c.ngayBaoHanh}"`)])}<div class="table-wrap"><table class="data-table"><thead><tr><th>Bật</th><th>Loại cảnh báo</th><th style="width:55%;">Người nhận</th></tr></thead><tbody>${Object.entries(D.LOAI_CB).map(([k, v]) => `<tr><td><input type="checkbox" id="cbB-${k}" ${c.tat.includes(k) ? '' : 'checked'}></td><td>${v[0]}</td><td>${oNhan(k)}</td></tr>`).join('')}</tbody></table></div></div>`;
   }
   function luuCb() {
     const ks = Object.keys(D.LOAI_CB);
-    const r = D.luuCauHinhCb(ks.filter((k) => !el('cbB-' + k).checked), Object.fromEntries(ks.map((k) => [k, gt('cbN-' + k).trim()]).filter(([, v]) => v)), Number(gt('cbNgay')));
+    const r = D.luuCauHinhCb(ks.filter((k) => !el('cbB-' + k).checked), Object.fromEntries(ks.map((k) => [k, nhanDaChon(k)])), Number(gt('cbNgay')));
     xong(r, 'Đã lưu cấu hình cảnh báo.');
   }
 
@@ -355,12 +380,12 @@
   // ---------- Đăng ký màn ----------
   const MAN = {
     viec: ['Trung tâm công việc', trungTam], nhanh: ['Quét nhanh', quetNhanh], dash: ['Dashboard', dashboard], bc: ['Báo cáo', baoCao], cb: ['Cảnh báo', canhBao],
-    mm: ['Đề xuất bổ sung, Min - Max', minMax], kg: ['Đối soát ký gửi', () => dauTrang('Đối soát ký gửi', 'Theo tháng: số bán ra ròng nhân giá ký kết.') + kyGui(cd.vai === 'cap1' ? cd.kho : '')],
+    mm: ['Đề xuất bổ sung, Min - Max', minMax], kg: ['Đối soát ký gửi', () => dauTrang('Đối soát ký gửi', 'Theo tháng: số bán ra ròng nhân giá ký kết.', cd.vai === 'cap1' && K.kho(cd.kho).daiLy ? nut('Báo hàng thiếu', 'KhoTDGD.formThieu()', 'btn-primary') : '') + thieuKyGui(cd.vai === 'cap1' ? cd.kho : '') + kyGui(cd.vai === 'cap1' ? cd.kho : '')],
     th: ['Trả hàng và nhập hoàn', traHang], mat: ['Biên bản mất, hỏng hẳn', matHong], bh: ['Sắp hết bảo hành', baoHanh], tong: ['Nghiệp vụ tổng hợp', tongHop], ds: ['Đối soát tự động', doiSoat], cbch: ['Cấu hình cảnh báo', cauHinhCanhBao]
   };
   const THEO_VAI = { cap0: ['viec', 'nhanh', 'dash', 'bc', 'cb', 'mm', 'kg', 'th', 'mat', 'bh', 'tong'], cap1: ['viec', 'nhanh', 'dash', 'bc', 'cb', 'mm', 'kg', 'mat'], duyet: ['dash', 'bc', 'kg', 'tong', 'ds'], sale: ['viec'] };
   const danhSach = (vai) => THEO_VAI[vai].map((k) => ({ khoa: k, ten: MAN[k][0] }));
   function man(k) { st(id(k), {}); return khung(id(k), MAN[k][1]); }
 
-  global.KhoTDGD = { moVoiMa, caiDat, man, danhSach, kyGui, di, lichSuMa, formMuc, luuMuc, formBoQua, boQua, nhanDeXuat, moKy, kyDongY, kyLech, kyCap0, kyTinhLai, kyQuyet, kyChot, kyNhac, xemQua, lapHoan, keToanHoan, luuHoan, formBienBan, guiBienBan, moViec, formDeNghi, guiDeNghi, xemDn, duyetDn, tuChoiDn, lamTiep, lapChuyen, moThu, dung, moChiSo, xuatBc, luuCb, chayDs, formNn, luuNn };
+  global.KhoTDGD = { formThieu, guiThieu, formXuLyThieu, luuXuLyThieu, doiNhan, moVoiMa, caiDat, man, danhSach, kyGui, di, lichSuMa, formMuc, luuMuc, formBoQua, boQua, nhanDeXuat, moKy, kyDongY, kyLech, kyCap0, kyTinhLai, kyQuyet, kyChot, kyNhac, xemQua, lapHoan, keToanHoan, luuHoan, formBienBan, guiBienBan, moViec, formDeNghi, guiDeNghi, xemDn, duyetDn, tuChoiDn, lamTiep, lapChuyen, moThu, dung, moChiSo, xuatBc, luuCb, chayDs, formNn, luuNn };
 })(typeof window !== 'undefined' ? window : globalThis);

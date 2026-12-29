@@ -310,6 +310,16 @@
     const r = K.guiDuyet(p.ma, nguoi); if (!r.ok) { K.luu(); return r; }
     khoaMa(p, true); p.dong.forEach((d) => doiPhan(d, d.sl, CHO_DUYET, p.ma)); N.capNhat(); return { ok: true, phieu: p };
   }
+  // Phiếu báo mất hoặc thanh lý lập từ biên bản đã duyệt, ghi sổ ngay
+  function tuBienBan(b) {
+    const h = b.mh; const c = giuCua(h.giuId); if (!c || !(c.sl > 0)) return loi('Tài sản không còn đứng tên người giữ.');
+    const x = docVat({ giuId: c.id, sl: b.dong[0].sl, caTv: true }); const loai = h.nguyenNhan === 'Mất' ? 'baoMat' : 'thanhLy'; const viec = loai === 'baoMat' ? 'Báo mất' : 'Thanh lý';
+    const dong = [dongVat(x, { giuId: x.giuId, khongTon: true })]; const tv = timTv(x);
+    const p = datPhieu({ kho: x.kho }, loai === 'baoMat' ? 'BM' : 'TL', loai, b.nguoiLap, { nguon: tenBen(x.ben), dich: viec, yeuCauNguon: b.ma, chungTuNguon: b.ma, tacVu: tv ? tv.ma : '', ben: x.ben, noiDung: `${viec} theo biên bản ${b.ma}`, dong, hoSoMat: { nguyenNhan: h.nguyenNhan, moTa: `Theo biên bản ${b.ma}`, bienBan: b.ma, anh: h.bangChung || '', vanBan: '', giaTt: null } });
+    p.dong.forEach((d) => doiPhan(d, d.sl, CHO_DUYET, p.ma));
+    const r = K.ghiSoNgay(p.ma, b.nguoiLap); if (!r.ok) { K.doc().phieu.splice(K.doc().phieu.indexOf(p), 1); return r; }
+    N.capNhat(); return { ok: true, phieu: p };
+  }
   const duocKeToan = (nguoi) => { const n = K.nguoi(nguoi); return !!n && n.vaiTro.includes('Kế toán') && n.trangThai === 'Đang dùng'; };
   function nhapGiaTt(ma, gia, nguoi) { const p = K.phieu(ma); if (!p || !p.hoSoMat) return loi('Không tìm thấy phiếu.'); if (!duocKeToan(nguoi)) return loi('Giá thị trường do Kế toán nhập.'); if (!(gia > 0)) return loi('Nhập giá thị trường lớn hơn 0.'); const cu = p.hoSoMat.giaTt; p.hoSoMat.giaTt = gia; K.ghiSu(p, nguoi, 'Kế toán nhập giá thị trường', p.trangThai, p.trangThai, `${cu ? tien(cu) + ' sang ' : ''}${tien(gia)}`); K.luu(); return { ok: true, phieu: p }; }
   const dsMat = (kho) => K.doc().phieu.filter((p) => ['baoMat', 'thanhLy'].includes(p.loai) && (!kho || p.kho === kho));
@@ -588,7 +598,7 @@
   N.themViec(viec); N.themViecSau(() => { if (ts()) dongBoHoSo(); });
   if (!nx().taiSan) N.capNhat();
   global.KhoTS = {
-    moGiu, giamGiu, ghiHs,
+    moGiu, giamGiu, ghiHs, tuBienBan,
     TT, TINH_TRANG, NGUYEN_NHAN, KT, SUA, HET, KHO, DUNG, CHO_DUYET, DK_HUONG, TEN_CACH, KQ_XONG, ts, nv, pb, dd, tenNv, tenPb, tenBen, nguoiCuaBen, cungBen, kiemBen, dmy, homNay,
     laRieng, laTieuHao, cachQl, doiCachQl, hoSo, maChung, giuMo, giuCua, cuaNguoi, conGiu, vuongGiu, loCua, lo, conLo, dsTaiSan, taiSan, demTt, giaTs, duoc, khaDungTs, khoaChung, ttMa,
     kiemMaGiao, mienDuyet, kiemBanGiao, luuBanGiao, luuDieuChuyen, nguoiCho, choToi, nhanCho, xacNhan, dsVatTu, luuVatTu, giaoVatTu, nguongVatTu, docVat, baoHong, ghiKetQua, guiSua, suaMo, dsSua, nhanSauSua,

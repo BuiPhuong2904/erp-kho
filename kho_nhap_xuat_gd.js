@@ -26,7 +26,7 @@
   .nx-so{background:none;border:0;padding:0;font:inherit;font-weight:600;color:#4338CA;cursor:pointer;text-decoration:underline;text-underline-offset:2px;font-variant-numeric:tabular-nums}
   .kg-kv .kg-tt{display:inline-block;width:auto}.nx-goiso td:first-child{min-width:190px}
   .nx-gon .data-table th{white-space:normal;padding-left:8px;padding-right:8px;line-height:1.35}.nx-gon .data-table td{padding-left:8px;padding-right:8px}.nx-gon .kg-tt{white-space:nowrap}.data-table .kg-lk{white-space:nowrap;text-align:left}.kg-bang .kg-lk{white-space:nowrap}
-  .nx-hai{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.nx-cot{display:grid;grid-template-columns:130px 1fr 60px;gap:8px;align-items:center;font-size:12.5px;padding:4px 0}
+  .nx-hai{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.nx-cot{display:grid;grid-template-columns:130px 1fr 60px;gap:8px;align-items:center;font-size:12.5px;padding:4px 0}button.nx-cot{width:100%;border:0;background:transparent;font-family:inherit;text-align:left;cursor:pointer;border-radius:8px;color:inherit}button.nx-cot:hover{background:#F1F5F9}
   .nx-cot i{display:block;height:10px;border-radius:5px;background:#6366F1;min-width:2px}.nx-cot b{text-align:right;font-variant-numeric:tabular-nums}
   .nx-form{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;align-items:start}.nx-form>aside{position:sticky;top:76px}
   .nx-luoi{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:10px}.nx-luoi .ca{grid-column:1/-1}.nx-luoi .hai{grid-column:span 2}
@@ -59,7 +59,7 @@
   const lcNgay = (id, nhan, k) => o(nhan, `<input type="date" value="${esc(S[id][k] || '')}" onchange="KhoNXGD.dat('${id}','${k}',this.value)">`);
   const trongNgay = (f, iso) => { const d = iso ? new Date(iso) : null; return (!f.tu || (d && d >= new Date(f.tu + 'T00:00:00'))) && (!f.den || (d && d <= new Date(f.den + 'T23:59:59'))); };
   const bangHtml = (dau, dong, trong, trang) => (cd.hop && cd.hop()) || (dong.length ? `<div class="table-wrap"><table class="data-table"><thead><tr>${dau.map((x) => (x[0] === '#' ? `<th class="num">${x.slice(1)}</th>` : `<th>${x}</th>`)).join('')}</tr></thead><tbody>${dong.join('')}</tbody></table></div>${trang || ''}` : `<div class="kg-trong">${trong}</div>`);
-  const the = (id, k, ds) => `<div class="nx-the">${ds.map(([v, nhan, n, phu]) => (v == null ? `<div><span>${nhan}</span><b>${n}</b>${phu ? `<small>${phu}</small>` : ''}</div>` : `<button type="button" class="${S[id][k] === v ? 'chon' : ''}" aria-pressed="${S[id][k] === v}" onclick="KhoNXGD.datVe('${id}','${k}','${S[id][k] === v ? '' : v}')"><span>${nhan}</span><b>${n}</b>${phu ? `<small>${phu}</small>` : ''}</button>`)).join('')}</div>`;
+  const the = (id, k, ds) => `<div class="nx-the">${ds.map(([v, nhan, n, phu]) => (v == null ? (nhan === 'Đã xuất tháng này' && global.goScreen ? `<button type="button" title="Xem lịch sử xuất hàng" onclick="KhoNXGD.xemDaXuat('${id}')"><span>${nhan}</span><b>${n}</b>${phu ? `<small>${phu}</small>` : ''}</button>` : `<div><span>${nhan}</span><b>${n}</b>${phu ? `<small>${phu}</small>` : ''}</div>`) : `<button type="button" class="${S[id][k] === v ? 'chon' : ''}" aria-pressed="${S[id][k] === v}" onclick="KhoNXGD.datVe('${id}','${k}','${S[id][k] === v ? '' : v}')"><span>${nhan}</span><b>${n}</b>${phu ? `<small>${phu}</small>` : ''}</button>`)).join('')}</div>`;
   const tabs = (id, ds) => `<div class="tabs">${ds.map(([k, t, n]) => `<button type="button" class="tab-btn ${S[id].tab === k ? 'active' : ''}" onclick="KhoNXGD.doiTab('${id}','${k}')">${t}${n != null ? ` <span class="tab-count">${so(n)}</span>` : ''}</button>`).join('')}</div>`;
   function doiTab(id, t) { S[id] = { tab: t, tim: '', trang: 1, kho: S[id].kho }; ve(id); if (cd.sauTab) cd.sauTab(); }
   function taiCsv(ten, dong) { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\uFEFF' + dong.map((d) => d.map((x) => `"${String(x == null ? '' : x).replace(/"/g, '""')}"`).join(',')).join('\r\n')], { type: 'text/csv;charset=utf-8' })); a.download = ten; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); }
@@ -69,6 +69,8 @@
   const lsHtml = (ds) => `<ul class="kg-dong">${ds.slice().reverse().map((h) => `<li><b>${esc(h.viec)}</b> <span class="kg-goi">- ${esc(h.nguoi)}, ${ngayGio(h.luc)}</span>${h.yKien ? `<div>${esc(h.yKien)}</div>` : ''}</li>`).join('')}</ul>`;
 
   // =================== TỒN KHO ===================
+  const locTon = (id, k, v) => { datVe(id, k, v); const d = el('nxb-' + id); if (d) d.scrollIntoView({ block: 'center', behavior: 'smooth' }); };
+  const xemDaXuat = (id) => { if (id === 'c1') { global.goScreen('c3', { c3Tab: 'exports' }); return; } global.goScreen('s4'); doiTab('s4', 'ls'); };
   const cap0 = (kho) => !N.cap1(kho);
   const xemKho = (id, k) => { S[id].xemKho = k; S[id].kho = k || S[id].goc; S[id].trang = 1; ve(id); };
   const MAU_TON = { 'Báo hết': 'do', 'Sắp hết': 'vang', 'Bình thường': 'luc', 'Chưa đặt mức': 'xam' };
@@ -78,24 +80,46 @@
     const f = S[id]; const ma = f.tim ? K.timMa(f.tim) : null; const q = K.boDau(f.tim); const homNay = new Date().toLocaleDateString('en-CA');
     return (f.ngay && f.ngay < homNay ? N.tonTaiNgay(f.kho, f.ngay) : N.dsTon(f.kho)).filter((r) => (!f.md || r.mucDich === f.md) && (!f.chu || r.chu === f.chu) && (!f.nhom || r.nhom === f.nhom) && (!f.tt || f.ngay || r.tt === f.tt) && (!q || (ma ? r.sku === ma.sku && (!ma.mucDich || r.mucDich === ma.mucDich) : K.boDau(r.sku + ' ' + r.ten).includes(q))));
   }
+  // SCR-KHO12-01: dấu lệch đối soát, khối tài sản internal, khối quyền lợi số
+  function lechCua(kho, r) {
+    const chay = global.KhoTD && global.KhoTD.td().doiSoat[0]; if (!chay) return [];
+    return chay.cap.flatMap((c) => c.lech.filter((l) => !l.dong)).filter((l) => { const p = l.khoa.split('|'); if (['1', '2', '3'].includes(p[0])) return l.khoa.slice(2) === `${kho}|${r.khoa}`; if (l.kho !== kho) return false; if (p[0] === '4') return p[2] === r.sku; const m = p[0] === '5' ? K.timMa(p[1]) : null; return !!m && m.sku === r.sku && r.mucDich === 'internal'; });
+  }
+  const dauLech = (id, r) => (lechCua(S[id].kho, r).length ? ` <button type="button" class="kg-lk" onclick="KhoNXGD.xemLech('${id}','${esc(r.khoa)}')"><span class="kg-tt do">Lệch đối soát</span></button>` : '');
+  function xemLech(id, khoa) {
+    const r = N.dsTon(S[id].kho).find((y) => y.khoa === khoa); if (!r) return;
+    G.mo({ co: 'hep', tieuDe: `${r.ten} - chênh lệch đối soát`, than: `<ul class="kg-dong">${lechCua(S[id].kho, r).map((l) => `<li>${esc(l.moTa)}<div class="phu">${esc(l.nguyenNhan || 'Chưa ghi nguyên nhân')}</div></li>`).join('')}</ul><div class="kg-goi">Ghi nguyên nhân và chạy lại ở màn Đối soát tự động. Chênh lệch không chặn nhập xuất.</div>`, chan: '<button type="button" class="btn" onclick="KhoGD.dong(1)">Đóng</button>' });
+  }
+  function khoiTaiSan(kho) {
+    const T = global.KhoTS; if (!T) return '';
+    const ds = N.dsTon(kho).filter((r) => r.mucDich === 'internal' && r.chu === CT); const ts = T.dsTaiSan(kho); const dem = (tt) => N.tong(ts, (x) => x.sl[tt] || 0);
+    const ton = N.tong(ds, (r) => r.ton); const ve = N.tong(ds, (r) => r.dangVe); const dung = N.tong(ds, (r) => r.dangDung);
+    const o1 = (nhan, n, phu) => `<div><span>${nhan}</span><b>${so(n)}</b>${phu ? `<div class="kg-goi">${phu}</div>` : ''}</div>`;
+    return `<div style="margin:12px 16px;"><h3 class="kg-muc">Tài sản nội bộ</h3><div class="kg-kv">${o1('Trong kho', dem(T.KHO))}${o1('Đang sử dụng', dung)}${o1('Đang sửa chữa', dem(T.SUA))}${o1('Tổng tài sản sở hữu', ton + ve + dung, `Tồn internal ${so(ton)} + đang vận chuyển ${so(ve)} + đang sử dụng ${so(dung)}`)}</div><div class="kg-goi">Trong kho và đang sửa chữa đếm theo hồ sơ tài sản, không gồm vật tư tiêu hao.</div></div>`;
+  }
+  function khoiQuyen(kho) {
+    const cot = ['Khả dụng', 'Đã giữ', 'Đang cấp', 'Đã cấp', 'Đã kích hoạt', 'Hết hạn', 'Đã thu hồi', 'Lỗi cấp']; const ds = N.nx().goi; if (!ds.length) return '';
+    return `<div class="card"><div class="card-header"><h3 class="card-title">Quyền lợi số</h3></div><div class="card-body"><div class="kg-goi">Đếm riêng theo gói, không cộng vào tổng tồn vật lý.</div><div class="kg-cuon"><table class="kg-bang"><thead><tr><th>Gói</th>${cot.map((c) => `<th class="so">${c}</th>`).join('')}</tr></thead><tbody>${ds.map((g) => { const x = N.soDuGoi(g); return `<tr><td>${skuTen(g.sku, g.ten)}</td>${cot.map((c) => `<td class="so">${so(x[c] || 0)}</td>`).join('')}</tr>`; }).join('')}</tbody></table></div></div></div>`;
+  }
   function veTon(id) {
     const f = S[id]; const ds = N.dsTon(f.kho); const x = N.daXuatThang(f.kho); const dem = (t) => ds.filter((r) => r.tt === t).length; const chu = [...new Set(ds.map((r) => r.chu))]; const nhom = [...new Set(ds.map((r) => r.nhom))];
     const theoNhom = nhom.map((n) => [n, N.tong(ds.filter((r) => r.nhom === n), (r) => r.ton)]).sort((a, b) => b[1] - a[1]); const lon = Math.max(1, ...theoNhom.map((y) => y[1])); const canh = ds.filter((r) => ['Báo hết', 'Sắp hết'].includes(r.tt));
     return dauTrang('Tồn kho', `${esc(K.tenKho(f.kho))}. Bấm vào một con số để xem hàng nằm ở phiếu nào.`, nut('Xuất Excel', `xuatTon('${id}')`))
       + the(id, 'md', chonMd.map(([k, t]) => [k, t, so(N.tong(ds.filter((r) => r.mucDich === k), (r) => r.ton)), 'Tồn trong kho']).concat([[null, 'Đã xuất tháng này', so(x.nay), x.tyLe == null ? 'Tháng trước chưa xuất' : `${x.tyLe >= 0 ? 'Tăng' : 'Giảm'} ${Math.abs(x.tyLe)}% so với tháng trước (${so(x.cu)})`]]))
       + `<div class="card"><div class="kg-loc">${cap0(f.goc) ? o('Kho', `<select onchange="KhoNXGD.xemKho('${id}',this.value)">${luaChon(K.doc().khos.filter((k) => k.trangThai === 'Đang dùng').map((k) => [k.ma, k.ten]), f.kho)}</select>`) : ''}${lcTim(id, 'SKU, tên hàng, mã vạch, Serial')}${lcChon(id, 'Mục đích', 'md', chonMd)}${chu.length > 1 ? lcChon(id, 'Chủ sở hữu', 'chu', chu) : ''}${lcChon(id, 'Nhóm hàng', 'nhom', nhom)}${lcChon(id, 'Trạng thái', 'tt', Object.keys(MAU_TON))}${lcNgay(id, 'Xem tồn cuối ngày', 'ngay')}</div><div id="nxb-${id}" class="nx-gon">${bangTon(id)}</div></div>`
-      + `<div class="nx-hai"><div class="card"><div class="card-body"><h3 class="kg-muc">Theo trạng thái</h3>${Object.keys(MAU_TON).map((t) => `<div class="nx-cot"><span>${ttTon(t)}</span><i style="width:${dem(t) / Math.max(1, ds.length) * 100}%"></i><b>${dem(t)} dòng</b></div>`).join('')}<h3 class="kg-muc">Tồn theo nhóm hàng</h3>${theoNhom.map(([n, v]) => `<div class="nx-cot"><span>${esc(n)}</span><i style="width:${v / lon * 100}%"></i><b>${so(v)}</b></div>`).join('')}</div></div>
-      <div class="card"><div class="card-body"><h3 class="kg-muc">Cảnh báo tồn</h3>${canh.length ? `<ul class="kg-dong">${canh.map((r) => `<li>${ttTon(r.tt)} <b>${esc(r.ten)}</b> (${esc(K.chuan(K.MUC_DICH[r.mucDich]))})<div class="phu">Khả dụng ${so(r.khaDung)}${r.min != null ? `, mức tối thiểu ${so(r.min)}` : ''}${r.dangVe ? `, đang về ${so(r.dangVe)}` : ''}${r.choHang ? `, đơn đang chờ ${so(r.choHang)}` : ''}</div></li>`).join('')}</ul>` : '<div class="kg-goi">Không có mặt hàng nào dưới mức tối thiểu.</div>'}</div></div></div>`;
+      + `<div class="nx-hai"><div class="card"><div class="card-body"><h3 class="kg-muc">Theo trạng thái</h3>${Object.keys(MAU_TON).map((t) => `<button type="button" class="nx-cot" title="Lọc danh sách theo trạng thái này" onclick="KhoNXGD.locTon('${id}','tt','${t}')"><span>${ttTon(t)}</span><i style="width:${dem(t) / Math.max(1, ds.length) * 100}%"></i><b>${dem(t)} dòng</b></button>`).join('')}<h3 class="kg-muc">Tồn theo nhóm hàng</h3>${theoNhom.map(([n, v]) => `<button type="button" class="nx-cot" title="Lọc danh sách theo nhóm này" onclick="KhoNXGD.locTon('${id}','nhom','${esc(n)}')"><span>${esc(n)}</span><i style="width:${v / lon * 100}%"></i><b>${so(v)}</b></button>`).join('')}</div></div>
+      <div class="card"><div class="card-body"><h3 class="kg-muc">Cảnh báo tồn</h3>${canh.length ? `<ul class="kg-dong">${canh.map((r) => `<li>${ttTon(r.tt)} <button type="button" class="kg-lk" onclick="KhoNXGD.locTon('${id}','tim','${esc(r.sku)}')"><b>${esc(r.ten)}</b></button> (${esc(K.chuan(K.MUC_DICH[r.mucDich]))})<div class="phu">Khả dụng ${so(r.khaDung)}${r.min != null ? `, mức tối thiểu ${so(r.min)}` : ''}${r.dangVe ? `, đang về ${so(r.dangVe)}` : ''}${r.choHang ? `, đơn đang chờ ${so(r.choHang)}` : ''}</div></li>`).join('')}</ul>` : '<div class="kg-goi">Không có mặt hàng nào dưới mức tối thiểu.</div>'}</div></div></div>` + (cap0(f.goc) ? khoiQuyen(f.kho) : '');
   }
   function bangTon(id) {
     const f = S[id]; const qk = f.ngay && f.ngay < new Date().toLocaleDateString('en-CA'); const ds = dsTonLoc(id); const p = phanTrang(id, ds); const xemGia = !!(K.nguoi(nguoi()) || {}).giaVon && !N.cap1(f.kho);
     const soN = (r, k) => (r[k] ? `<button type="button" class="nx-so" aria-label="Xem ${k} của ${esc(r.sku)}" onclick="KhoNXGD.moTon('${id}','${esc(r.khoa)}','${k}')">${so(r[k])}</button>` : '0');
     const nhieuChu = N.dsTon(f.kho).some((r) => r.chu !== CT);
-    if (qk) return `<div class="kg-tin" style="margin:12px 16px;">Tồn cuối ngày ${ngay(f.ngay + 'T12:00:00')}, tính theo ngày ghi sổ. Số đang giữ, khả dụng và trạng thái chỉ xem được ở thời điểm hiện tại.</div>` + bangHtml(['Mặt hàng', 'Mục đích', 'Chủ sở hữu', '#Tồn cuối ngày'], p.hien.map((r) => `<tr><td>${skuTen(r.sku, r.ten)}</td><td>${mucDich(r.mucDich)}</td><td>${chuSoHuu(r.chu)}</td><td class="num"><b>${so(r.ton)}</b></td></tr>`), 'Không có mặt hàng theo bộ lọc này.', p.thanh);
-    return bangHtml(['Mặt hàng', 'Mục đích'].concat(nhieuChu ? ['Chủ sở hữu'] : [], ['#Tồn', '#Đang giữ', '#Cách ly', '#Khả dụng', '#Đang về', '#Chờ hàng', '#Đang sử dụng', '#Tối thiểu / tối đa'], xemGia ? ['#Giá vốn'] : [], ['Trạng thái']),
-      p.hien.map((r) => `<tr><td>${skuTen(r.sku, r.ten)}</td><td>${mucDich(r.mucDich)}</td>${nhieuChu ? `<td>${chuSoHuu(r.chu)}</td>` : ''}<td class="num">${soN(r, 'ton')}</td><td class="num">${soN(r, 'giu')}</td><td class="num">${soN(r, 'cachLy')}</td><td class="num"><b>${so(r.khaDung)}</b></td><td class="num">${soN(r, 'dangVe')}</td><td class="num">${r.mucDich === 'sale' ? soN(r, 'choHang') : '-'}</td><td class="num">${r.mucDich === 'internal' ? soN(r, 'dangDung') : '-'}</td><td class="num">${r.min == null ? '-' : `${so(r.min)} / ${so(r.max)}`}</td>${xemGia ? `<td class="num">${tien(r.giaVon)}</td>` : ''}<td>${ttTon(r.tt)}</td></tr>`), 'Không tìm thấy mặt hàng. Thử bỏ bớt bộ lọc.', p.thanh);
+    const kts = f.md === 'internal' && !qk ? khoiTaiSan(f.kho) : '';
+    if (qk) return `<div class="kg-tin" style="margin:12px 16px;">Tồn cuối ngày ${ngay(f.ngay + 'T12:00:00')}, tính theo ngày ghi sổ. Số đang giữ, khả dụng và trạng thái chỉ xem được ở thời điểm hiện tại.</div>` + bangHtml(['Mặt hàng', 'Mục đích', 'Chủ sở hữu', '#Tồn cuối ngày'], p.hien.map((r) => `<tr><td>${skuTen(r.sku, r.ten)}<div class="small muted">Loại: ${esc(r.nhom)}</div></td><td>${mucDich(r.mucDich)}</td><td>${chuSoHuu(r.chu)}</td><td class="num"><b>${so(r.ton)}</b></td></tr>`), 'Không có mặt hàng theo bộ lọc này.', p.thanh);
+    return kts + bangHtml(['Mặt hàng', 'Mục đích'].concat(nhieuChu ? ['Chủ sở hữu'] : [], ['#Tồn', '#Đang giữ', '#Cách ly', '#Khả dụng', '#Đang về', '#Chờ hàng', '#Đang sử dụng', '#Tối thiểu / tối đa'], xemGia ? ['#Giá vốn'] : [], ['Trạng thái']),
+      p.hien.map((r) => `<tr><td>${skuTen(r.sku, r.ten)}<div class="small muted">Loại: ${esc(r.nhom)}</div>${dauLech(id, r)}</td><td>${mucDich(r.mucDich)}</td>${nhieuChu ? `<td>${chuSoHuu(r.chu)}</td>` : ''}<td class="num">${soN(r, 'ton')}</td><td class="num">${soN(r, 'giu')}</td><td class="num">${soN(r, 'cachLy')}</td><td class="num"><b>${so(r.khaDung)}</b></td><td class="num">${soN(r, 'dangVe')}</td><td class="num">${r.mucDich === 'sale' ? soN(r, 'choHang') : '-'}</td><td class="num">${r.mucDich === 'internal' ? soN(r, 'dangDung') : '-'}</td><td class="num">${r.min == null ? '-' : `${so(r.min)} / ${so(r.max)}`}</td>${xemGia ? `<td class="num">${tien(r.giaVon)}</td>` : ''}<td>${ttTon(r.tt)}</td></tr>`), 'Không tìm thấy mặt hàng. Thử bỏ bớt bộ lọc.', p.thanh);
   }
-  function xuatTon(id) { taiCsv('ton_kho.csv', [['SKU', 'Tên hàng', 'Mục đích', 'Chủ sở hữu', 'Tồn', 'Đang giữ', 'Cách ly', 'Khả dụng', 'Đang về', 'Chờ hàng', 'Trạng thái']].concat(dsTonLoc(id).map((r) => (S[id].ngay ? [r.sku, r.ten, K.MUC_DICH[r.mucDich], r.chu, r.ton] : [r.sku, r.ten, K.MUC_DICH[r.mucDich], r.chu, r.ton, r.giu, r.cachLy, r.khaDung, r.dangVe, r.choHang, r.tt])))); }
+  function xuatTon(id) { taiCsv('ton_kho.csv', [['SKU', 'Tên hàng', 'Loại sản phẩm', 'Mục đích', 'Chủ sở hữu', 'Tồn', 'Đang giữ', 'Cách ly', 'Khả dụng', 'Đang về', 'Chờ hàng', 'Trạng thái']].concat(dsTonLoc(id).map((r) => (S[id].ngay ? [r.sku, r.ten, r.nhom, K.MUC_DICH[r.mucDich], r.chu, r.ton] : [r.sku, r.ten, r.nhom, K.MUC_DICH[r.mucDich], r.chu, r.ton, r.giu, r.cachLy, r.khaDung, r.dangVe, r.choHang, r.tt])))); }
   const TEN_SO = { ton: 'Tồn trong kho', giu: 'Đang giữ', cachLy: 'Cách ly', dangVe: 'Đang về', choHang: 'Chờ hàng', dangDung: 'Đang sử dụng' };
   let xt = null;
   function moTon(id, khoa, loai) { xt = { kho: S[id].kho, khoa, loai, trangSo: 1, trangMa: 1, tim: '' }; veXemTon(); }
@@ -122,9 +146,9 @@
   const khoXem = (kho) => (N.cap1(kho) ? [kho] : K.doc().khos.filter((k) => k.cap === 0).map((k) => k.ma));
   const phieuNhap = (kho) => K.doc().phieu.filter((p) => /^nhap/.test(p.loai) && khoXem(kho).includes(p.kho));
   function veNhap(id) {
-    const f = S[id]; const ds = phieuNhap(f.kho); const dem = (t) => so(ds.filter((p) => p.trangThai === t).length); const lap = quyen('lap', 'nhap', f.kho); const c1 = N.cap1(f.kho); const bat = K.doc().quyenKhoCap1[f.kho] || {};
-    return dauTrang(c1 ? 'Nhập kho hàng riêng' : 'Nhập kho', c1 ? `Chủ sở hữu là ${esc(N.chuRieng(f.kho))}. Hàng do kho cấp 0 cấp và hàng ký gửi nhận ở mục Yêu cầu cấp hàng, không lập phiếu nhập.` : '', lap ? (c1 ? '' : nut('Tiếp nhận quyền phần mềm', `moForm('${id}','nhapQuyen')`)) + nut('Tạo phiếu nhập kho', `moForm('${id}','nhapMua')`, 'btn-primary') : '')
-      + (c1 && (!bat.gift || !bat.internal) ? `<div class="kg-tin">Kho này đang được nhập ${['hàng bán'].concat(bat.gift ? ['quà tặng'] : [], bat.internal ? ['tài sản nội bộ'] : []).join(', ')}. Cần thêm mục đích khác thì đề nghị Quản trị bật quyền.</div>` : '')
+    const f = S[id]; const ds = phieuNhap(f.kho); const dem = (t) => so(ds.filter((p) => p.trangThai === t).length); const c1 = N.cap1(f.kho); const bat = K.doc().quyenKhoCap1[f.kho] || {}; const lap = quyen('lap', 'nhap', f.kho); const chiHoan = c1 && !bat.gift && !bat.internal;
+    return dauTrang(c1 ? 'Nhập kho hàng riêng' : 'Nhập kho', c1 ? `Chủ sở hữu là ${esc(N.chuRieng(f.kho))}. Hàng do kho cấp 0 cấp và hàng ký gửi nhận ở mục Yêu cầu cấp hàng, không lập phiếu nhập.` : '', lap ? (c1 ? '' : nut('Tiếp nhận quyền phần mềm', `moForm('${id}','nhapQuyen')`)) + nut(chiHoan ? 'Tạo phiếu nhập hoàn' : 'Tạo phiếu nhập kho', `moForm('${id}','${chiHoan ? 'nhapHoan' : 'nhapMua'}')`, 'btn-primary') : '')
+      + (c1 && (!bat.gift || !bat.internal) ? `<div class="kg-tin">${bat.gift || bat.internal ? `Kho này đang được tự nhập ${bat.gift ? 'quà tặng' : 'tài sản nội bộ'}. Cần thêm mục đích khác thì đề nghị Quản trị bật quyền.` : 'Kho này chỉ lập được phiếu nhập hoàn. Muốn tự nhập quà tặng hoặc tài sản nội bộ thì đề nghị Quản trị bật quyền.'}</div>` : '')
       + the(id, 'tt', ['Bản nháp', 'Chờ duyệt', 'Đã xác nhận', 'Từ chối', 'Đã ghi sổ'].map((t) => [t, t === 'Đã xác nhận' ? 'Chờ duyệt cuối' : t, dem(t)]))
       + `<div class="card"><div class="kg-loc">${lcTim(id, 'Mã phiếu, SKU, Serial, mã vạch')}${lcChon(id, 'Kho', 'khoLoc', khoXem(f.kho).map((k) => [k, K.tenKho(k)]))}${lcNgay(id, 'Từ ngày', 'tu')}${lcNgay(id, 'Đến ngày', 'den')}${lcChon(id, 'Trạng thái', 'tt', K.TT_PHIEU)}${lcChon(id, 'Nguồn nhập', 'loai', ['nhapMua', 'nhapTang', 'nhapHoan', 'nhapQuyen'].map((l) => [l, K.tenLoai(l)]))}${lcChon(id, 'Mặt hàng', 'sku', K.doc().skus.map((s) => [s.sku, s.name]))}${lcChon(id, 'Mục đích', 'md', chonMd)}</div><div id="nxb-${id}">${bangNhap(id)}</div></div>`;
   }
@@ -151,7 +175,7 @@
     return dauTrang(`${F.ma ? 'Sửa phiếu ' + esc(F.ma) : pm ? 'Tiếp nhận quyền phần mềm' : 'Tạo phiếu nhập kho'}`, pm ? 'Số quyền ghi vào Sổ quyền lợi số, không cộng tồn kho và không in tem.' : '', nut('Quay lại danh sách', 'dongForm()'))
       + (F.lyDoTuChoi ? `<div class="kg-bao"><b>Lý do bị từ chối:</b> ${esc(F.lyDoTuChoi)}</div>` : '')
       + `<div class="nx-form"><div><div class="card"><div class="card-body"><h3 class="kg-muc">Thông tin chung</h3><div class="kg-luoi">
-        ${o('Kho nhận', `<select disabled>${luaChon([[F.kho, K.tenKho(F.kho)]], F.kho)}</select>`, true)}${pm ? o('Nguồn nhập', '<input value="Mua mới" disabled>', true) : o('Nguồn nhập', `<select onchange="KhoNXGD.doiNguon(this.value)" ${F.suCo ? 'disabled' : ''}>${luaChon(Object.keys(N.NGUON_NHAP).map((k) => [k, N.NGUON_NHAP[k]]), F.loai)}</select>`, true)}
+        ${o('Kho nhận', `<select disabled>${luaChon([[F.kho, K.tenKho(F.kho)]], F.kho)}</select>`, true)}${pm ? o('Nguồn nhập', '<input value="Mua mới" disabled>', true) : o('Nguồn nhập', `<select onchange="KhoNXGD.doiNguon(this.value)" ${F.suCo ? 'disabled' : ''}>${luaChon(Object.keys(N.NGUON_NHAP).filter((k) => k === 'nhapHoan' || !c1 || (K.doc().quyenKhoCap1[F.kho] || {}).gift || (K.doc().quyenKhoCap1[F.kho] || {}).internal).map((k) => [k, N.NGUON_NHAP[k]]), F.loai)}</select>`, true)}
         ${hoan ? o('Phiếu xuất gốc', `<select onchange="KhoNXGD.chonGoc(this.value)">${luaChon(goc.map((p) => [p.ma, `${p.ma} - ${p.dich} (${ngay(p.ngayGhiSo)})`]), F.goc, 'Chọn phiếu xuất gốc')}</select>`, true, 'ca') : `
         ${F.loai === 'nhapTang' ? o('Đơn vị tặng, tài trợ', `<input value="${esc(F.ncc)}" oninput="KhoNXGD.ff('ncc',this.value)" list="nxNcc"><datalist id="nxNcc">${ncc.map((x) => `<option value="${esc(x)}">`).join('')}</datalist>`, true) : o('Nhà cung cấp', `<select onchange="KhoNXGD.ff('ncc',this.value)">${luaChon(ncc, F.ncc, 'Chọn nhà cung cấp')}</select>`, true)}
         ${o('Số ' + K.chuan(N.TEN_CT[F.loai]), `<input value="${esc(F.chungTu)}" oninput="KhoNXGD.ff('chungTu',this.value)">`, true)}${tepO()}`}
@@ -162,7 +186,7 @@
   }
   const soO = (i, k, nhan, v, them) => `<div class="kg-o"><label for="nxD${i}${k}">${nhan}</label><input type="number" min="0" step="1" id="nxD${i}${k}" value="${esc(v)}" ${them || ''} oninput="KhoNXGD.fd(${i},'${k}',this.value)"></div>`;
   function veDong(r, i) {
-    const s = K.sku(r.sku) || {}; const pm = F.loai === 'nhapQuyen'; const chiec = !pm && N.laChiec(r.sku); const g = pm ? N.goi(r.sku) : null; const bat = K.doc().quyenKhoCap1[F.kho] || {}; const khoa = (k) => (N.cap1(F.kho) && k !== 'sale' && !bat[k] ? 'disabled title="Kho chưa được bật quyền này"' : '');
+    const s = K.sku(r.sku) || {}; const pm = F.loai === 'nhapQuyen'; const chiec = !pm && N.laChiec(r.sku); const g = pm ? N.goi(r.sku) : null; const bat = K.doc().quyenKhoCap1[F.kho] || {}; const khoa = (k) => (!N.cap1(F.kho) ? '' : k === 'sale' ? 'disabled title="Kho đại lý không tự nhập hàng bán"' : !bat[k] ? 'disabled title="Kho chưa được bật quyền này"' : '');
     const prd = !pm && !chiec ? K.doc().maVach.filter((m) => m.sku === r.sku && m.loai === 'PRD' && ['Đang hiệu lực', 'Dự kiến'].includes(m.hieuLuc)) : [];
     return `<div class="nx-dong card" id="nxD${i}"><div class="nx-dong-dau"><div>${pm ? `<select aria-label="Gói phần mềm" class="select" onchange="KhoNXGD.fd(${i},'sku',this.value,true)">${luaChon(N.nx().goi.filter((x) => x.kieu !== 'Tự cấp').map((x) => [x.sku, x.ten]), r.sku, 'Chọn gói')}</select>` : `<b>${i + 1}. ${esc(s.name || r.sku)}</b> <span class="kg-goi">${esc(r.sku)}, ${esc(s.uom || '')}</span> ${s.status === 'Chưa hiệu lực' ? tt('Chưa hiệu lực') : ''}`}</div><button type="button" class="kg-lk" onclick="KhoNXGD.boDong(${i})">Bỏ dòng</button></div>
       <div class="nx-luoi">${soO(i, 'slCt', pm ? 'Số quyền theo chứng từ' : 'Theo chứng từ', r.slCt)}${soO(i, 'sl', pm ? 'Số quyền thực nhận' : 'Thực nhập', r.sl)}<div class="kg-o hai"><label for="nxD${i}lyDo">Lý do nhận thiếu</label><input id="nxD${i}lyDo" value="${esc(r.lyDoThieu)}" ${r.sl < r.slCt ? '' : 'disabled'} oninput="KhoNXGD.fd(${i},'lyDoThieu',this.value)"></div>
@@ -199,7 +223,7 @@
     if (k.startsWith('pb.')) { r.pb[k.slice(3)] = datSo(v); r.tuPb = false; } else if (k === 'serial') r.serial = v.split(/[\n,;]+/).map((x) => x.trim()).filter(Boolean); else if (['slCt', 'sl', 'gia', 'vat', 'dat', 'khongDat'].includes(k)) {
       r[k] = datSo(v); const muc = r.pb ? Object.keys(r.pb).filter((x) => r.pb[x] > 0) : [];
       if (k === 'slCt') { r.tuCt = false; if (r.tuSl !== false) { r.sl = r.slCt; el(`nxD${i}sl`).value = r.sl; } } if (k === 'sl') r.tuSl = false;
-      if (r.pb && ['sl', 'slCt'].includes(k) && F.loai !== 'nhapQuyen' && muc.length <= 1) { const m = muc[0] || r.mdGoc || 'sale'; r.mdGoc = m; r.pb[m] = r.sl; const x = el(`nxD${i}pb.${m}`); if (x) x.value = r.sl; }
+      if (r.pb && ['sl', 'slCt'].includes(k) && F.loai !== 'nhapQuyen' && muc.length <= 1) { const m = muc[0] || r.mdGoc || mdMacDinh(); r.mdGoc = m; r.pb[m] = r.sl; const x = el(`nxD${i}pb.${m}`); if (x) x.value = r.sl; }
     } else { r[k] = v; if (k === 'sku') r.gia = (N.goi(v) || {}).gia || 0; }
     if (veHet) ve(F.man); tinhForm();
   }
@@ -207,7 +231,9 @@
   function doiNguon(l) { if (l === 'nhapHoan' || F.loai === 'nhapHoan') { F.dong = []; F.goc = ''; } F.loai = l; veFormLai(); }
   function chonGoc(ma) { F.goc = ma; F.dong = ma ? N.dongHoan(ma, F.ma) : []; veFormLai(); }
   function hoanMa(i, m, v) { const r = F.dong[i]; ['maDat', 'maKhong'].forEach((k) => { r[k] = (r[k] || []).filter((x) => x !== m); }); if (v) r[v === 'dat' ? 'maDat' : 'maKhong'].push(m); r.dat = r.maDat.length; r.khongDat = r.maKhong.length; tinhForm(); }
-  function themDong(sku) { const r = N.dongTrong(sku); if (F.loai !== 'nhapQuyen') r.pb.sale = 1; if (sku) r.gia = N.giaVon(F.kho, sku) || 0; F.dong.push(r); veFormLai(); return r; }
+  // Kho đại lý chỉ tự nhập quà hoặc tài sản nội bộ đã được bật quyền
+  const mdMacDinh = () => (!N.cap1(F.kho) ? 'sale' : (K.doc().quyenKhoCap1[F.kho] || {}).gift ? 'gift' : 'internal');
+  function themDong(sku) { const r = N.dongTrong(sku); if (F.loai !== 'nhapQuyen') r.pb[mdMacDinh()] = 1; if (sku) r.gia = N.giaVon(F.kho, sku) || 0; F.dong.push(r); veFormLai(); return r; }
   function boDong(i) { F.dong.splice(i, 1); veFormLai(); }
   function serialMau(i) { const r = F.dong[i]; const goc = Date.now() % 1000000; r.serial = Array.from({ length: r.sl }, (_x, j) => `SN${r.sku.slice(3)}-${goc}${String(j + 1).padStart(4, '0')}`); el(`nxD${i}serial`).value = r.serial.join('\n'); tinhForm(); }
   function goiHang(v) {
@@ -287,11 +313,12 @@
   }
   const maIn = (d) => (N.laChiec(d.sku) ? K.maCuaDong(d) : [d.ma || (K.doc().maVach.find((m) => m.sku === d.sku && m.loai === 'PRD' && m.hieuLuc === 'Đang hiệu lực') || {}).ma].filter(Boolean));
   function inTemDong(ma) { const p = K.phieu(ma); const ds = [...new Set(Array.from(document.querySelectorAll('input[name=nxTem]:checked')).flatMap((x) => maIn(p.dong[Number(x.value)])))]; if (!ds.length) { baoLoi('Dòng đã chọn không có mã để in.'); return; } G.formInTem(ds); }
-  const dongPhieu = (p) => { const f = N.formCua(p); return p.loai === 'nhapHoan' ? [['SKU', 'Tên hàng', 'Đạt', 'Không đạt']].concat(f.dong.map((r) => [r.sku, N.tenHang(r.sku), r.dat, r.khongDat])) : [['SKU', 'Tên hàng', 'Theo chứng từ', 'Thực nhập', 'Đơn giá', 'Thuế suất', 'Thành tiền']].concat(f.dong.map((r) => [r.sku, N.tenHang(r.sku), r.slCt, r.sl, r.gia, r.vat + '%', N.thanhTien(r)])); };
+  const dongPhieu = (p) => { const day = dongDu(p); const bo = K.anGiaVoi(nguoi(), p) ? day[0].map((t) => ['Đơn giá', 'Thuế suất', 'Thành tiền'].includes(t)) : []; return day.map((r) => r.filter((_x, i) => !bo[i])); };
+  const dongDu = (p) => { const f = N.formCua(p); return p.loai === 'nhapHoan' ? [['SKU', 'Tên hàng', 'Đạt', 'Không đạt']].concat(f.dong.map((r) => [r.sku, N.tenHang(r.sku), r.dat, r.khongDat])) : [['SKU', 'Tên hàng', 'Theo chứng từ', 'Thực nhập', 'Đơn giá', 'Thuế suất', 'Thành tiền']].concat(f.dong.map((r) => [r.sku, N.tenHang(r.sku), r.slCt, r.sl, r.gia, r.vat + '%', N.thanhTien(r)])); };
   const xuatPhieu = (ma) => taiCsv(ma + '.csv', dongPhieu(K.phieu(ma)));
   function inPhieu(ma) {
     const p = K.phieu(ma); const d = dongPhieu(p); const k = document.createElement('iframe'); k.style.cssText = 'position:fixed;width:0;height:0;border:0;'; document.body.appendChild(k);
-    k.contentDocument.write(`<title>${esc(ma)}</title><style>body{font:13px Arial;margin:24px}table{border-collapse:collapse;width:100%;margin-top:12px}td,th{border:1px solid #444;padding:6px;text-align:left}</style><h2>PHIẾU NHẬP KHO ${esc(ma)}</h2><div>Kho nhận: ${esc(K.tenKho(p.kho))}. Nguồn: ${esc(p.nguon)}. Chứng từ: ${esc(p.chungTuNguon || '-')}. Trạng thái: ${esc(p.trangThai)}</div><table><tr>${d[0].map((x) => `<th>${esc(x)}</th>`).join('')}</tr>${d.slice(1).map((r) => `<tr>${r.map((x) => `<td>${esc(typeof x === 'number' ? so(x) : x)}</td>`).join('')}</tr>`).join('')}</table><p>Tổng tiền: ${tien(p.giaTri)}</p><p>Người lập: ${esc(K.ten(p.nguoiLap))}</p>`); k.contentDocument.close(); k.contentWindow.focus(); k.contentWindow.print(); setTimeout(() => k.remove(), 2000);
+    k.contentDocument.write(`<title>${esc(ma)}</title><style>body{font:13px Arial;margin:24px}table{border-collapse:collapse;width:100%;margin-top:12px}td,th{border:1px solid #444;padding:6px;text-align:left}</style><h2>PHIẾU NHẬP KHO ${esc(ma)}</h2><div>Kho nhận: ${esc(K.tenKho(p.kho))}. Nguồn: ${esc(p.nguon)}. Chứng từ: ${esc(p.chungTuNguon || '-')}. Trạng thái: ${esc(p.trangThai)}</div><table><tr>${d[0].map((x) => `<th>${esc(x)}</th>`).join('')}</tr>${d.slice(1).map((r) => `<tr>${r.map((x) => `<td>${esc(typeof x === 'number' ? so(x) : x)}</td>`).join('')}</tr>`).join('')}</table><p>Tổng tiền: ${K.xemTongDuoc(nguoi(), p) ? tien(p.giaTri) : '(ẩn)'}</p><p>Người lập: ${esc(K.ten(p.nguoiLap))}</p>`); k.contentDocument.close(); k.contentWindow.focus(); k.contentWindow.print(); setTimeout(() => k.remove(), 2000);
   }
 
   // =================== XUẤT BÁN ===================
@@ -435,13 +462,21 @@
     const p = ma ? K.phieu(ma) : null; const kho = p ? p.kho : id && S[id] && S[id].kho ? S[id].kho : K.KHO0;
     Q = p ? Object.assign({ ma, kho, nguoiNhan: p.dich, lyDo: p.lyDo, chu: CT }, p.qua) : Object.assign({ ma: '', hinhThuc: 'Độc lập', loaiQua: 'Vật lý', kho, don: '', loaiNhan: '', nguoiNhan: '', sdt: '', chuongTrinh: '', sku: '', sl: 1, chu: CT, lyDo: '' }, macDinh || {}); veFormQua();
   }
+  // Nhân viên, đại lý đã có trong hệ thống thì chọn; người ngoài và sự kiện mới gõ tên
+  function oNguoiNhan() {
+    const ds = Q.loaiNhan === 'Nhân viên' ? K.doc().nguoiDung.map((x) => x.ten) : Q.loaiNhan === 'Đại lý' ? K.doc().daiLy.map((x) => x.ten) : null;
+    if (!ds) return o('Tên người nhận hoặc sự kiện', `<input id="nxGnn" value="${esc(Q.nguoiNhan)}">`, true);
+    if (Q.nguoiNhan && !ds.includes(Q.nguoiNhan)) ds.push(Q.nguoiNhan);
+    return o(Q.loaiNhan === 'Đại lý' ? 'Đại lý nhận' : 'Nhân viên nhận', `<select id="nxGnn">${luaChon(ds, Q.nguoiNhan, 'Chọn')}</select>`, true);
+  }
+  function doiNguoiNhan() { docQua(); Q.loaiNhan = gt('nxGln'); Q.nguoiNhan = ''; veFormQua(); }
   function veFormQua() {
     const kem = Q.hinhThuc === 'Kèm đơn'; const pm = Q.loaiQua === 'Phần mềm'; const d = kem && Q.don ? N.don(Q.don) : null; const kho = d ? d.kho : Q.kho; const toi = K.nguoi(nguoi()); const sale = toi.vaiTro.includes('Sale'); const c1 = N.cap1(kho); const bat = (K.doc().quyenKhoCap1[kho] || {}).gift;
     const con = (s) => N.khaDungQua(kho, s, Q.chu) + (kem && c1 && !pm ? N.khaDungQua(kho, s, N.chuRieng(kho)) : 0); const don = N.nx().don.filter((x) => N.donDangGiu(x) && (sale ? x.sale === nguoi() : x.kho === Q.kho)); const g = pm && Q.sku ? N.goi(Q.sku) : null;
     G.mo({ co: 'rong', giu: true, tieuDe: Q.ma ? `Sửa yêu cầu ${Q.ma}` : 'Lập yêu cầu quà tặng', phu: 'Mỗi yêu cầu một loại quà. Đủ quà thì giữ ngay khi gửi, không giữ một phần.', than: `<div class="kg-luoi">
       ${o('Hình thức tặng', `<select id="nxGht" onchange="KhoNXGD.docQua(true)" ${Q.ma ? 'disabled' : ''}>${luaChon(['Độc lập', 'Kèm đơn'], Q.hinhThuc)}</select>`, true)}${o('Loại quà', `<select id="nxGlq" onchange="KhoNXGD.docQua(true)">${luaChon(['Vật lý', 'Phần mềm'], Q.loaiQua)}</select>`, true)}
       ${kem ? o('Đơn CRM', `<select id="nxGdon" onchange="KhoNXGD.docQua(true)">${luaChon(don.map((x) => [x.ma, `${x.ma} - ${x.khach}`]), Q.don, 'Chọn đơn')}</select>`, true) + o('Khách hàng, kho xuất', `<input disabled value="${esc(d ? `${d.khach}, ${K.tenKho(d.kho)}` : 'Lấy từ đơn')}">`)
-        : `${o('Kho xuất', `<select id="nxGkho" onchange="KhoNXGD.docQua(true)">${luaChon(K.doc().khos.filter((k) => k.trangThai === 'Đang dùng' && toi.kho.includes(k.ma)).map((k) => [k.ma, k.ten]), Q.kho)}</select>`, true)}${o('Người nhận là', `<select id="nxGln">${luaChon(NGUOI_NHAN, Q.loaiNhan, 'Chọn')}</select>`, true)}${o('Tên người nhận hoặc sự kiện', `<input id="nxGnn" value="${esc(Q.nguoiNhan)}">`, true)}${o('Số điện thoại', `<input id="nxGsdt" value="${esc(Q.sdt)}">`)}`}
+        : `${o('Kho xuất', `<select id="nxGkho" onchange="KhoNXGD.docQua(true)">${luaChon(K.doc().khos.filter((k) => k.trangThai === 'Đang dùng' && toi.kho.includes(k.ma)).map((k) => [k.ma, k.ten]), Q.kho)}</select>`, true)}${o('Người nhận là', `<select id="nxGln" onchange="KhoNXGD.doiNguoiNhan()">${luaChon(NGUOI_NHAN, Q.loaiNhan, 'Chọn')}</select>`, true)}${oNguoiNhan()}${o('Số điện thoại', `<input id="nxGsdt" value="${esc(Q.sdt)}">`)}`}
       ${c1 && !kem && !pm ? o('Lấy quà của', `<select id="nxGchu" onchange="KhoNXGD.docQua(true)">${luaChon([[CT, 'Công ty']].concat(bat ? [[N.chuRieng(kho), N.chuRieng(kho) + ' (quà riêng)']] : []), Q.chu)}</select>`, true) : ''}
       ${o(pm ? 'Gói phần mềm' : 'Quà', `<select id="nxGsku" onchange="KhoNXGD.docQua(true)">${luaChon(skuQua(pm).map((s) => [s.sku, `${s.name} (còn ${so(con(s.sku))})`]), Q.sku, 'Chọn quà')}</select>`, true)}${o('Số lượng', `<input type="number" min="1" step="1" id="nxGsl" value="${Q.sl}" oninput="KhoNXGD.docQua();KhoNXGD.kiemTraQua()">`, true)}
       ${o('Chương trình', `<input id="nxGct" value="${esc(Q.chuongTrinh)}">`)}${o('Lý do tặng', `<input id="nxGld" value="${esc(Q.lyDo)}">`, true)}</div>${g ? `<div class="kg-goi" style="margin-top:8px;">${g.kieu === 'Tự cấp' ? `Gói tự cấp, hạn mức ${so(g.hanMuc)} quyền.` : 'Gói có số lượng hữu hạn trong Sổ quyền lợi số.'} Thời hạn mỗi gói ${g.thoiHan} tháng.</div>` : ''}<div id="nxGkt" style="margin-top:12px;"></div>`, chan: nut('Đóng', 'dongXl()') + nut('Lưu nháp', 'guiQua(true)') + nut('Gửi yêu cầu', 'guiQua(false)', 'btn-primary') }); kiemTraQua();
@@ -503,11 +538,11 @@
     qua: (kho) => quaCuaKho(kho).filter((p) => p.trangThai === 'Chờ duyệt').length + xqCuaKho(kho).filter((p) => p.trangThai === 'Bản nháp' && !quaKemDon(p)).length
   };
   G.themPhieu = phanPhieu;
-  global.KhoNXGD = {
+  global.KhoNXGD = { xemLech, doiNguoiNhan,
     ve, caiDat, dat, datVe, boLoc, doiTab, tonKho, xemKho, xuatTon, moTon, moTonLoai, datXt, nhapKho, moForm, dongForm, ff, fd, doiNguon, chonGoc, hoanMa, themDong, boDong, serialMau, goiHang, chonHang, quetHang, skuNhanh, ganVaoSku, xongGan, guiForm,
     moExcel, dongXl, taiMauXl, dienXl, docTepXl, kiemXl, nhanXl, suaNhap, nhapLaiQua, moBanGiao, inTemPhieu, inTemDong, inPhieu, xuatPhieu,
     xuatBan, quetDon, xacNhanXuat, quetQua, xacNhanGiao, moDon, sangNhap, xacNhanDon, banGiao, kyHd, rutHuy, choQua, huyDon, ycHuyCap, donSale, formDon, veDonForm, docDon, themDongDon, boDongDon, luuDon,
-    quaTang, sangHoanQua, formQua, docQua, kiemTraQua, guiQua, formDoiQua, xongDoiQua, khongTang, formThemQua, quaSale, soQuyen, moQuyen, ketQua, thuLai, kichHoat, formThuHoi, doiSoat, sangQuyen, formGoi, luuGoi, dem, chonTab, tabDang,
+    quaTang, sangHoanQua, formQua, docQua, kiemTraQua, guiQua, formDoiQua, xongDoiQua, khongTang, formThemQua, quaSale, soQuyen, moQuyen, ketQua, thuLai, kichHoat, formThuHoi, doiSoat, sangQuyen, formGoi, luuGoi, dem, chonTab, tabDang, locTon, xemDaXuat,
     khoi: { st, khung, S, BANG, phanTrang, lcTim, lcChon, lcNgay, trongNgay, bangHtml, the, tabs, lsHtml, lkCt, ngay }
   };
 })(window);

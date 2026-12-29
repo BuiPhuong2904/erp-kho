@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <link rel="icon" href="data:," />
+  <link rel="icon" href="./VP%20ERP.png" />
   <title>ERP CORE - Kho Cấp 0 (Phần A)</title>
   <style>
     :root {
@@ -1260,6 +1260,7 @@
       cursor: pointer;
     }
   </style>
+<script src="./kho_mo_phong.js"></script>
 </head>
 <script src="./shared_state.js"></script>
   <script src="./kho_chung.js"></script>
@@ -1282,9 +1283,9 @@
     <!-- Sidebar -->
     <aside class="sidebar">
       <div class="brand">
-        <div class="brand-logo">EC</div>
+        <img class="brand-logo" src="./VP%20ERP.png" alt="VP ERP">
         <div>
-          <div class="brand-title">ERP CORE — Kho TO-BE</div>
+          <div class="brand-title">ERP CORE</div>
           <div class="brand-sub">Kho cấp 0</div>
         </div>
       </div>
@@ -1293,7 +1294,6 @@
 
       <div class="sidebar-footer">
         <div>Kho cấp 0 - WH-ROOT-00</div>
-        <a href="./index.html" class="sidebar-back-btn">← Chọn vai trò khác</a>
       </div>
     </aside>
 
@@ -1303,20 +1303,6 @@
         <div class="topbar-left">
           <span class="role-pill">Thủ kho cấp 0 - Nguyễn Thị Lan</span>
           <span class="muted small">3 quỹ: <strong>Hàng bán / Quà tặng / Tài sản nội bộ</strong> + Sổ số <strong>Quyền lợi số</strong></span>
-        </div>
-        <div class="topbar-controls">
-          <div class="seg-control" title="Chuyển trạng thái hiển thị toàn cục để kiểm thử">
-            <button id="modeNormal" class="active" onclick="setViewMode('normal')">Dữ liệu mẫu</button>
-            <button id="modeEmpty" onclick="setViewMode('empty')">Trống</button>
-            <button id="modeError" class="err" onclick="setViewMode('error')">Lỗi tải</button>
-          </div>
-          <div class="seg-control sm-mode-pill" role="group" aria-label="Chế độ hiển thị nhãn Sitemap">
-            <button type="button" id="btnModeClean" class="active" onclick="toggleSmTags(false)">App gọn</button>
-            <label class="seg-pill-check" id="btnModeCompare" title="Bật hoặc tắt nhãn Kế thừa, Sửa, Mới">
-              <input type="checkbox" id="toggleTags" onchange="toggleSmTags(this.checked)" />
-              <span>So sánh bản cũ</span>
-            </label>
-          </div>
         </div>
       </header>
 
@@ -1335,7 +1321,7 @@
 
   <script>
     /* =====================================================================
-       ERP CORE — KHO CẤP 0 (PHẦN A) INTERACTIVE WIREFRAME
+       ERP CORE - KHO CẤP 0 (PHẦN A) INTERACTIVE WIREFRAME
        Dữ liệu mock trong phiên trình duyệt (offline, single-file)
        ===================================================================== */
 
@@ -1472,7 +1458,7 @@
         return n > 0 ? { count: n, cls: 'b-alert-amber', title: `${n} dòng hàng dưới mức tối thiểu hoặc báo hết` } : null;
       }
       if (id === 's2') {
-        const n = state.barcodes.filter(b => b.status === 'QUARANTINE').length;
+        const n = KhoChung.doc().maVach.filter(m => m.kho === KhoChung.KHO0 && m.trangThai === 'Cách ly').length;
         return n > 0 ? { count: n, cls: 'b-alert-amber', title: `${n} mã đang cách ly` } : null;
       }
       if (id === 's3') {
@@ -1497,32 +1483,9 @@
     const SIDEBAR_GROUPS = KhoGD.menuCap0(SCREENS.map(s => s.id), './cap0_part_b_wireframe.html');
 
     function renderSidebar() {
-      document.getElementById('sidebarNav').innerHTML = SIDEBAR_GROUPS.map(g => `
-        <div class="sidebar-group-label">${g.group}</div>
-        ${g.items.map(s => {
-          if (s.href) {
-            return `
-            <a class="nav-item nav-ext" href="${s.href}">
-              <span class="nav-num">${s.num}</span>
-              <span class="nav-label-wrap">
-                <span class="nav-title">${s.title}</span>
-                <span class="nav-wf">${s.wf}</span>
-              </span>
-              <span class="nav-ext-arrow" title="Mở Phần B (${s.href})">↗</span>
-            </a>`;
-          }
-          const badge = getScreenBadge(s.id);
-          return `
-          <button class="nav-item ${state.screen === s.id ? 'active' : ''}" onclick="goScreen('${s.id}')">
-            <span class="nav-num">${s.num}</span>
-            <span class="nav-label-wrap">
-              <span class="nav-title">${s.title}</span>
-              <span class="nav-wf">${s.wf}</span>
-            </span>
-            ${badge ? `<span class="nav-alert-badge ${badge.cls}" title="${esc(badge.title)}">${badge.count}</span>` : ''}
-          </button>`;
-        }).join('')}
-      `).join('');
+      KhoGD.veMenu('sidebarNav', SIDEBAR_GROUPS.map(g => ({ group: g.group, items: g.items.map(s => (s.href ? { ...s, active: KhoGD.chinhCap0(state.screen) === s.id } : {
+        title: s.title, active: KhoGD.chinhCap0(state.screen) === s.id, badge: getScreenBadge(s.id), onclick: `goScreen('${s.id}')`
+      })) })));
     }
 
     function resolveScreenFromUrl(validIds, fallback) {
@@ -1550,10 +1513,8 @@
     }
 
     function setViewMode(mode) {
+      KhoMP.ghiCheDo(mode);
       state.viewMode = mode;
-      document.getElementById('modeNormal').classList.toggle('active', mode === 'normal');
-      document.getElementById('modeEmpty').classList.toggle('active', mode === 'empty');
-      document.getElementById('modeError').classList.toggle('active', mode === 'error');
       renderCurrent();
     }
 
@@ -1702,81 +1663,8 @@
       `;
     }
 
-    function renderS2TabTrace() {
-      const f = state.s2;
-      const found = state.barcodes.find(b => norm(b.code) === norm(f.traceCode) || norm(b.serial) === norm(f.traceCode));
-      return `
-        <div class="card">
-          <div class="card-body">
-            <div class="form-grid" style="align-items:end;">
-              <div class="form-field">
-                <label>Ô quét mã Barcode / Serial NSX (nhận trực tiếp từ máy quét)</label>
-                <div class="flex">
-                  <input id="traceInput" class="input mono" placeholder="Quét hoặc nhập mã..." value="${esc(f.traceCode)}"
-                    onkeydown="if(event.key==='Enter'){state.s2.traceCode=this.value.trim();renderCurrent();}" />
-                  <button class="btn btn-primary" onclick="state.s2.traceCode=document.getElementById('traceInput').value.trim();renderCurrent();">Tra cứu</button>
-                </div>
-              </div>
-              <div class="form-field">
-                <label style="display:flex;align-items:center;gap:6px;cursor:pointer;">
-                  <input type="checkbox" ${f.traceManual?'checked':''} onchange="state.s2.traceManual=this.checked;showToast(this.checked?'Đã bật chế độ Nhập tay dự phòng — vẫn chạy đủ 3 điều kiện xác thực & gắn cờ Manual Entry trên Audit Log.':'Đã tắt chế độ Nhập tay.', 'info')" />
-                  Nhập tay dự phòng khi hỏng máy quét (gắn cờ <span class="badge b-amber">Manual Entry</span>)
-                </label>
-                <div class="chip-row">
-                  <button class="chip" onclick="state.s2.traceCode='UNT00001101';renderCurrent();">UNT00001101 - Trong kho</button>
-                  <button class="chip" onclick="state.s2.traceCode='UNT00001102';renderCurrent();">UNT00001102 - Đang vận chuyển</button>
-                  <button class="chip" onclick="state.s2.traceCode='UNT00001103';renderCurrent();">UNT00001103 - Cách ly</button>
-                  <button class="chip" onclick="state.s2.traceCode='UNT00005012';renderCurrent();">UNT00005012 - Đang sử dụng</button>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        ${state.viewMode !== 'normal' ? `<div class="card">${renderStateBox(state.viewMode, 'thông tin cá thể Barcode')}</div>` : !found ? `
-          <div class="card">${renderStateBox('empty', 'cá thể khớp mã ' + esc(f.traceCode))}</div>
-        ` : `
-          <div class="grid-12">
-            <div class="card">
-              <div class="card-header"><h3 class="card-title">Thông tin cá thể</h3>${statusBadge(found.status)}</div>
-              <div class="card-body">
-                <div class="mb-3" style="text-align:center;padding:10px;border:1px solid var(--border);border-radius:8px;background:#FAFCFE;">
-                  ${KhoChung.svgCode128(found.code, 46)}
-                  <div class="mono fw-700">${found.code}</div>
-                </div>
-                <div class="kv-grid">
-                  <div class="kv-item"><span class="kv-k">Mã Barcode</span><span class="kv-v mono">${found.code}</span></div>
-                  <div class="kv-item"><span class="kv-k">Serial NSX</span><span class="kv-v mono">${opt(found.serial)}</span></div>
-                  <div class="kv-item"><span class="kv-k">Mã SKU</span><span class="kv-v mono">${found.sku}</span></div>
-                  <div class="kv-item"><span class="kv-k">Tên sản phẩm</span><span class="kv-v">${esc(found.name)}</span></div>
-                  <div class="kv-item"><span class="kv-k">Kho hiện tại</span><span class="kv-v">${found.wh}</span></div>
-                  <div class="kv-item"><span class="kv-k">Quỹ hiện tại</span><span class="kv-v">${purposeBadge(found.purpose)}</span></div>
-                  <div class="kv-item"><span class="kv-k">Hạn bảo hành</span><span class="kv-v">${opt(found.warranty)}</span></div>
-                  <div class="kv-item"><span class="kv-k">Người giữ / Đơn hàng liên quan</span><span class="kv-v">${opt(found.holder)}</span></div>
-                </div>
-              </div>
-            </div>
-            <div class="card">
-              <div class="card-header"><h3 class="card-title">Vòng đời của mã</h3></div>
-              <div class="card-body">
-                <div class="timeline">
-                  ${found.status === 'QUARANTINE' ? `
-                    <div class="tl-item"><span class="tl-dot red"></span><div class="tl-head">Chuyển vào khu cách ly</div><div class="tl-meta">16/12/2026 15:20 · Biên bản kiểm nhận Cấp 1 — Lỗi ngoại quan</div></div>` : ''}
-                  ${found.status === 'IN_TRANSIT' ? `
-                    <div class="tl-item"><span class="tl-dot"></span><div class="tl-head">Xuất điều chuyển Cấp 0 → Cấp 1</div><div class="tl-meta">16/12/2026 09:40 · Phiếu IS-202612-041 · ĐL Miền Bắc</div></div>` : ''}
-                  ${found.status === 'IN_USE' ? `
-                    <div class="tl-item"><span class="tl-dot"></span><div class="tl-head">Bàn giao sử dụng nội bộ</div><div class="tl-meta">02/10/2026 14:00 · Lê Hoàng Nam (Phòng IT)</div></div>` : ''}
-                  ${found.status === 'SOLD' ? `
-                    <div class="tl-item"><span class="tl-dot green"></span><div class="tl-head">Xuất bán cho khách hàng</div><div class="tl-meta">18/12/2026 14:20 · Phiếu SALE-202612-088</div></div>` : ''}
-                  <div class="tl-item"><span class="tl-dot amber"></span><div class="tl-head">In tem nhãn (${found.printed} lần)</div><div class="tl-meta">12/12/2026 16:12 · Nguyễn Thị Lan (Thủ kho C0) ${f.traceManual ? '· <span class="badge b-amber">Manual Entry</span>' : ''}</div></div>
-                  <div class="tl-item"><span class="tl-dot green"></span><div class="tl-head">Nhập kho Cấp 0 và sinh mã định danh</div><div class="tl-meta">12/12/2026 16:05 · Phiếu PN-202612-019</div></div>
-                </div>
-              </div>
-            </div>
-          </div>
-        `}
-      `;
-    }
+    // Tra cứu dùng chung màn Lịch sử hàng hóa (SCR-KHO01-08), cùng dữ liệu với phiếu thật
+    const renderS2TabTrace = () => KhoBC.lichSu('ls2', KhoChung.KHO0);
 
     // Màn 6 vẽ bằng kho_cap_hang_gd.js, dùng chung với Kho cấp 1
     const renderScreen6 = () => KhoCHGD.man('s6', KhoChung.KHO0, { tabThem: [{ ma: 'kygui', ten: 'Hàng ký gửi và kỳ đối soát', ve: () => KhoTDGD.kyGui('') }] });
@@ -1814,7 +1702,7 @@
         s6: renderScreen6
       };
       renderSidebar();
-      el.innerHTML = (map[state.screen] || renderScreen1)();
+      el.innerHTML = KhoGD.thanhCap0(state.screen, SCREENS.map((s) => s.id), './cap0_part_b_wireframe.html') + (map[state.screen] || renderScreen1)();
       enhanceCompactBanners();
     }
 

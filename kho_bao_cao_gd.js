@@ -20,12 +20,14 @@
   const suKien = (kho) => (N.cap1(kho) ? [kho] : K.doc().khos.map((k) => k.ma)).flatMap((k) => N.phatSinh(k).map((x) => Object.assign({ kho: k }, x))).filter((x) => x.sl || x.cachLy).sort((a, b) => String(b.luc).localeCompare(String(a.luc)));
   const maCuaCt = (ct) => ((K.phieu(ct) || {}).dong || []).flatMap((d) => K.maCuaDong(d));
   let DS = [];
+  // Mã từng chiếc: hiện nó đang ở đâu, kể cả khi chưa phát sinh chứng từ nào
+  const hienTai = (m) => `<div class="kg-tin"><b>${esc(m.ma)}</b> - ${esc(tenSku(m.sku))}${m.serial ? `, Serial ${esc(m.serial)}` : ''}<br>Đang ở: ${esc(m.kho ? K.tenKho(m.kho) : '-')} · Mục đích: ${esc(K.MUC_DICH[m.mucDich] || '-')} · Trạng thái: ${G.tt(m.trangThai || m.hieuLuc)}${m.nguoiGiu ? ` · Đang giữ: ${esc(m.nguoiGiu)}` : ''}${m.giuCho ? ` · Giữ cho: ${esc(m.giuCho)}` : ''}</div>`;
   function bangLs(id) {
     const f = S[id]; const tim = K.boDau(f.tim || ''); const m = f.tim ? K.timMa(f.tim) || K.doc().maVach.find((x) => x.serial && K.chuan(x.serial) === K.chuan(f.tim)) : null;
     DS = suKien(KHO[id]).filter((x) => (!f.loai || x.loai === f.loai) && (!f.dl || x.kho === f.dl) && (!f.nhom || (K.sku(x.sku) || {}).group === f.nhom) && trongNgay(f, x.luc)
       && (!tim || K.boDau(`${x.ct} ${x.sku} ${tenSku(x.sku)}`).includes(tim) || (m && (m.loai === 'PRD' ? x.sku === m.sku : maCuaCt(x.ct).includes(m.ma)))));
     const pg = phanTrang(id, DS); const dau = (f.trang - 1) * 10;
-    return (m && m.loai === 'PRD' ? '<div class="kg-tin">Đây là mã chung: sự kiện theo mặt hàng, không phải của một thiết bị.</div>' : '') + bangHtml(['Thời gian', 'Sự kiện', 'Chứng từ', 'Mặt hàng', 'Kho', '#Biến động', 'Người thực hiện', ''], pg.hien.map((x, i) => `<tr><td>${ngayGio(x.luc)}</td><td>${esc(x.loai)}${x.cachLy ? '<div class="small muted">Khu cách ly</div>' : ''}</td><td>${lkCt(x.ct)}</td><td><b>${esc(tenSku(x.sku))}</b><div class="small muted">${esc(x.sku)}</div></td><td>${esc(K.tenKho(x.kho))}</td><td class="num">${x.sl ? chenh(x.sl) : '-'}</td><td>${esc(x.nguoi || '-')}</td><td><button type="button" class="btn btn-sm" onclick="KhoBC.chiTiet(${dau + i})">Chi tiết</button></td></tr>`), 'Không có sự kiện phù hợp.', pg.thanh);
+    return (m && m.loai === 'PRD' ? '<div class="kg-tin">Đây là mã chung: sự kiện theo mặt hàng, không phải của một thiết bị.</div>' : m ? hienTai(m) : '') + bangHtml(['Thời gian', 'Sự kiện', 'Chứng từ', 'Mặt hàng', 'Kho', '#Biến động', 'Người thực hiện', ''], pg.hien.map((x, i) => `<tr><td>${ngayGio(x.luc)}</td><td>${esc(x.loai)}${x.cachLy ? '<div class="small muted">Khu cách ly</div>' : ''}</td><td>${lkCt(x.ct)}</td><td><b>${esc(tenSku(x.sku))}</b><div class="small muted">${esc(x.sku)}</div></td><td>${esc(K.tenKho(x.kho))}</td><td class="num">${x.sl ? chenh(x.sl) : '-'}</td><td>${esc(x.nguoi || '-')}</td><td><button type="button" class="btn btn-sm" onclick="KhoBC.chiTiet(${dau + i})">Chi tiết</button></td></tr>`), 'Không có sự kiện phù hợp.', pg.thanh);
   }
   function chiTiet(i) {
     const x = DS[i]; const p = K.phieu(x.ct); const ma = maCuaCt(x.ct);

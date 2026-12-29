@@ -32,7 +32,9 @@
     const x = K.doc().phieu.find((p) => ['xuatBan', 'xuatQua', 'banGiao', 'xuatThayThe'].includes(p.loai) && p.trangThai === 'Đã ghi sổ' && p.dong.some((d) => (maHang ? K.maCuaDong(d).includes(maHang) : d.sku === sku)));
     return x || null;
   }
-  function hanBaoHanh(sku, tu) {
+  // Hạn ghi trên phiếu nhập được ưu tiên, không có mới tính theo số tháng khai ở SKU
+  function hanBaoHanh(sku, tu, han) {
+    if (han) return { tt: new Date(`${han}T23:59:59`).getTime() >= Date.now() ? 'Còn bảo hành' : 'Hết bảo hành', den: han };
     const s = K.sku(sku) || {};
     if (!s.warranty || !tu) return { tt: 'Chưa có thông tin', den: '' };
     const d = new Date(tu); d.setMonth(d.getMonth() + s.warranty);
@@ -49,19 +51,20 @@
       sku = m.sku; goc = nguonXuat(m.ma) || goc;
     }
     if (!sku) return { loi: 'Quét mã thiết bị hoặc chọn phiếu gốc và mặt hàng.' };
-    if (!m && !goc) return { loi: 'Chọn đơn hoặc phiếu gốc.' };
+    if (!m && !goc && !o.kho) return { loi: 'Chọn đơn hoặc phiếu gốc.' };
     const giu = m ? T.giuMo((c) => c.ma === m.ma)[0] : null;
     let chuLoai; let chu; let nguoiGiu = '';
     if (giu || (m && m.trangThai === 'Đang sử dụng')) { chuLoai = 'taiSan'; chu = CT; nguoiGiu = giu ? giu.ten : m.nguoiGiu; }
     else if (m && m.trangThai === 'Đã bán') { chuLoai = 'khach'; chu = m.nguoiGiu || (goc && goc.dich) || 'Khách hàng'; nguoiGiu = chu; }
     else if (m) { chu = K.chuCua(m); chuLoai = chu === CT ? 'congTy' : 'daiLy'; nguoiGiu = K.tenKho(m.kho); }
+    else if (!goc) { chuLoai = 'congTy'; chu = CT; nguoiGiu = K.tenKho(o.kho); }
     else if (goc.loai === 'banGiao') { chuLoai = 'taiSan'; chu = CT; nguoiGiu = goc.dich; }
     else { chuLoai = 'khach'; chu = goc.dich; nguoiGiu = goc.dich; }
     const tu = (m && m.ngayGiao) || (goc && goc.ngayGhiSo) || '';
     const cu = ds().filter((p) => (m ? p.sc.maHang === m.ma : p.sc.sku === sku && p.sc.goc === (goc || {}).ma));
     const trongKho = !!m && ['congTy', 'daiLy'].includes(chuLoai);
-    const mucDich = m ? m.mucDich || (goc && goc.mucDich) || 'sale' : goc.mucDich;
-    return { maHang: m ? m.ma : '', serial: m ? m.serial : '', sku, ten: (K.sku(sku) || {}).name || sku, chuLoai, chu, nguoiGiu, goc: goc ? goc.ma : '', giuId: giu ? giu.id : '', trongKho, mucDich, khoMa: m ? m.kho : goc.kho, baoHanh: hanBaoHanh(sku, tu), lichSu: cu, dangMo: m ? moCua(m.ma, o.boQua) : null };
+    const mucDich = m ? m.mucDich || (goc && goc.mucDich) || 'sale' : (goc && goc.mucDich) || o.mucDich || 'sale';
+    return { maHang: m ? m.ma : '', serial: m ? m.serial : '', sku, ten: (K.sku(sku) || {}).name || sku, chuLoai, chu, nguoiGiu, goc: goc ? goc.ma : '', giuId: giu ? giu.id : '', trongKho, mucDich, khoMa: m ? m.kho : goc ? goc.kho : o.kho, baoHanh: hanBaoHanh(sku, tu, m && m.hanBh), lichSu: cu, dangMo: m ? moCua(m.ma, o.boQua) : null };
   }
   const soLanSua = (p) => ds().filter((x) => x.sc.maHang && x.sc.maHang === p.sc.maHang).reduce((s, x) => s + (x.sc.lanSua || 0), 0);
   // Còn hạn hoặc lỗi nhà sản xuất thì không thu phí; hết hạn hoặc lỗi người dùng thì phải được đồng ý
@@ -177,7 +180,8 @@
   }
 
   // ---------- Tiếp nhận và sửa chữa ----------
-  const tonCua = (p) => K.dongTon(p.kho, p.sc.sku, p.sc.mucDich, true, p.sc.chuLoai === 'daiLy' ? p.sc.chu : CT);
+  // Hàng riêng của đại lý gửi lên cấp 0 sửa vẫn là số dư của kho cấp 1
+  const tonCua = (p) => K.dongTon(p.sc.chuLoai === 'daiLy' && p.sc.trongKho && p.sc.chuyenTu ? p.sc.chuyenTu : p.kho, p.sc.sku, p.sc.mucDich, true, p.sc.chuLoai === 'daiLy' ? p.sc.chu : CT);
   const laTsKhoa = (s) => (s.mucDich === 'internal' ? 'Đang sửa chữa' : 'Cách ly');
   const ttDuoc = (p, nguoi) => {
     if (!['Đã duyệt', 'Đang thực hiện'].includes(p.trangThai)) return 'Phiếu chưa được duyệt hoặc đã đóng.';
@@ -187,7 +191,7 @@
   // Đưa thiết bị lỗi vào khu cách ly. Hàng của khách ghi riêng, không cộng tồn
   function cachLyMayLoi(p, nguoi) {
     const s = p.sc; const m = s.maHang ? K.timMa(s.maHang) : null;
-    if (s.trongKho) { p.giuCho = false; tonCua(p).cachLy = (tonCua(p).cachLy || 0) + p.dong[0].sl; if (m) { m.trangThai = laTsKhoa(s); m.giuCho = p.ma; } return 'Chuyển vào khu cách ly.'; }
+    if (s.trongKho) { p.giuCho = false; if (!(s.chuyenTu && s.daCachLy)) tonCua(p).cachLy = (tonCua(p).cachLy || 0) + p.dong[0].sl; if (m) { m.trangThai = laTsKhoa(s); m.giuCho = p.ma; } return 'Chuyển vào khu cách ly.'; }
     if (s.chuLoai === 'taiSan') {
       if (s.giuId) T.giamGiu(s.giuId, p.dong[0].sl, p.ma);
       N.doiTonKhac(p.kho, s.sku, 'internal', p.dong[0].sl, p.ma, 'Thu hồi tài sản lỗi', true);
@@ -234,9 +238,27 @@
     ghi(p, nguoi, o.dat === 'co' ? 'Kiểm định đạt' : 'Kiểm định không đạt', o.ketQua.trim());
     K.luu(); return { ok: true, phieu: p };
   }
+  // Thiết bị của khách và hàng riêng sửa ở cấp 0 xong thì gửi lại kho cấp 1
+  const canGuiVe = (p) => !!p.sc.chuyenTu && p.kho === KHO0 && ['khach', 'daiLy'].includes(p.sc.chuLoai);
+  function guiVe(ma, nguoi) {
+    const p = K.phieu(ma); const e = ttDuoc(p, nguoi); if (e) return loi(e);
+    const s = p.sc; if (!canGuiVe(p)) return loi('Phiếu này không cần gửi lại kho cấp 1.');
+    if (!s.buoc.kiemDinh || !s.buoc.kiemDinh.dat) return loi('Kiểm định đạt thì mới gửi lại.');
+    const m = s.maHang ? K.timMa(s.maHang) : null; if (m) { s.ttTruocGui = m.trangThai; Object.assign(m, { trangThai: 'Đang vận chuyển' }); if (s.chuLoai === 'khach') m.kho = s.chuyenTu; }
+    s.dangVe = true; p.kho = s.chuyenTu; p.dich = K.tenKho(s.chuyenTu);
+    ghi(p, nguoi, 'Gửi lại kho cấp 1', K.tenKho(s.chuyenTu)); return xong(p);
+  }
+  function nhanVe(ma, nguoi) {
+    const p = K.phieu(ma); const s = p.sc; if (!s.dangVe) return loi('Không có hàng đang gửi về.');
+    if (!laKho(nguoi, p.kho)) return loi('Thủ kho cấp 1 quét nhận.');
+    const m = s.maHang ? K.timMa(s.maHang) : null; if (m) m.trangThai = s.ttTruocGui || 'Cách ly';
+    s.dangVe = false; s.daVe = true; ghi(p, nguoi, 'Kho cấp 1 nhận lại thiết bị đã sửa'); return xong(p);
+  }
   function giaoTra(ma, o, nguoi) {
     const p = K.phieu(ma); const e = ttDuoc(p, nguoi); if (e) return loi(e);
     const s = p.sc; if (!s.buoc.kiemDinh || !s.buoc.kiemDinh.dat) return loi('Kiểm định đạt thì mới giao trả.');
+    if (canGuiVe(p)) return loi('Gửi thiết bị lại kho cấp 1 rồi mới trả.');
+    if (s.dangVe) return loi('Kho cấp 1 nhận lại thiết bị trước.');
     const trongKho = s.trongKho || s.chuLoai === 'taiSan';
     if (!trongKho && !co(o.nguoiNhan)) return loi('Nhập người nhận. Người nhận xác nhận thì phiếu mới đóng.');
     const m = s.maHang ? K.timMa(s.maHang) : null;
@@ -288,12 +310,28 @@
   const mdThay = (s) => (s.mucDich === 'internal' ? 'internal' : s.mucDich === 'gift' ? 'gift' : 'sale');
   // Hàng bán lấy từ sale, quà lấy từ gift, tài sản lấy từ internal; không lấy chéo
   const maThay = (p, sku) => K.doc().maVach.filter((m) => m.loai === 'UNT' && m.sku === (sku || p.sc.sku) && m.kho === p.kho && m.mucDich === mdThay(p.sc) && m.trangThai === 'Trong kho' && !m.giuCho && m.hieuLuc === 'Đang hiệu lực' && K.chuCua(m) === CT);
+  // Đổi mẫu tương đương: Thủ kho đề nghị, Người duyệt tự trả lời
+  const duocDongY = (p, nguoi) => { const x = p.sc.dongYMau; const n = K.nguoi(nguoi); return laDuyet(nguoi) && !!x && x.tt === 'cho' && n.kho.includes(p.kho) && nguoi !== x.xin && nguoi !== p.nguoiLap; };
+  const choDoiMau = (nguoi) => ds().filter((p) => ['Đã duyệt', 'Đang thực hiện'].includes(p.trangThai) && duocDongY(p, nguoi));
+  function xinDoiMau(ma, sku, nguoi) {
+    const p = K.phieu(ma); const e = ttDuoc(p, nguoi); if (e) return loi(e);
+    const s = p.sc; if (s.phuongAn !== 'doi' || s.buoc.giu) return loi('Phiếu không còn chờ chọn thiết bị thay thế.');
+    if (!sku || sku === s.sku) return loi('Chọn mẫu khác rồi mới gửi đề nghị.');
+    s.dongYMau = { sku, tt: 'cho', xin: nguoi };
+    ghi(p, nguoi, 'Đề nghị đổi mẫu', `${(K.sku(sku) || {}).name}. Chờ Người duyệt đồng ý.`); K.luu(); return { ok: true, phieu: p };
+  }
+  function traLoiDoiMau(ma, dongY, nguoi) {
+    const p = K.phieu(ma); if (!p || !p.sc || !duocDongY(p, nguoi)) return loi('Bạn không trả lời được đề nghị này.');
+    Object.assign(p.sc.dongYMau, { tt: dongY ? 'dongY' : 'tuChoi', nguoi, luc: bayGio() });
+    ghi(p, nguoi, dongY ? 'Đồng ý đổi mẫu' : 'Không đồng ý đổi mẫu', (K.sku(p.sc.dongYMau.sku) || {}).name); K.luu(); return { ok: true, phieu: p };
+  }
   function giuThayThe(ma, o, nguoi) {
     const p = K.phieu(ma); const e = ttDuoc(p, nguoi); if (e) return loi(e);
     const s = p.sc; if (s.phuongAn !== 'doi') return loi('Phiếu không chọn phương án đổi.');
     if (s.buoc.giu) return loi('Đã giữ thiết bị thay thế.');
     const sku = o.sku || s.sku; const sl = p.dong[0].sl; const md = mdThay(s);
-    if (sku !== s.sku && !(o.dongY && laDuyet(o.nguoiDuyet))) return loi('Đổi mẫu tương đương cần người báo và Người duyệt đồng ý.');
+    const dy = s.dongYMau;
+    if (sku !== s.sku && !(o.dongY && dy && dy.tt === 'dongY' && dy.sku === sku)) return loi('Đổi mẫu tương đương cần người báo đồng ý và Người duyệt đã đồng ý đúng mẫu này.');
     const coSl = (K.sku(sku) || {}).method === 'Theo từng chiếc' || md === 'internal';
     const m = coSl ? K.timMa(o.ma) : null;
     if (coSl && (!m || !maThay(p, sku).some((x) => x.ma === m.ma))) return loi('Chọn một chiếc còn khả dụng trong kho, đúng mục đích.');
@@ -347,6 +385,26 @@
     return xong(p);
   }
 
+  // ---------- Đóng phiếu theo chứng từ của phương án ----------
+  const dangLam = (p, pa) => p.loai === 'ycSuCo' && p.sc && p.sc.phuongAn === pa && ['Đã duyệt', 'Đang thực hiện'].includes(p.trangThai);
+  const cuaBienBan = (b) => ds().find((p) => dangLam(p, 'bienBan') && (b.mh.maHang ? p.sc.maHang === b.mh.maHang : !p.sc.maHang && p.sc.sku === b.dong[0].sku && p.kho === b.kho)) || null;
+  // Nhả phần tạm giữ của phiếu sự cố để chứng từ giảm tồn lấy đúng chiếc đó
+  function nhaGiu(b, giu) {
+    const p = cuaBienBan(b); if (!p || !p.sc.trongKho) return;
+    const m = p.sc.maHang ? K.timMa(p.sc.maHang) : null;
+    p.giuCho = giu; if (m) m.giuCho = giu ? p.ma : ''; N.capNhat();
+  }
+  function dongTheoBienBan(b) {
+    const p = cuaBienBan(b); if (!p) return;
+    p.giuCho = false; const m = p.sc.maHang ? K.timMa(p.sc.maHang) : null; if (m && m.giuCho === p.ma) m.giuCho = '';
+    p.sc.buoc.bienBan = b.ma; ghi(p, '', 'Đóng phiếu theo biên bản đã duyệt', b.ma, 'Hoàn tất');
+  }
+  K.nghe((su, x) => {
+    if (su !== 'ghiSo' || x.loai !== 'nhapHoan' || !x.form || !x.form.suCo) return;
+    const p = K.phieu(x.form.suCo); if (!p || !dangLam(p, 'tra')) return;
+    p.sc.buoc.hoan = x.ma; ghi(p, '', 'Đóng phiếu sau khi nhập hoàn', x.ma, 'Hoàn tất'); N.capNhat(); K.luu();
+  });
+
   // ---------- Cách duyệt, hủy riêng ----------
   K.datRieng('ycSuCo', {
     truocDuyet(p) { const l = []; if (!p.sc) return l; if (!p.sc.kiemTra) l.push('Chưa có kết quả kiểm tra nên chưa duyệt được.'); if (!p.sc.phuongAn) l.push('Mở phiếu sự cố để chọn phương án trước khi duyệt.'); return l; },
@@ -384,7 +442,7 @@
 
   global.KhoSC = {
     LOAI, PA, NGUYEN_NHAN, CAP_GUI, LOAI_CHU, ds, moCua, traCuu, hanBaoHanh, coThuPhi, soLanSua, paHop, phieuThay, maThay, mdThay, laKho, laDuyet, nguonXuat,
-    luu, guiPhieu, kiemTra, duyet, dongYPhi, datPhi, tiepNhan, guiHang, kiemDinh, giaoTra, chonLai, chuyenCap0, nhanTuCap1, giuThayThe, thuMayLoi, xuatThay, xacNhanDoi,
+    luu, guiPhieu, canGuiVe, guiVe, nhanVe, nhaGiu, dongTheoBienBan, kiemTra, duyet, dongYPhi, datPhi, tiepNhan, guiHang, kiemDinh, giaoTra, chonLai, chuyenCap0, nhanTuCap1, giuThayThe, xinDoiMau, traLoiDoiMau, duocDongY, choDoiMau, thuMayLoi, xuatThay, xacNhanDoi,
     dem: (kho) => ds().filter((p) => p.kho === kho && ['Chờ duyệt', 'Đã duyệt', 'Đang thực hiện'].includes(p.trangThai)).length
   };
 })(typeof window !== 'undefined' ? window : globalThis);

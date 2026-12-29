@@ -1,5 +1,5 @@
 /* =====================================================================
-   ERP CORE — SHARED STATE (OFFLINE WIREFRAME SYNC)
+   ERP CORE - SHARED STATE (OFFLINE WIREFRAME SYNC)
    Phiên bản: v1 · Đồng bộ WF-06, đề xuất REVERSAL & Reset mock
    ===================================================================== */
 (function (global) {

@@ -46,18 +46,19 @@
   }
 
   // ---------- Đối soát ký gửi theo tháng ----------
-  const TT_KY = { daiLy: 'Chờ đại lý xác nhận', lech: 'Có chênh lệch', cap0: 'Chờ cấp 0 quyết định', choChot: 'Chờ chốt', chot: 'Đã chốt' };
+  const TT_KY = { tam: 'Trong tháng, tạm tính', daiLy: 'Chờ đại lý xác nhận', lech: 'Có chênh lệch', cap0: 'Chờ cấp 0 quyết định', choChot: 'Chờ chốt', chot: 'Đã chốt' };
   const thang = (iso) => { const d = new Date(iso); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`; };
   const thangTruoc = (n) => { const d = new Date(); d.setDate(1); d.setMonth(d.getMonth() - n); return thang(d.toISOString()); };
   // Giá ký kết của bản dựng thử: giá vốn cộng 20%, làm tròn nghìn
   const giaKy = (sku) => Math.round(N.giaVon(KHO0, sku, CT) * 1.2 / 1000) * 1000;
   function tinhDong(kho, ky) {
-    const ps = N.phatSinh(kho).filter((x) => x.chu === CT && x.mucDich === 'sale');
+    // Chứng từ đảo tính theo loại phiếu gốc, vào tháng ghi sổ của phiếu đảo
+    const ps = N.phatSinh(kho).filter((x) => x.chu === CT && x.mucDich === 'sale').map((x) => { if (x.kieu !== 'dao') return x; const g = K.phieu((K.phieu(x.ct) || {}).goc); return Object.assign({}, x, { kieu: g ? g.loai : x.kieu }); });
     return N.dsTon(kho).filter((r) => r.chu === CT && r.mucDich === 'sale').map((r) => {
       const cua = ps.filter((x) => x.sku === r.sku);
       const cong = (ds) => ds.reduce((s, x) => s + x.sl, 0);
       const trong = cua.filter((x) => thang(x.luc) === ky);
-      const ban = -cong(trong.filter((x) => x.kieu === 'xuatBan')); const hoan = cong(trong.filter((x) => x.kieu === 'nhapHoan' && x.sl > 0 && !x.cachLy));
+      const ban = -cong(trong.filter((x) => x.kieu === 'xuatBan')); const hoan = cong(trong.filter((x) => x.kieu === 'nhapHoan' && !x.cachLy));
       const cuoi = r.ton - cong(cua.filter((x) => thang(x.luc) > ky));
       return { sku: r.sku, ban, hoan, rong: ban - hoan, gia: giaKy(r.sku), cuoi, lech: '' };
     }).filter((d) => d.ban || d.hoan || d.cuoi);
@@ -66,10 +67,16 @@
     const t = td();
     khoCap1().forEach((k) => [1, 0].forEach((lui) => {
       const ky = thangTruoc(lui);
-      if (t.ky.some((x) => x.kho === k.ma && x.ky === ky)) return;
+      const cu = t.ky.find((x) => x.kho === k.ma && x.ky === ky);
+      // Tháng đang chạy chỉ xem tạm; hết tháng mới gửi đại lý xác nhận
+      if (cu) {
+        if (!lui && cu.tt !== 'chot') { cu.tt = 'tam'; cu.dong = tinhDong(k.ma, ky); }
+        else if (cu.tt === 'tam') { cu.dong = tinhDong(k.ma, ky); const h = new Date(); h.setDate(h.getDate() + 5); cu.tt = 'daiLy'; cu.han = h.toISOString().slice(0, 10); cu.log.push({ luc: bayGio(), nguoi: 'Hệ thống', viec: 'Hết tháng, gửi đại lý xác nhận' }); K.luu(); }
+        return;
+      }
       const dong = tinhDong(k.ma, ky); if (!dong.length) return;
       const han = new Date(); han.setDate(han.getDate() + (lui ? -2 : 5));
-      t.ky.push({ ma: `KG-${ky.replace('-', '')}-${k.ma.slice(6)}`, kho: k.ma, ky, dong, tt: 'daiLy', han: han.toISOString().slice(0, 10), log: [{ luc: bayGio(), nguoi: 'Hệ thống', viec: 'Lập bảng đối soát' }] });
+      t.ky.push({ ma: `KG-${ky.replace('-', '')}-${k.ma.slice(6)}`, kho: k.ma, ky, dong, tt: lui ? 'daiLy' : 'tam', han: han.toISOString().slice(0, 10), log: [{ luc: bayGio(), nguoi: 'Hệ thống', viec: 'Lập bảng đối soát' }] });
       K.luu();
     }));
     return t.ky.slice().sort((a, b) => b.ky.localeCompare(a.ky) || a.kho.localeCompare(b.kho));
@@ -91,16 +98,47 @@
   }
   const chuyenCap0 = (ma, nguoi) => chuyenKy(ky(ma), 'cap0', nguoi, 'Chuyển cấp 0 quyết định');
   function quyetDinh(ma, noiDung, nguoi) { const k = ky(ma); if (!noiDung) return loi('Ghi quyết định và lý do.'); k.quyetDinh = noiDung; return chuyenKy(k, 'choChot', nguoi, `Cấp 0 quyết định: ${noiDung}`); }
-  const chotKy = (ma, nguoi) => chuyenKy(ky(ma), 'chot', nguoi, 'Kế toán chốt, gửi số liệu sang Kế toán và CRM');
+  const chotKy = (ma, nguoi) => ky(ma).ky >= thangTruoc(0) ? loi('Hết tháng mới chốt được kỳ này.') : chuyenKy(ky(ma), 'chot', nguoi, 'Kế toán chốt, gửi số liệu sang Kế toán và CRM');
 
   // ---------- Biên bản mất, hỏng hẳn ----------
   const NN_MAT = ['Mất', 'Hỏng do người dùng', 'Hỏng do vận chuyển', 'Hỏng do lỗi kho', 'Thiên tai, sự cố'];
   const dsBienBan = () => K.doc().phieu.filter((p) => p.loai === 'bbMatHong');
+
+  // Đại lý báo hàng ký gửi thiếu (SCR-KHO07-09): sai chứng từ thì Kế toán điều chỉnh, mất thật thì lập biên bản cấp 0 duyệt. Chưa duyệt thì tồn giữ nguyên
+  const dsBaoThieu = () => td().baoThieu || (td().baoThieu = []);
+  const hangKyGui = (kho) => K.doc().ton.filter((t) => t.kho === kho && t.ton > 0 && K.chuCua(t) === CT);
+  function baoThieu(o, nguoi) {
+    const r = hangKyGui(o.kho).find((t) => t.sku + '|' + t.mucDich === o.dong);
+    if (!r) return loi('Chọn mặt hàng ký gửi bị thiếu.');
+    if (!o.nguyenNhan || !o.giaiTrinh) return loi('Chọn nguyên nhân và ghi giải trình.');
+    const chiec = K.loaiMaCua(r.sku, r.mucDich) === 'UNT'; let m = null;
+    if (chiec) {
+      m = o.maHang ? K.timMa(o.maHang) || K.doc().maVach.find((x) => x.serial && K.chuan(x.serial) === K.chuan(o.maHang)) : null;
+      if (!m || m.sku !== r.sku || m.kho !== o.kho || m.trangThai !== 'Trong kho' || m.giuCho || K.chuCua(m) !== CT) return loi('Nhập đúng mã hoặc Serial của chiếc đang ở kho mình và chưa bị giữ.');
+    }
+    const sl = chiec ? 1 : Number(o.sl);
+    if (!(sl > 0) || !Number.isInteger(sl) || sl > r.ton) return loi(`Số lượng thiếu phải từ 1 đến ${r.ton}.`);
+    let bienBan = '';
+    if (o.nguyenNhan === 'Mất thật') {
+      if (!o.bangChung) return loi('Mất thật thì ghi bằng chứng kèm theo.');
+      const x = lapBienBan({ maHang: m ? m.ma : '', sku: r.sku, kho: o.kho, mucDich: r.mucDich, sl, nguyenNhan: 'Mất', bangChung: o.bangChung, lienQuan: K.ten(nguoi), deXuat: o.giaiTrinh }, nguoi);
+      if (!x.ok) return x;
+      bienBan = x.phieu.ma;
+    }
+    dsBaoThieu().unshift({ id: Date.now().toString(36), luc: bayGio(), nguoi: K.ten(nguoi), kho: o.kho, sku: r.sku, maHang: m ? m.ma : '', sl, nguyenNhan: o.nguyenNhan, giaiTrinh: o.giaiTrinh, bienBan, xuLy: '' });
+    K.luu(); return { ok: true, bienBan };
+  }
+  function xuLyThieu(id, noiDung, nguoi) {
+    const x = dsBaoThieu().find((y) => y.id === id); if (!x) return loi('Không tìm thấy dòng báo thiếu.');
+    if (!noiDung) return loi('Ghi chứng từ đã bổ sung hoặc điều chỉnh.');
+    x.xuLy = `${noiDung} (${K.ten(nguoi)})`; K.luu(); return { ok: true };
+  }
   function lapBienBan(o, nguoi) {
     td();
     if (!o.nguyenNhan || !o.bangChung || !o.lienQuan || !o.deXuat) return loi('Nhập đủ nguyên nhân, bằng chứng, người liên quan và đề xuất.');
-    const t = SC.traCuu({ maHang: o.maHang, goc: o.goc, sku: o.sku });
+    const t = SC.traCuu({ maHang: o.maHang, goc: o.goc, sku: o.sku, kho: o.kho, mucDich: o.mucDich });
     if (t.loi) return loi(t.loi);
+    const da = daGiamTon(t.maHang); if (da) return loi(`Mã ${t.maHang} đã được giảm tồn bằng ${da}, không lập biên bản để trừ lần nữa.`);
     const sl = t.maHang ? 1 : Number(o.sl);
     if (!(sl > 0) || !Number.isInteger(sl)) return loi('Số lượng phải là số nguyên lớn hơn 0.');
     if (dsBienBan().some((p) => t.maHang && p.mh.maHang === t.maHang && !['Đã hủy', 'Từ chối'].includes(p.trangThai))) return loi('Mã này đã có biên bản.');
@@ -110,17 +148,33 @@
     if (!r.ok) { K.doc().phieu.shift(); return r; }
     return { ok: true, phieu: p };
   }
+  // Một thiết bị chỉ giảm tồn một lần, dù phát hiện qua kiểm kê hay phiếu sự cố
+  function daGiamTon(maHang) {
+    const m = maHang ? K.timMa(maHang) : null; if (!m || !['Mất / Thanh lý', 'Mất, hỏng hẳn', 'Đã xuất'].includes(m.trangThai)) return '';
+    const p = K.doc().phieu.find((x) => ['dieuChinhKiemKe', 'thanhLy', 'baoMat'].includes(x.loai) && x.trangThai === 'Đã ghi sổ' && x.dong.some((d) => K.maCuaDong(d).includes(m.ma)));
+    const kk = p || K.doc().phieu.find((x) => x.kk && x.kk.dong.some((d) => d.ma === m.ma && d.dem === 0));
+    return kk ? kk.ma : 'chứng từ trước';
+  }
+  // Mã đã mất thì ngừng sử dụng, vẫn tra cứu được
+  const ngungMa = (ma) => { const m = ma ? K.timMa(ma) : null; if (m) m.hieuLuc = 'Ngừng dùng'; };
   // Sau duyệt, xử lý theo chủ sở hữu
   function sauDuyetBienBan(p, nguoi) {
     const h = p.mh; const d = p.dong[0];
     h.hoSo = 'Đã gửi Kế toán, HRM';
-    if (h.chuLoai === 'khach') { const m = K.timMa(h.maHang); if (m) m.trangThai = 'Mất, hỏng hẳn'; h.ketQua = 'Hàng của khách: tồn không đổi, đã đánh dấu mã.'; return 'Đã duyệt'; }
-    if (h.chuLoai === 'taiSan') { h.ketQua = 'Tài sản đang giao: mở phiếu báo mất hoặc thanh lý ở màn Tài sản, không duyệt lại.'; return 'Đã duyệt'; }
+    if (h.chuLoai === 'khach') { const m = K.timMa(h.maHang); if (m) m.trangThai = 'Mất, hỏng hẳn'; ngungMa(h.maHang); h.ketQua = 'Hàng của khách: tồn không đổi, đã đánh dấu mã.'; SC.dongTheoBienBan(p); return 'Đã duyệt'; }
+    if (h.chuLoai === 'taiSan') {
+      // Biên bản đã duyệt là căn cứ, phiếu báo mất hoặc thanh lý không duyệt lại
+      if (h.giuId) { const r = T.tuBienBan(p); if (!r.ok) { h.ketQua = `Chưa lập được phiếu tài sản: ${r.loi.join(' ')}`; return 'Đã duyệt'; } h.chungTu = r.phieu.ma; ngungMa(h.maHang); h.ketQua = `Đã ghi ${K.chuan(K.tenLoai(r.phieu.loai))} ${r.phieu.ma}.`; SC.dongTheoBienBan(p); return 'Đã duyệt'; }
+      h.ketQua = 'Tài sản không còn đứng tên người giữ: lập phiếu thanh lý ở màn Tài sản.'; return 'Đã duyệt';
+    }
+    const da = daGiamTon(h.maHang);
+    if (da) { h.ketQua = `Đã giảm tồn bằng ${da}, không giảm lần nữa.`; SC.dongTheoBienBan(p); return 'Đã duyệt'; }
     const x = K.taoPhieu({ ma: K.soPhieuMoi('GT'), loai: 'thanhLy', kho: p.kho, mucDich: p.mucDich, nguoiLap: p.nguoiLap, nguon: p.ma, dich: 'Ghi giảm', yeuCauNguon: p.ma, noiDung: `Giảm tồn theo biên bản ${p.ma}`, dong: [Object.assign({}, d)] });
+    SC.nhaGiu(p, false);
     const r = K.ghiSoNgay(x.ma, p.nguoiLap);
-    if (!r.ok) { K.doc().phieu.splice(K.doc().phieu.indexOf(x), 1); h.ketQua = `Chưa giảm được tồn: ${r.loi.join(' ')}`; return 'Đã duyệt'; }
-    if (h.maHang) { const m = K.timMa(h.maHang); if (m) m.trangThai = 'Mất, hỏng hẳn'; }
-    h.chungTu = x.ma; h.ketQua = `Đã giảm tồn bằng ${x.ma}.`;
+    if (!r.ok) { SC.nhaGiu(p, true); K.doc().phieu.splice(K.doc().phieu.indexOf(x), 1); h.ketQua = `Chưa giảm được tồn: ${r.loi.join(' ')}`; return 'Đã duyệt'; }
+    if (h.maHang) { const m = K.timMa(h.maHang); if (m) m.trangThai = 'Mất, hỏng hẳn'; ngungMa(h.maHang); }
+    h.chungTu = x.ma; h.ketQua = `Đã giảm tồn bằng ${x.ma}.`; SC.dongTheoBienBan(p);
     return 'Đã ghi sổ';
   }
   K.datRieng('bbMatHong', { sauDuyet: sauDuyetBienBan });
@@ -129,7 +183,7 @@
   function sapHetBaoHanh(ngay) {
     const n = ngay || td().canhBao.ngayBaoHanh; const han = Date.now() + n * 86400000;
     return K.doc().maVach.filter((m) => m.loai === 'UNT' && ['Đã bán', 'Đang sử dụng', 'Trong kho'].includes(m.trangThai)).map((m) => {
-      const goc = SC.nguonXuat(m.ma); const b = SC.hanBaoHanh(m.sku, m.ngayGiao || (goc && goc.ngayGhiSo) || m.ngayNhap);
+      const goc = SC.nguonXuat(m.ma); const b = SC.hanBaoHanh(m.sku, m.ngayGiao || (goc && goc.ngayGhiSo) || m.ngayNhap, m.hanBh);
       return { ma: m.ma, serial: m.serial, sku: m.sku, ten: tenSku(m.sku), giu: m.nguoiGiu || (goc && goc.dich) || K.tenKho(m.kho), den: b.den, bao: m.trangThai === 'Đã bán' ? 'Sale phụ trách' : 'Hành chính', kho: m.kho };
     }).filter((x) => x.den && new Date(x.den).getTime() >= Date.now() - 86400000 && new Date(x.den).getTime() <= han).sort((a, b) => a.den.localeCompare(b.den));
   }
@@ -148,23 +202,43 @@
   const XONG = ['Đã ghi sổ', 'Đã hủy', 'Từ chối', 'Hoàn tất', 'Đã nhận', 'Đã đảo'];
   function dsViec(kho) {
     const ra = [];
-    const them = (nhom, ma, mo, k, md, tt, luc) => ra.push({ nhom, ma, mo, kho: k, md, tt, luc, han: soNgay(luc) >= 2 ? 'Quá hạn' : 'Trong hạn' });
-    K.doc().phieu.filter((p) => !XONG.includes(p.trangThai) && !(p.loai === 'ycCapHang' && p.trangThai === 'Đã hoàn thành')).forEach((p) => them(p.trangThai === 'Chờ duyệt' || p.trangThai === 'Đã xác nhận' ? 'Chờ duyệt' : nhomCua(p), p.ma, `${K.tenLoai(p.loai)}: ${p.noiDung}`, p.kho, p.mucDich, p.trangThai, p.ngayLap));
-    N.nx().don.filter((d) => ['Chờ xác nhận', 'Đã xác nhận'].includes(d.tt) && !d.daXuat).forEach((d) => them('Bán hàng', d.ma, `Đơn của ${d.khach}`, d.kho, 'sale', N.ttHang(d), d.xacNhanLuc || bayGio()));
-    N.dsNgoaiLe().filter((e) => e.tt === 'Mở').forEach((e) => them('Ngoại lệ', e.ma, `${e.loai} ${so(e.sl)} ${tenSku(e.sku)}`, e.khoGui, e.mucDich, 'Đang mở', e.luc));
-    N.nx().quyen.filter((q) => ['Đã giữ', 'Lỗi cấp', 'Chưa xác định'].includes(q.tt)).forEach((q) => them(q.tt === 'Đã giữ' ? 'Quà tặng' : 'Ngoại lệ', q.ma, `Quyền lợi số ${tenSku(q.sku)}`, q.kho, 'gift', q.tt, (q.log[0] || {}).luc || bayGio()));
-    dsKy().filter((k) => k.tt !== 'chot').forEach((k) => them('Đối soát ký gửi', k.ma, `Ký gửi ${K.tenKho(k.kho)}, tháng ${k.ky.slice(5)}`, k.kho, 'sale', TT_KY[k.tt], k.log[0].luc));
-    dsDeNghi().forEach((d) => { const t = ttDn(d); if (['Hoàn tất', 'Đã dừng', 'Bị từ chối', 'Đang thực hiện'].includes(t)) return; them(t === 'Dừng giữa chừng' ? 'Ngoại lệ' : t.startsWith('Chờ duyệt') ? 'Chờ duyệt' : 'Tài sản', d.ma, `Đề nghị tổng hợp: ${TONG_HOP[d.loai].ten}`, KHO0, TONG_HOP[d.loai].md || 'internal', t, d.luc); });
+    const them = (nhom, ma, mo, k, md, tt, luc, nv, sale) => ra.push({ nhom, ma, mo, kho: k, md, tt, luc, nv, sale, han: soNgay(luc) >= 2 ? 'Quá hạn' : 'Trong hạn' });
+    K.doc().phieu.filter((p) => !XONG.includes(p.trangThai) && !(p.loai === 'ycCapHang' && p.trangThai === 'Đã hoàn thành')).forEach((p) => them(p.trangThai === 'Chờ duyệt' || p.trangThai === 'Đã xác nhận' ? 'Chờ duyệt' : nhomCua(p), p.ma, `${K.tenLoai(p.loai)}: ${p.noiDung}`, p.kho, p.mucDich, p.trangThai, p.ngayLap, K.NV_CUA_LOAI[p.loai], chuDon(p)));
+    N.nx().don.filter((d) => ['Chờ xác nhận', 'Đã xác nhận'].includes(d.tt) && !d.daXuat).forEach((d) => them('Bán hàng', d.ma, `Đơn của ${d.khach}`, d.kho, 'sale', N.ttHang(d), d.xacNhanLuc || bayGio(), 'xuatBan', d.sale));
+    N.dsNgoaiLe().filter((e) => e.tt === 'Mở').forEach((e) => them('Ngoại lệ', e.ma, `${e.loai} ${so(e.sl)} ${tenSku(e.sku)}. Cách xử lý: mở ngoại lệ, chọn hướng xử lý và ghi nguyên nhân.`, e.khoGui, e.mucDich, 'Đang mở', e.luc, 'capHang'));
+    N.nx().quyen.filter((q) => ['Đã giữ', 'Lỗi cấp', 'Chưa xác định'].includes(q.tt)).forEach((q) => them(q.tt === 'Đã giữ' ? 'Quà tặng' : 'Ngoại lệ', q.ma, `Quyền lợi số ${tenSku(q.sku)}`, q.kho, 'gift', q.tt, (q.log[0] || {}).luc || bayGio(), 'qua', (K.phieu(q.yc) || {}).nguoiLap));
+    // Lỗi đồng bộ và chênh lệch đối soát cũng là ngoại lệ
+    K.doc().phieu.filter((p) => p.loiDongBo).forEach((p) => them('Ngoại lệ', p.ma, `Đã ghi sổ nhưng bên nhận chưa nhận: ${p.noiDung}. Cách xử lý: gửi lại cho bên nhận, không ghi sổ lại.`, p.kho, p.mucDich, 'Lỗi đồng bộ', p.ngayGhiSo, K.NV_CUA_LOAI[p.loai]));
+    const chay = td().doiSoat[0]; if (chay) chay.cap.forEach((c) => c.lech.filter((l) => !l.dong).forEach((l) => them('Ngoại lệ', l.khoa, `${c.ten}: ${l.moTa}. Cách xử lý: ghi nguyên nhân ở Đối soát tự động.`, l.kho, '', 'Chênh lệch đối soát', chay.luc, '')));
+    dsKy().filter((k) => !['chot', 'tam'].includes(k.tt)).forEach((k) => them('Đối soát ký gửi', k.ma, `Ký gửi ${K.tenKho(k.kho)}, tháng ${k.ky.slice(5)}`, k.kho, 'sale', TT_KY[k.tt], k.log[0].luc, 'capHang'));
+    dsDeNghi().forEach((d) => { const t = ttDn(d); if (['Hoàn tất', 'Đã dừng', 'Bị từ chối', 'Đang thực hiện'].includes(t)) return; them(t === 'Dừng giữa chừng' ? 'Ngoại lệ' : t.startsWith('Chờ duyệt') ? 'Chờ duyệt' : 'Tài sản', d.ma, `Đề nghị tổng hợp: ${TONG_HOP[d.loai].ten}`, KHO0, TONG_HOP[d.loai].md || 'internal', t, d.luc, ''); });
     return ra.filter((v) => !kho || v.kho === kho).sort((a, b) => String(a.luc).localeCompare(String(b.luc)));
+  }
+
+  // Chỉ thấy việc đúng kho, mục đích, nghiệp vụ; Sale chỉ thấy việc của đơn mình
+  function chuDon(p) { const d = N.nx().don.find((x) => x.ma === p.yeuCauNguon || x.phieuXuat === p.ma || (x.phieuQua || []).includes(p.ma)); return d ? d.sale : p.nguoiLap; }
+  function viecCuaNguoi(kho, nguoi) {
+    const n = K.nguoi(nguoi); const sale = n.vaiTro.length === 1 && n.vaiTro[0] === 'Sale';
+    return dsViec(kho).filter((v) => (sale ? v.sale === nguoi : (!n.kho.length || n.kho.includes(v.kho)) && (!v.nv && !v.md ? true : K.kiemQuyen(nguoi, { nghiepVu: v.nv || undefined, kho: v.kho, mucDich: v.md || undefined }).ok)));
   }
 
   // ---------- Cảnh báo ----------
   const LOAI_CB = {
     sapHet: ['Sắp hết, Báo hết', 'Thủ kho; thêm Quản lý khi Báo hết'], choHang: ['Đơn chờ hàng', 'Thủ kho, Sale của đơn'], giuLau: ['Đơn giữ hàng lâu', 'Sale của đơn, Quản lý'],
     veTre: ['Hàng đang về quá hạn', 'Thủ kho xuất, kho nhận'], quaHan: ['Việc quá hạn', 'Người xử lý, Quản lý'], tsTre: ['Tài sản quá hạn trả', 'Người giữ, Thủ kho'],
-    baoHanh: ['Thiết bị sắp hết bảo hành', 'Hành chính hoặc Sale phụ trách'], quyenHet: ['Quyền lợi số sắp hết hạn', 'Phụ trách quyền lợi số, Sale'], quyenLoi: ['Cấp quyền lợi lỗi', 'Phụ trách quyền lợi số'], doiSoat: ['Đồng bộ lỗi, chênh lệch đối soát', 'Phụ trách đối soát']
+    guiHangTre: ['Gửi hãng quá hẹn', 'Thủ kho, người xử lý sự cố'], baoHanh: ['Thiết bị sắp hết bảo hành', 'Hành chính hoặc Sale phụ trách'], quyenHet: ['Quyền lợi số sắp hết hạn', 'Phụ trách quyền lợi số, Sale'], quyenLoi: ['Cấp quyền lợi lỗi', 'Phụ trách quyền lợi số'], doiSoat: ['Đồng bộ lỗi, chênh lệch đối soát', 'Phụ trách đối soát']
   };
-  const nhanCB = (k) => td().canhBao.nhan[k] || LOAI_CB[k][1];
+  // Người nhận chọn từ danh sách cố định để hệ thống biết gửi cho ai. "Sale của đơn", "Người giữ tài sản"... được xác định theo từng chứng từ.
+  const NHOM_NHAN = ['Thủ kho', 'Thủ kho xuất', 'Kho nhận', 'Quản lý', 'Hành chính', 'Sale của đơn', 'Sale phụ trách', 'Người giữ tài sản', 'Người xử lý', 'Phụ trách quyền lợi số', 'Phụ trách đối soát'];
+  const NHAN_RIENG = { sapHet: ['Quản lý khi Báo hết'], tsTre: ['Hành chính, HRM khi nghỉ việc, thuyên chuyển'] };
+  const NHAN_MD = {
+    sapHet: ['Thủ kho', 'Quản lý khi Báo hết'], choHang: ['Thủ kho', 'Sale của đơn'], giuLau: ['Sale của đơn', 'Quản lý'], veTre: ['Thủ kho xuất', 'Kho nhận'], quaHan: ['Người xử lý', 'Quản lý'],
+    tsTre: ['Người giữ tài sản', 'Thủ kho', 'Hành chính, HRM khi nghỉ việc, thuyên chuyển'], guiHangTre: ['Thủ kho', 'Người xử lý'], baoHanh: ['Hành chính', 'Sale phụ trách'],
+    quyenHet: ['Phụ trách quyền lợi số', 'Sale phụ trách'], quyenLoi: ['Phụ trách quyền lợi số'], doiSoat: ['Phụ trách đối soát']
+  };
+  const nhomNhan = (k) => NHOM_NHAN.concat(NHAN_RIENG[k] || []);
+  const dsNhan = (k) => (Array.isArray(td().canhBao.nhan[k]) ? td().canhBao.nhan[k] : NHAN_MD[k] || []);
+  const nhanCB = (k) => dsNhan(k).join('; ');
   function dsCanhBao(kho) {
     const ra = []; const them = (loai, ma, noiDung, k, nang) => { if (!td().canhBao.tat.includes(loai) && (!kho || k === kho)) ra.push({ loai, ma, noiDung, kho: k, nang: !!nang, nhan: nhanCB(loai) }); };
     K.doc().khos.forEach((k) => N.dsTon(k.ma).filter((r) => r.tt === 'Sắp hết' || r.tt === 'Báo hết').forEach((r) => them('sapHet', r.sku, `${r.tt}: ${r.ten}, khả dụng ${so(r.khaDung)}`, k.ma, r.tt === 'Báo hết')));
@@ -175,6 +249,8 @@
     K.doc().phieu.filter((p) => p.dot && p.trangThai === 'Đã ghi sổ' && p.dot.duKien && p.dot.duKien < nay && p.dong.some((x) => x.sl - (x.tot || 0) - (x.hong || 0) - (x.mat || 0) - (x.ve || 0) > 0))
       .forEach((p) => them('veTre', p.ma, `Đợt ${p.ma} quá ngày dự kiến tới ${T.dmy(p.dot.duKien)}`, p.dot.khoNhan, true));
     T.ts().tacVu.filter((v) => v.tt === 'Đang mở' && v.han && v.han < nay).forEach((v) => them('quaHan', v.ma, `Thu hồi ${v.ma} quá hạn ${T.dmy(v.han)}`, v.kho, true));
+    SC.ds().filter((p) => ['Đã duyệt', 'Đang thực hiện'].includes(p.trangThai) && p.sc.buoc.gui && !p.sc.buoc.kiemDinh && p.sc.buoc.gui.hen < nay)
+      .forEach((p) => them('guiHangTre', p.ma, `${p.ma} gửi ${p.sc.buoc.gui.noi} quá hẹn ${T.dmy(p.sc.buoc.gui.hen)}`, p.kho, true));
     dsKy().filter((k) => quaHanKy(k)).forEach((k) => them('quaHan', k.ma, `Đối soát ký gửi ${K.tenKho(k.kho)}, tháng ${k.ky.slice(5)} quá hạn`, k.kho, true));
     N.nx().quyen.filter((q) => ['Đã cấp', 'Đã kích hoạt'].includes(q.tt) && q.hetHan && q.hetHan >= bayGio() && q.hetHan <= sau30).forEach((q) => them('quyenHet', q.ma, `${tenSku(q.sku)} hết hạn ${T.dmy(q.hetHan.slice(0, 10))}`, q.kho));
     sapHetBaoHanh().forEach((x) => them('baoHanh', x.ma, `${x.ten} hết bảo hành ${T.dmy(x.den)}`, x.kho));
@@ -184,6 +260,7 @@
   }
   function luuCauHinhCb(tat, nhan, ngay) {
     if (!(ngay >= 1)) return loi('Số ngày báo trước từ 1 trở lên.');
+    const trong = Object.keys(LOAI_CB).find((k) => !tat.includes(k) && !(nhan[k] || []).length); if (trong) return loi(`Chọn người nhận cho cảnh báo "${LOAI_CB[trong][0]}", hoặc tắt cảnh báo này.`);
     Object.assign(td().canhBao, { tat, nhan, ngayBaoHanh: ngay }); K.luu(); return { ok: true };
   }
 
@@ -369,5 +446,5 @@
     return 'Đang thực hiện';
   }
 
-  global.KhoTD = { td, tenSku, khoCap1, dsMinMax, datMinMax, boQuaDeXuat, xacNhanNhuCau, TT_KY, dsKy, ky, thanhTien, quaHanKy, dongY, baoLech, tinhLai, chuyenCap0, quyetDinh, chotKy, NN_MAT, dsBienBan, lapBienBan, sapHetBaoHanh, NHOM_VIEC, dsViec, LOAI_CB, nhanCB, dsCanhBao, luuCauHinhCb, chayDoiSoat, ghiNguyenNhan, TONG_HOP, dsDeNghi, deNghi, lapDeNghi, lapChuyenThu, kiemDinhDn, capDuyet, nguoiChoDn, duyetDeNghi, tuChoiDeNghi, lamTiepDn, dungChuoi, buocDn, ttDn, soNgay, tien };
+  global.KhoTD = { td, tenSku, khoCap1, dsMinMax, datMinMax, boQuaDeXuat, xacNhanNhuCau, TT_KY, dsKy, ky, thanhTien, quaHanKy, dongY, baoLech, tinhLai, chuyenCap0, quyetDinh, chotKy, NN_MAT, dsBienBan, lapBienBan, dsBaoThieu, hangKyGui, baoThieu, xuLyThieu, sapHetBaoHanh, NHOM_VIEC, dsViec, viecCuaNguoi, LOAI_CB, nhanCB, dsNhan, nhomNhan, dsCanhBao, luuCauHinhCb, chayDoiSoat, ghiNguyenNhan, TONG_HOP, dsDeNghi, deNghi, lapDeNghi, lapChuyenThu, kiemDinhDn, capDuyet, nguoiChoDn, duyetDeNghi, tuChoiDeNghi, lamTiepDn, dungChuoi, buocDn, ttDn, soNgay, tien };
 })(typeof window !== 'undefined' ? window : globalThis);
