@@ -193,6 +193,8 @@
     });
     return { ok: !d.daXuat && ds.every((x) => x.dat), ds };
   }
+  // Việc đang chặn đơn xuất kho, dùng chung cho Kho, Sale và Trung tâm công việc
+  const tinhTrangXuat = (d) => (d.choHuy ? 'Chờ hủy' : dieuKienXuat(d).ok ? 'Sẵn sàng xuất' : thieuCua(d) ? 'Chờ hàng' : d.tt === 'Chờ xác nhận' ? 'Chờ bàn giao' : d.canHd && d.hd !== 'Đang hiệu lực' ? 'Chờ hợp đồng' : 'Chờ quà');
   const quaChuaDuyet = (d) => quaMo(d, 'Vật lý').filter((q) => q.trangThai === 'Chờ duyệt');
   function huyPhieuTuSinh(ma, lyDo) {
     const p = K.phieu(ma); if (!p || p.trangThai !== 'Bản nháp') return;
@@ -777,9 +779,9 @@
     const S = 'NV-0060';
     const d = (ma, khach, kho, dong, o) => { const x = Object.assign({ ma, khach, sdt: '0912 345 678', daiLy: '', kho, sale: S, tt: 'Nháp', ngay: truoc(6), dong: dong.map(([sku, sl, gia]) => ({ sku, sl, gia, sp: '', giu: {} })), dichVu: [], chonQua: [], canHd: true, hd: 'Chưa ký', log: [], phieuXuat: '', phieuQua: [], thanhToan: '', vanChuyen: '' }, o || {}); if (x.hd === 'Đang hiệu lực') x.hdMa = 'HD-' + ma.slice(3); x.log.push({ luc: x.ngay, nguoi: K.ten(x.sale), viec: 'Lập đơn nháp', yKien: '' }); n.don.push(x); return x; };
     const hl = { hd: 'Đang hiệu lực' };
-    const xac = (x, ngay, giao) => { x.tt = giao ? 'Đã xác nhận' : 'Chờ xác nhận'; x.xacNhanLuc = truoc(ngay); if (giao) x.banGiaoLuc = truoc(ngay - 0.1); tinhLaiGiu(); giuHang(x); x.log.push({ luc: x.xacNhanLuc, nguoi: K.ten(x.sale), viec: 'Xác nhận đơn', yKien: !coHang(x) ? 'Đơn chỉ có dịch vụ, không giữ hàng.' : thieuCua(x) ? `Đã giữ ${so(tong(x.dong, giuCua))}, còn thiếu ${so(thieuCua(x))}.` : `Đã giữ đủ ${so(tong(x.dong, (y) => y.sl))}.` }); if (giao) x.log.push({ luc: x.banGiaoLuc, nguoi: K.ten(x.sale), viec: 'Bàn giao cho Kho', yKien: '' }); };
+    const xac = (x, ngay, giao) => { if (x.ngay > truoc(ngay)) x.ngay = x.log[0].luc = truoc(ngay + 0.2); x.tt = giao ? 'Đã xác nhận' : 'Chờ xác nhận'; x.xacNhanLuc = truoc(ngay); if (giao) x.banGiaoLuc = truoc(ngay - 0.1); tinhLaiGiu(); giuHang(x); x.log.push({ luc: x.xacNhanLuc, nguoi: K.ten(x.sale), viec: 'Xác nhận đơn', yKien: !coHang(x) ? 'Đơn chỉ có dịch vụ, không giữ hàng.' : thieuCua(x) ? `Đã giữ ${so(tong(x.dong, giuCua))}, còn thiếu ${so(thieuCua(x))}.` : `Đã giữ đủ ${so(tong(x.dong, (y) => y.sl))}.` }); if (giao) x.log.push({ luc: x.banGiaoLuc, nguoi: K.ten(x.sale), viec: 'Bàn giao cho Kho', yKien: '' }); };
     const qua = (x, sku, sl) => taoYcQua({ hinhThuc: 'Kèm đơn', don: x.ma, sku, sl, chuongTrinh: 'Tri ân quý 4', lyDo: 'Quà kèm đơn ' + x.ma }, S);
-    const xg = d('DH-2026-0941', 'Công ty TNHH An Phát', KHO0, [['SP-TOK64', 12, 450000]], hl); Object.assign(xg, { tt: 'Đã xác nhận', daXuat: true, xuatLuc: truoc(10), xacNhanLuc: truoc(12), phieuXuat: 'XB-202612-088', thanhToan: 'Đã thanh toán', vanChuyen: 'Viettel Post' });
+    const xg = d('DH-2026-0941', 'Công ty TNHH An Phát', KHO0, [['SP-TOK64', 12, 450000]], Object.assign({ ngay: truoc(13) }, hl)); Object.assign(xg, { tt: 'Đã xác nhận', daXuat: true, xuatLuc: truoc(10), xacNhanLuc: truoc(12), phieuXuat: 'XB-202612-088', thanhToan: 'Đã thanh toán', vanChuyen: 'Viettel Post' });
     const a1 = d('DH-2026-0946', 'Công ty CP Minh Long', KHO0, [['SP-TOK64', 20, 440000]], {}); xac(a1, 9, true);
     const a2 = d('DH-2026-0942', 'Công ty TNHH Thái Sơn', KHO0, [['SP-TOK32', 10, 330000]], hl); xac(a2, 6, true); qua(a2, 'SP-CKSTX3', 1);
     const a3 = d('DH-2026-0945', 'Công ty TNHH Sao Việt', KHO0, [['SP-TOK64', 12, 450000]], hl); xac(a3, 5, true); qua(a3, 'SP-BALO1', 1);
@@ -810,7 +812,7 @@
   global.KhoNX = {
     CT, NGUON_NHAP, TEN_CT, TT_QUYEN, COT_EXCEL, nx, tong, tenHang, laChiec, cap1, chuRieng, khoPhucVu, giaVon, maTrongKho,
     dsTon, phatSinh, soKho, tonTaiNgay, daXuatThang, chiTietSo, doiTonKhac, ghiBut, capNhat, thuKho, tinhLaiGiu, dongBoMa, soDong, conDuong, dsDangVe, dotDaXuat, dsNgoaiLe, themViec, themViecSau, themTheoPhieu,
-    don, giuCua, thieuCua, coHang, donDangGiu, ttHang, ttQuaVL, ttQuaSo, quaCuaDon, quaMo, quaChuaDuyet, dieuKienXuat, dieuKienHuyDon, ycCapCua, ycCapKhoa, phieuCuaDon, donGiuLau,
+    don, giuCua, thieuCua, coHang, donDangGiu, ttHang, ttQuaVL, ttQuaSo, quaCuaDon, quaMo, quaChuaDuyet, dieuKienXuat, tinhTrangXuat, dieuKienHuyDon, ycCapCua, ycCapKhoa, phieuCuaDon, donGiuLau,
     luuDonNhap, xacNhanDon, banGiaoDon, kyHopDong, suaDon, huyDon, yeuCauHuyCap, boChoHuy, xuatDon,
     taoYcQua, doiQua, khongTangKem, choQuaDuyet, themQua, xuatQua, khaDungQua, hanMucCon, giaQua,
     goi, khaiBaoGoi, soDuGoi, quyen, ketQuaCap, thuLai, kichHoat, duocThuHoi, thuHoi, doiSoat,

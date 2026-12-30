@@ -236,7 +236,7 @@
     st.phieu = phieuMau(st);
     st.nhatKy = [
       { luc: gioTruoc(700), nguoi: 'Hoàng Đức Long', viec: 'Đặt ngưỡng duyệt cuối', doiTuong: 'Mọi loại phiếu', truoc: 'Chưa đặt', sau: tien(NGUONG_GOC) },
-      { luc: gioTruoc(600), nguoi: 'Hoàng Đức Long', viec: 'Bật quyền gift', doiTuong: KHO_MB, truoc: 'Tắt', sau: 'Bật' }
+      { luc: gioTruoc(600), nguoi: 'Hoàng Đức Long', viec: 'Bật quyền giữ hàng quà tặng', doiTuong: KHO_MB, truoc: 'Tắt', sau: 'Bật' }
     ];
     return st;
   }

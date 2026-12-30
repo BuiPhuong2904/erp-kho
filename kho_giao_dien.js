@@ -139,7 +139,7 @@
     'Đang chuẩn bị': 'vang', 'Chờ xử lý ngoại lệ': 'do', 'Đã nhận': 'luc', 'Mở': 'do', 'Đã đóng': 'luc', 'Thiếu': 'vang', 'Hỏng': 'do', 'Thừa': 'tim', 'Sai Serial': 'xanh', 'Chờ nhận': 'xanh', 'Chờ gửi trả': 'vang', 'Đang gửi trả': 'xanh', 'Đã xong': 'luc',
     'Cần kiểm tra': 'do', 'Đang sửa chữa': 'vang', 'Mất / Thanh lý': 'xam'
   };
-  const TEN_TT = { 'Đang thực hiện': 'Đang thực hiện từng đợt' };
+  const TEN_TT = {};
   // Phiếu mà hệ thống tự lấy giá vốn, người lập không thấy giá nếu không có quyền xem giá vốn
   const GIA_TU_TINH = ['banGiao', 'dieuChuyenTs', 'thuHoi', 'guiSua', 'kiemTraTs', 'baoMat', 'thanhLy', 'xuatVatTu', 'ycCapPhat', 'chuyenMucDich'];
   const ttPhieu = (p) => (p.choNhan ? tt('Chờ nhận', p.choNhan === 'giao' ? 'Chờ giao vật tư' : 'Chờ xác nhận') : p.choDinhGia ? tt('Chờ duyệt', 'Chờ định giá lại') : tt(p.trangThai));
@@ -241,6 +241,13 @@
   function gopMa(x) { const ds = K.maCuaDong(x); return ds.length ? (ds.length > 3 ? `<details><summary>${K.so(ds.length)} mã, từ ${esc(ds[0])}</summary>${ds.map(esc).join('<br>')}</details>` : ds.map(esc).join('<br>')) : esc(x.ma || '-'); }
   // Các loại phiếu mà phần riêng đã nêu đủ lý do và mặt hàng, không lặp lại dòng Nội dung
   const DA_CO_NOI_DUNG = ['ycCapPhat', 'chuyenMucDich', 'ycQua', 'xuatQua', 'baoMat', 'thanhLy'];
+  // Ai làm tiếp, để người mới biết phải chờ ai hoặc đổi sang vai nào
+  function tiepTheo(p, buoc) {
+    if (buoc) return `${K.ten(K.nguoiDuyetHienTai(p))} duyệt. Muốn thử, mở Người duyệt ở ô Vai trò phía trên.`;
+    if (p.trangThai === 'Từ chối') return `${K.ten(p.nguoiLap)} mở lại để sửa rồi gửi duyệt.`;
+    if (['Bản nháp', 'Nháp'].includes(p.trangThai)) return p.tuSinh ? 'Thủ kho quét mã và xác nhận trên phiếu hoặc đơn.' : `${K.ten(p.nguoiLap)} kiểm tra rồi gửi duyệt.`;
+    return '';
+  }
   function moPhieu(ma) {
     if (global.KhoGD.moThay && global.KhoGD.moThay(ma)) return; // yêu cầu cấp, trả, đợt giao và ngoại lệ có cửa sổ riêng
     const p = K.phieu(ma); if (!p) { toast('Phiếu này không có trong dữ liệu mẫu.', 'info'); return; }
@@ -277,6 +284,7 @@
         ${p.trangThai === 'Từ chối' ? `<div class="kg-loi"><b>Lý do từ chối:</b> ${esc(p.lyDoTuChoi || p.lyDo || '-')}</div>` : ''}
         ${b && laDuyet && !d.ok ? `<div class="kg-bao">${esc(d.loi)}</div>` : ''}
         ${b && cs.chuoi ? `<div class="kg-tin">Duyệt lần lượt: ${cs.chuoi.map((s, i) => { const x = p.duyet[i]; return `${esc(s.vai)} (${esc(K.ten(x ? x.nguoi : s.nguoi))}${s.uyQuyen ? ', được ủy quyền' : ''})${x ? ' đã duyệt' : i === b - 1 ? ' đang chờ' : ''}`; }).join(', ')}.${cs.lyDoCap.length ? ` Cần Ban Giám đốc: ${esc(K.thayTong(toi, p) ? cs.lyDoCap.join('. ') : K.cheTien(cs.lyDoCap.join('. '), [K.tien(cs.nguong)]))}.` : ''} Người duyệt thao tác trên HRM, ở đây là giả lập.</div>` : b ? `<div class="kg-tin">${cs.soCap === 2 ? `Phiếu cần duyệt 2 lần. ${esc((K.thayTong(toi, p) ? cs.lyDoCap.join('. ') : K.cheTien(cs.lyDoCap.join('. '), [K.tien(cs.nguong)])))}. Lần một: ${esc(K.ten(cs.nguoi1))}. Duyệt cuối: ${esc(K.ten(cs.nguoiCuoi))}.` : `Phiếu cần duyệt 1 lần, do ${esc(K.ten(cs.nguoi1))} duyệt.`} Nội dung phiếu bị khóa khi đang chờ duyệt.</div>` : ''}
+        ${tiepTheo(p, b) ? `<div class="kg-tin"><b>Việc tiếp theo:</b> ${esc(tiepTheo(p, b))}</div>` : ''}
         ${p.luuY ? `<div class="kg-bao">${esc(p.luuY)}</div>` : ''}
         <div class="kg-kv">
           <div><span>Người lập</span>${esc(p.tuSinh ? 'Hệ thống Kho' : K.ten(p.nguoiLap))}, ${K.ngayGio(p.ngayLap)}</div>${[p.nguon, p.dich].includes(K.tenKho(p.kho)) ? '' : `<div><span>Kho</span>${esc(K.tenKho(p.kho))}</div>`}
@@ -562,7 +570,7 @@
     const man = (global.location.hash || '').slice(1);
     if (!duocCap0(man || 's1')) global.location.href = './cap0_part_b_wireframe.html#s8'; else global.location.reload();
   }
-  const chanCap0 = () => '<div class="kg-bao">Màn này do Thủ kho thao tác. Đổi vai ở ô Đang dùng vai, hoặc chọn mục khác trên menu.</div>';
+  const chanCap0 = () => '<div class="kg-bao">Màn này do Thủ kho thao tác. Đổi ở ô Người đang thao tác, hoặc chọn mục khác trên menu.</div>';
   function thanhCap0(man, manCoSan, trangKia) {
     const vai = `<div style="display:flex;justify-content:flex-end;margin-bottom:8px;">${chonVai(VAI_CAP0, nguoiCap0(), 'KhoGD.doiVaiCap0')}</div>`;
     const n = nhomGop(man); if (!n || man === 's6' || !duocCap0(man)) return vai; // s6 đã có sẵn tab ký gửi
@@ -632,7 +640,7 @@
   function goMa(ma) { docSku(); const r = K.goMa(ma, nguoi()); if (!r.ok) { baoLoi(r.loi); return; } veSku(); toast(r.kieu === 'ngung' ? `${ma} đã ngừng dùng.` : `Đã gỡ mã ${ma}.`); }
 
   // Bộ chọn người dùng để thử quyền
-  function chonVai(dsMa, chon, ham) { return `<label class="kg-vai"><span>Đang dùng vai</span><select onchange="${ham}(this.value)">${dsMa.map((m) => { const n = K.nguoi(m); return `<option value="${m}" ${m === chon ? 'selected' : ''}>${esc(n.vaiTro.join(', '))} - ${esc(n.ten)}</option>`; }).join('')}</select></label>`; }
+  function chonVai(dsMa, chon, ham) { return `<label class="kg-vai"><span>Người đang thao tác</span><select onchange="${ham}(this.value)">${dsMa.map((m) => { const n = K.nguoi(m); return `<option value="${m}" ${m === chon ? 'selected' : ''}>${esc(n.vaiTro.join(', '))} - ${esc(n.ten)}</option>`; }).join('')}</select></label>`; }
 
   // FR-KHO11-021: sao chép phiếu Đã hủy hoặc bị từ chối sang phiếu mới; mỗi loại mở lại form của nó
   const SAO = {};

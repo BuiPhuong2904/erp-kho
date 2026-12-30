@@ -3,6 +3,18 @@
   'use strict';
 
   const NOI_DUNG = `
+<h3 class="mp-hd-muc" style="margin-top:0;">Bắt đầu từ đâu</h3>
+<div class="flow-card">
+<ul class="flow-list"><li>Chọn khu vực ở ô <b>Vai trò</b> trên cùng. Trong Kho cấp 0, ô <b>Người đang thao tác</b> đổi giữa Thủ kho và Hành chính.</li><li>Mở <b>Trung tâm công việc</b> để xem việc đang chờ, bấm <b>Mở</b> để làm.</li><li>Mở một phiếu đang chờ sẽ thấy dòng <b>Việc tiếp theo</b>: ai làm, làm ở đâu.</li><li>Muốn làm lại từ đầu, bấm <b>Dữ liệu</b> rồi đặt lại.</li></ul>
+</div>
+<h3 class="mp-hd-muc">Ai làm tiếp</h3>
+<div class="flow-card"><div class="flow-title">Bán hàng</div><ul class="flow-list"><li>Sale lập đơn và xác nhận, hệ thống giữ hàng.</li><li>Sale bàn giao đơn cho Kho.</li><li>Đủ hàng, hợp đồng có hiệu lực và quà không vướng thì phiếu xuất tự sinh.</li><li>Thủ kho quét mã và xác nhận xuất.</li></ul></div>
+<div class="flow-card"><div class="flow-title">Nhập kho</div><ul class="flow-list"><li>Thủ kho lập phiếu nhập.</li><li>Đạt hết điều kiện thì ghi sổ ngay. Chưa đạt thì người duyệt duyệt rồi mới ghi sổ.</li></ul></div>
+<div class="flow-card"><div class="flow-title">Cấp hàng cho đại lý</div><ul class="flow-list"><li>Kho cấp 1 gửi yêu cầu.</li><li>Người duyệt duyệt.</li><li>Kho cấp 0 tạo đợt giao và quét hàng.</li><li>Kho cấp 1 nhận hàng.</li></ul></div>
+<div class="flow-card"><div class="flow-title">Cấp phát tài sản</div><ul class="flow-list"><li>Nhân viên gửi yêu cầu.</li><li>Quản lý trực tiếp duyệt, rồi HR. Từ 30 triệu hoặc vượt định mức thì thêm Ban Giám đốc.</li><li>Hành chính bàn giao.</li><li>Nhân viên xác nhận đã nhận.</li></ul></div>
+<h3 class="mp-hd-muc">Từ hay gặp</h3>
+<div class="flow-card"><ul class="flow-list"><li><b>Mục đích</b>: hàng để bán, làm quà tặng, hoặc làm tài sản nội bộ.</li><li><b>Giữ hàng</b>: để riêng số lượng cho một đơn, đơn khác không lấy được.</li><li><b>Khả dụng</b>: tồn trừ đi phần đang giữ và phần cách ly.</li><li><b>Cách ly</b>: hàng lỗi hoặc chờ kiểm tra, chưa dùng được.</li><li><b>Ghi sổ</b>: lúc tồn kho thật sự tăng hoặc giảm.</li><li><b>Ký gửi</b>: hàng của công ty để tại kho đại lý, định kỳ đối soát phần đã bán.</li><li><b>Quyền lợi số</b>: gói phần mềm cấp cho khách, không có hàng vật lý để quét.</li></ul></div>
+<h3 class="mp-hd-muc">Kịch bản thử</h3>
 <p class="demo-sync-note">Phiếu, mã và cấu hình đã nối giữa các vai trò. Tồn, nhập kho, đơn bán, quà, cấp hàng và trả hàng cũng dùng chung một nguồn. Sự cố, tài sản và kiểm kê cũng dùng chung giữa các vai trò.</p>
 <div class="flow-card">
 <div class="flow-head"><span class="flow-pill">Kịch bản 1</span></div>
@@ -25,7 +37,7 @@
 <div class="flow-card">
 <div class="flow-head"><span class="flow-pill">Kịch bản 4</span></div>
 <div class="flow-title">Đổi ngưỡng duyệt và quyền</div>
-<ul class="flow-list"><li>Đổi ngưỡng 30 triệu, phiếu gửi sau đó theo ngưỡng mới, phiếu đang chờ giữ ngưỡng cũ.</li><li>Bật quyền gift hoặc internal cho kho cấp 1.</li></ul>
+<ul class="flow-list"><li>Đổi ngưỡng 30 triệu, phiếu gửi sau đó theo ngưỡng mới, phiếu đang chờ giữ ngưỡng cũ.</li><li>Bật quyền quà tặng hoặc tài sản nội bộ cho kho cấp 1.</li></ul>
 <div class="flow-actions"><a class="action-btn primary" href="./quan_tri_wireframe.html#duyet">Mở Phê duyệt</a><a class="action-btn " href="./quan_tri_wireframe.html#quyen">Mở Phân quyền</a></div>
 </div>
 <div class="flow-card">
@@ -120,8 +132,8 @@
     khay.className = 'mp-hd';
     khay.setAttribute('role', 'dialog');
     khay.setAttribute('aria-modal', 'true');
-    khay.setAttribute('aria-label', 'Kịch bản thử');
-    khay.innerHTML = '<div class="mp-hd-khay"><div class="mp-hd-dau"><h2>Kịch bản thử</h2><button type="button" class="mp-nut" data-dong>Đóng</button></div><div class="mp-hd-than">' + NOI_DUNG + '</div></div>';
+    khay.setAttribute('aria-label', 'Hướng dẫn');
+    khay.innerHTML = '<div class="mp-hd-khay"><div class="mp-hd-dau"><h2>Hướng dẫn</h2><button type="button" class="mp-nut" data-dong>Đóng</button></div><div class="mp-hd-than">' + NOI_DUNG + '</div></div>';
     doc.body.appendChild(khay);
     khay.addEventListener('click', (e) => { if (e.target === khay || e.target.closest('[data-dong], a')) dong(); });
     doc.addEventListener('keydown', (e) => { if (e.key === 'Escape') dong(); });

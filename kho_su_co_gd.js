@@ -26,10 +26,10 @@
   function man(id, cfg) {
     MAN[id] = cfg = cfg || {}; st(id, {}); BANG[id] = () => bang(id);
     return khung(id, () => {
-      const ds = goc(id); const dem = (t) => so(ds.filter((p) => p.trangThai === t).length);
+      const ds = goc(id); const coTrong = (lay) => (x) => !cfg.cuaToi || ds.some((p) => lay(p) === (Array.isArray(x) ? x[0] : x)); const dem = (t) => so(ds.filter((p) => p.trangThai === t).length);
       return `<div class="page-header"><div><h1 class="page-title">${cfg.ten || 'Sự cố, bảo hành và đổi trả'}</h1><p class="page-desc">Theo một thiết bị từ lúc báo đến lúc xử lý xong.</p></div><div class="flex">${nut('Tạo phiếu sự cố', `formTao('${id}')`, 'btn-primary')}</div></div>`
         + the(id, 'tt', ['Chờ duyệt', 'Đã duyệt', 'Đang thực hiện', 'Hoàn tất'].map((t) => [t, t, dem(t)]))
-        + `<div class="card"><div class="kg-loc" style="grid-template-columns:repeat(auto-fit,minmax(140px,1fr));">${[lcTim(id, 'Mã phiếu, Serial, tên hàng'), lcChon(id, 'Trạng thái', 'tt', ['Nháp', 'Chờ duyệt', 'Từ chối', 'Đã duyệt', 'Đang thực hiện', 'Hoàn tất', 'Đã hủy']), lcChon(id, 'Loại phiếu', 'loai', C.LOAI), lcChon(id, 'Cấp gửi', 'cap', C.CAP_GUI), lcChon(id, 'Phương án', 'pa', Object.entries(C.PA)), lcChon(id, 'Bảo hành', 'bh', ['Còn bảo hành', 'Hết bảo hành', 'Chưa có thông tin']), lcNgay(id, 'Từ ngày', 'tu'), lcNgay(id, 'Đến ngày', 'den')].join('')}</div><div id="nxb-${id}" class="nx-gon">${bang(id)}</div></div>`;
+        + `<div class="card"><div class="kg-loc" style="grid-template-columns:repeat(auto-fit,minmax(140px,1fr));">${[lcTim(id, 'Mã phiếu, Serial, tên hàng'), lcChon(id, 'Trạng thái', 'tt', ['Nháp', 'Chờ duyệt', 'Từ chối', 'Đã duyệt', 'Đang thực hiện', 'Hoàn tất', 'Đã hủy']), lcChon(id, 'Loại phiếu', 'loai', C.LOAI.filter(coTrong((p) => p.sc.loai))), lcChon(id, 'Cấp gửi', 'cap', C.CAP_GUI.filter(coTrong((p) => p.sc.capGui))), lcChon(id, 'Phương án', 'pa', Object.entries(C.PA).filter(coTrong((p) => p.sc.phuongAn))), lcChon(id, 'Bảo hành', 'bh', ['Còn bảo hành', 'Hết bảo hành', 'Chưa có thông tin']), lcNgay(id, 'Từ ngày', 'tu'), lcNgay(id, 'Đến ngày', 'den')].join('')}</div><div id="nxb-${id}" class="nx-gon">${bang(id)}</div></div>`;
     });
   }
   function goc(id) { const c = MAN[id]; return C.ds().filter((p) => (c.cuaToi ? p.nguoiLap === nguoi() : p.kho === c.kho || p.sc.chuyenTu === c.kho)); }

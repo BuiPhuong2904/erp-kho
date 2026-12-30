@@ -213,7 +213,7 @@
     const ra = [];
     const them = (nhom, ma, mo, k, md, tt, luc, nv, sale) => ra.push({ nhom, ma, mo, kho: k, md, tt, luc, nv, sale, han: soNgay(luc) >= 2 ? 'Quá hạn' : 'Trong hạn' });
     K.doc().phieu.filter((p) => !XONG.includes(p.trangThai) && !(p.loai === 'ycCapHang' && p.trangThai === 'Đã hoàn thành')).forEach((p) => them(p.trangThai === 'Chờ duyệt' || p.trangThai === 'Đã xác nhận' ? 'Chờ duyệt' : nhomCua(p), p.ma, `${K.tenLoai(p.loai)}: ${p.noiDung}`, p.kho, p.mucDich, p.trangThai, p.ngayLap, K.NV_CUA_LOAI[p.loai], chuDon(p)));
-    N.nx().don.filter((d) => ['Chờ xác nhận', 'Đã xác nhận'].includes(d.tt) && !d.daXuat).forEach((d) => them('Bán hàng', d.ma, `Đơn của ${d.khach}`, d.kho, 'sale', N.ttHang(d), d.xacNhanLuc || bayGio(), 'xuatBan', d.sale));
+    N.nx().don.filter((d) => ['Chờ xác nhận', 'Đã xác nhận'].includes(d.tt) && !d.daXuat).forEach((d) => them('Bán hàng', d.ma, `Đơn của ${d.khach}`, d.kho, 'sale', N.tinhTrangXuat(d), d.xacNhanLuc || bayGio(), 'xuatBan', d.sale));
     N.dsNgoaiLe().filter((e) => e.tt === 'Mở').forEach((e) => them('Ngoại lệ', e.ma, `${e.loai} ${so(e.sl)} ${tenSku(e.sku)}. Cách xử lý: mở ngoại lệ, chọn hướng xử lý và ghi nguyên nhân.`, e.khoGui, e.mucDich, 'Đang mở', e.luc, 'capHang'));
     N.nx().quyen.filter((q) => ['Đã giữ', 'Lỗi cấp', 'Chưa xác định'].includes(q.tt)).forEach((q) => them(q.tt === 'Đã giữ' ? 'Quà tặng' : 'Ngoại lệ', q.ma, `Quyền lợi số ${tenSku(q.sku)}`, q.kho, 'gift', q.tt, (q.log[0] || {}).luc || bayGio(), 'qua', (K.phieu(q.yc) || {}).nguoiLap));
     // Lỗi đồng bộ và chênh lệch đối soát cũng là ngoại lệ

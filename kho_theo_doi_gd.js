@@ -81,6 +81,13 @@
     else if (tt === 'Đã bán' || tt === 'Đã tặng') { loiMa('Tiếp nhận bảo hành, đổi trả'); them('Nhập hoàn', 'hoan', 'hoan'); }
     return q;
   }
+  // Mã mẫu lấy từ dữ liệu đang có để người mới bấm thử được ngay
+  function maThu() {
+    const kho = K.doc().maVach.filter((x) => !cd.kho || !x.kho || x.kho === cd.kho);
+    const ds = [['Hàng đang trong kho', (x) => x.loai === 'UNT' && x.trangThai === 'Trong kho' && !x.giuCho], ['Hàng đang giữ cho đơn', (x) => x.loai === 'UNT' && x.giuCho], ['Mã sản phẩm', (x) => x.loai === 'PRD' && x.hieuLuc === 'Đang hiệu lực'], ['Quyền lợi số', (x) => x.loai === 'ENT']]
+      .map(([nhan, dung]) => [nhan, kho.find(dung)]).filter(([, x]) => x);
+    return `<div class="card-body" style="padding-top:0;"><div class="kg-goi" style="margin-bottom:4px;">Chưa có máy quét? Bấm một mã mẫu</div><div class="kg-chip">${ds.map(([nhan, x]) => `<button type="button" onclick="KhoNXGD.datVe('${id('nhanh')}','ma','${esc(x.ma)}')">${nhan}: ${esc(x.ma)}</button>`).join('')}</div></div>`;
+  }
   function quetNhanh() {
     const f = S[id('nhanh')]; const tim = (f.ma || '').trim();
     const m = tim ? K.timMa(tim) || K.doc().maVach.find((x) => x.serial && K.chuan(x.serial) === K.chuan(tim)) : null;
@@ -89,7 +96,7 @@
     if (m) ra = `<div class="card"><div class="card-body"><div class="kg-kv"><div><span>Mã</span><b class="kg-ma">${esc(m.ma)}</b></div><div><span>Mặt hàng</span>${esc(ten(m.sku))}<div class="kg-goi">${esc(m.sku)}</div></div><div><span>Mục đích</span>${K.MUC_DICH[m.mucDich] || '-'}</div>${m.giuCho ? `<div><span>Đang giữ cho</span><b class="kg-ma">${esc(m.giuCho)}</b></div>` : ''}<div><span>Kho</span>${m.kho ? esc(K.tenKho(m.kho)) : '-'}</div><div><span>Trạng thái</span>${esc(m.trangThai || m.hieuLuc)}</div></div>
       <div class="flex" style="flex-wrap:wrap;gap:8px;margin-top:14px;">${thaoTac(m).map(([chu, ham]) => nut(chu, ham)).join('')}${cd.di.lichSu ? nut('Tra cứu lịch sử', `KhoTDGD.lichSuMa('${m.ma}')`) : ''}</div></div></div>`;
     return dauTrang('Quét nhanh', 'Quét trước, chọn việc sau. Chỉ hiện việc đúng với trạng thái của mã và quyền của bạn.')
-      + `<div class="card">${loc([o('Quét hoặc nhập mã', `<div class="kg-quet-o"><input value="${esc(f.ma || '')}" placeholder="PRD, UNT, ENT, Serial rồi nhấn Enter" onchange="KhoNXGD.datVe('${id('nhanh')}','ma',this.value)"></div>`)])}</div>${ra}`;
+      + `<div class="card">${loc([o('Quét hoặc nhập mã', `<div class="kg-quet-o"><input value="${esc(f.ma || '')}" placeholder="PRD, UNT, ENT, Serial rồi nhấn Enter" onchange="KhoNXGD.datVe('${id('nhanh')}','ma',this.value)"></div>`)])}${maThu()}</div>${ra}`;
   }
   function lichSuMa(ma) { global.KhoBC.timSan(ma); di('lichSu'); }
 
@@ -209,7 +216,7 @@
     const ds = tat.filter((v) => (!f.nhom || v.nhom === f.nhom) && (!f.md || v.md === f.md) && (!f.kho || v.kho === f.kho) && (!f.tt || v.tt === f.tt) && (!f.han || v.han === f.han));
     return dauTrang('Trung tâm công việc', 'Việc tự đóng khi chứng từ đổi trạng thái.')
       + `<div class="nx-the">${D.NHOM_VIEC.map((n) => { const c = tat.filter((v) => v.nhom === n).length; return c ? `<button type="button" class="${f.nhom === n ? 'chon' : ''}" onclick="KhoNXGD.datVe('${id('viec')}','nhom','${f.nhom === n ? '' : n}')"><span>${n}</span><b>${so(c)}</b></button>` : ''; }).join('')}</div>`
-      + `<div class="card">${loc([khoCua() || cd.vai === 'sale' ? '' : chon('viec', 'Kho', 'kho', dsKho(), 'Tất cả'), chon('viec', 'Nhóm việc', 'nhom', D.NHOM_VIEC, 'Tất cả'), chon('viec', 'Mục đích', 'md', Object.entries(K.MUC_DICH), 'Tất cả'), chon('viec', 'Trạng thái', 'tt', [...new Set(tat.map((v) => v.tt))], 'Tất cả'), chon('viec', 'Hạn xử lý', 'han', ['Quá hạn', 'Trong hạn'], 'Tất cả')])}</div>`
+      + `<div class="card">${loc([khoCua() || cd.vai === 'sale' ? '' : chon('viec', 'Kho', 'kho', dsKho().filter(([k]) => tat.some((v) => v.kho === k)), 'Tất cả'), chon('viec', 'Nhóm việc', 'nhom', D.NHOM_VIEC.filter((n) => tat.some((v) => v.nhom === n)), 'Tất cả'), chon('viec', 'Mục đích', 'md', Object.entries(K.MUC_DICH).filter(([k]) => tat.some((v) => v.md === k)), 'Tất cả'), chon('viec', 'Trạng thái', 'tt', [...new Set(tat.map((v) => v.tt))], 'Tất cả'), chon('viec', 'Hạn xử lý', 'han', ['Quá hạn', 'Trong hạn'], 'Tất cả')])}</div>`
       + the(['Nhóm việc', 'Chứng từ', 'Nội dung', 'Kho', 'Trạng thái', 'Hạn', ''], ds.map((v) => `<tr><td>${v.nhom}</td><td class="kg-ma">${v.ma}</td><td>${esc(v.mo)}</td><td>${esc(K.tenKho(v.kho))}</td><td>${esc(v.tt)}</td><td>${v.han === 'Quá hạn' ? '<span class="kg-tt do">Quá hạn</span>' : 'Trong hạn'}</td><td>${nut('Mở', `KhoTDGD.moViec('${v.ma}')`, 'btn-sm')}</td></tr>`), 'Không có việc chờ.');
   }
   function moViec(ma) { const v = viecCua().find((x) => x.ma === ma); if (v && v.tt === 'Chênh lệch đối soát') G.mo({ co: 'hep', tieuDe: 'Chênh lệch đối soát', than: `<p>${esc(v.mo)}</p>` }); else if (D.ky(ma)) moKy(ma); else if (N.don(ma)) { if (cd.vai === 'sale') di('don'); else di('xuat'); } else if (K.phieu(ma) || (G.coMa && G.coMa(ma))) G.moPhieu(ma); else di('qua'); }

@@ -55,7 +55,7 @@
 
   // ---------- Vai trò ----------
   const VAI = [
-    { id: 'cap0', ten: 'Kho cấp 0', url: 'cap0_part_a_wireframe.html#s1' },
+    { id: 'cap0', ten: 'Kho cấp 0', url: 'cap0_part_b_wireframe.html#td_viec' },
     { id: 'cap1', ten: 'Kho cấp 1', url: 'cap1_wireframe.html#c1' },
     { id: 'nv', ten: 'Nhân viên nội bộ', url: 'nv_pheduyet_ketoan_wireframe.html#e1' },
     { id: 'sale', ten: 'Sale', url: 'sale_wireframe.html#viec' },
