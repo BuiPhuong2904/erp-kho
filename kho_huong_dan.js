@@ -26,7 +26,7 @@
 <div class="flow-head"><span class="flow-pill">Kịch bản 4</span></div>
 <div class="flow-title">Đổi ngưỡng duyệt và quyền</div>
 <ul class="flow-list"><li>Đổi ngưỡng 30 triệu, phiếu gửi sau đó theo ngưỡng mới, phiếu đang chờ giữ ngưỡng cũ.</li><li>Bật quyền gift hoặc internal cho kho cấp 1.</li></ul>
-<div class="flow-actions"><a class="action-btn primary" href="./quan_tri_wireframe.html#duyet">Mở Quy tắc duyệt</a><a class="action-btn " href="./quan_tri_wireframe.html#quyen">Mở Phân quyền</a></div>
+<div class="flow-actions"><a class="action-btn primary" href="./quan_tri_wireframe.html#duyet">Mở Phê duyệt</a><a class="action-btn " href="./quan_tri_wireframe.html#quyen">Mở Phân quyền</a></div>
 </div>
 <div class="flow-card">
 <div class="flow-head"><span class="flow-pill">Kịch bản 5</span></div>

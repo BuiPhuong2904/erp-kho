@@ -1427,7 +1427,8 @@
         ${f.tab === 'digital' ? KhoNXGD.soQuyen('c1s', KhoChung.KHO_MB) : f.tab === 'consignment' ? renderC1Consignment() : KhoNXGD.tonKho('c1', KhoChung.KHO_MB)}`;
     }
 
-    function renderC1Consignment() { return KhoTDGD.kyGui(KhoChung.KHO_MB); }
+    // Cùng một màn với td_kg: có nút Báo hàng thiếu, bảng hàng đã báo thiếu và các kỳ đối soát
+    function renderC1Consignment() { return KhoTDGD.man('kg'); }
 
     // Màn 2 vẽ bằng kho_cap_hang_gd.js, dùng chung với Kho cấp 0
     const renderScreen2 = () => KhoCHGD.man('c2', KhoChung.KHO_MB, { tabThem: [{ ma: 'direct', ten: 'Nhập kho hàng riêng', tuDau: true, ve: () => KhoNXGD.nhapKho('c2n', KhoChung.KHO_MB) }] });
