@@ -86,7 +86,7 @@
     if (!co(o.moTa)) l.push('Mô tả tình trạng.');
     if (!co(o.lienHe)) l.push('Nhập người liên hệ.');
     const n = K.nguoi(nguoi);
-    if (n.vaiTro.includes('Nhân viên') && n.vaiTro.length === 1 && !(t.chuLoai === 'taiSan' && t.giuId && T.cuaNguoi(nguoi, true).some((c) => c.id === t.giuId))) l.push('Bạn chỉ báo được sự cố cho thiết bị đang đứng tên mình.');
+    if (n.vaiTro.includes('Nhân viên') && n.vaiTro.length === 1 && !(t.chuLoai === 'taiSan' && t.giuId && T.cuaNguoi(nguoi, true).some((c) => c.id === t.giuId)) && !(!t.maHang && t.goc && T.cuaNguoi(nguoi, true).some((c) => !c.ma && c.phieu === t.goc && c.sku === t.sku && c.sl >= o.sl))) l.push('Bạn chỉ báo được sự cố cho thiết bị đang đứng tên mình.');
     if (n.vaiTro.includes('Sale') && t.chuLoai !== 'khach') l.push('Sale lập phiếu cho thiết bị đã giao cho khách.');
     return { l, t };
   }

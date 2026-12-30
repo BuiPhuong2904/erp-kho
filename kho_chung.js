@@ -163,6 +163,7 @@
         sk('SP-MON24', 'Màn hình Dell 24 inch UltraSharp', 'Thiết bị văn phòng', 'Chiếc', 'Vật lý', 'Theo từng chiếc', 'U2424H', 'Dell Việt Nam', [], true, { warranty: 36 }),
         sk('SP-GHE01', 'Ghế công thái học Ergonomic', 'Nội thất', 'Chiếc', 'Vật lý', 'Theo từng chiếc', '', 'Công ty Minh Long', [], true, { warranty: 24 }),
         sk('SP-CKSTX3', 'Gói Chữ ký số từ xa 3 tháng', 'Gói phần mềm', 'Gói', 'Phần mềm', 'Theo quyền lợi số', '', '', ['CRM-RS-3T'], true, {}),
+        sk('SP-HDDT24', 'Gói Hóa đơn điện tử 24 tháng', 'Gói phần mềm', 'Gói', 'Phần mềm', 'Theo quyền lợi số', '', '', ['CRM-HDDT-24'], true, {}),
         sk('SP-CAP01', 'Cáp chuyển USB-C', 'Phụ kiện máy tính', 'Chiếc', 'Vật lý', 'Theo số lượng', 'UC-A1', 'Công ty TNHH VnTech', [], false, {}),
         Object.assign(sk('SP-SOTAY', 'Sổ tay da 2024', 'Vật phẩm thương hiệu', 'Cuốn', 'Vật lý', 'Theo số lượng', '', 'Công ty Minh Long', [], true, {}), { status: 'Ngừng dùng' })
       ],
@@ -520,6 +521,9 @@
     p.giuCho = dau > 0;
   }
   const ghiSu = (p, maNguoi, hanhDong, truoc, sau, yKien) => p.lichSu.push({ luc: bayGio(), nguoi: maNguoi ? ten(maNguoi) : 'Hệ thống Kho', hanhDong, truoc, sau, yKien: yKien || '' });
+
+  // Cộng n ngày làm việc (bỏ thứ Bảy, Chủ nhật)
+  function congNgayLv(tu, n) { const d = new Date(tu); let k = 0; while (k < n) { d.setDate(d.getDate() + 1); if (d.getDay() % 6) k += 1; } return d; }
 
   // ---------- Gửi duyệt, duyệt, từ chối ----------
   function guiDuyet(ma, maNguoi) {
@@ -1200,7 +1204,7 @@
     nguoi, ten, kho, tenKho, sku, phieu, tenLoai, laYeuCau, ghiNhatKy, chiNoiBo, laNoiBo,
     kiemQuyen, luuNguoiDung, batQuyenKho,
     luuCauHinhDuyet, guiDuyet, buocDuyet, nguoiDuyetHienTai, duocDuyet, duyetPhieu, tuChoi, moLai, ghiSo, kiemTraGhiSo,
-    coTheHuy, duocHuy, huy, dieuKienDao, lapDao, lapDieuChinh, lienKet, phieuSua, taoPhieu, gioCho, quaHan, huongDong, riengGoc, laCachLy: (t) => CACH_LY.includes(t),
+    congNgayLv, coTheHuy, duocHuy, huy, dieuKienDao, lapDao, lapDieuChinh, lienKet, phieuSua, taoPhieu, gioCho, quaHan, huongDong, riengGoc, laCachLy: (t) => CACH_LY.includes(t),
     skuGanGiong, maSkuMoi, luuSku, vuongNgungSku, doiTrangThaiSku, dangDungDm, luuDanhMuc, doiTrangThaiDm, xoaDanhMuc,
     kichHoatDaiLy, vuongDoiCap, doiCapDaiLy,
     svgCode128, vachCode128, rongToiThieu, timMa, sinhMa, loaiMaCua, loaiMaNsx, ganMaNsx, goMa, luuCauHinhMa, mauMa, luuMauTem, inTem, quetMa, maDungTiep, dayMaMau, capNhatMa,

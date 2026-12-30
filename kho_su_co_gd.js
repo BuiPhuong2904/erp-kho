@@ -48,11 +48,14 @@
     F = { id, ma: ma || '', saoTu: saoTu || '', capGui: s.capGui || capMac };
     const capDs = capMac === 'Đại lý cấp 1' ? ['Đại lý cấp 1', 'Đại lý cấp 2'] : [capMac];
     const goc = K.doc().phieu.filter((x) => ['xuatBan', 'xuatQua', 'banGiao'].includes(x.loai) && x.trangThai === 'Đã ghi sổ' && (!c.kho || x.kho === c.kho));
+    const laNv = n.vaiTro.includes('Nhân viên') && n.vaiTro.length === 1;
+    const cua = laNv ? T.cuaNguoi(n.ma, true) : [];
+    const gocXem = laNv ? goc.filter((x) => cua.some((h) => h.phieu === x.ma)) : goc;
     const goiY = n.vaiTro.includes('Nhân viên') && n.vaiTro.length === 1 ? T.cuaNguoi(n.ma, true).filter((x) => x.ma).map((x) => [x.ma, `${x.ten === undefined ? '' : ''}${(K.sku(x.sku) || {}).name} - ${x.ma}`]) : K.doc().maVach.filter((m) => m.loai === 'UNT' && m.trangThai === 'Đã bán' && m.hieuLuc === 'Đang hiệu lực').slice(-5).map((m) => [m.ma, `${(K.sku(m.sku) || {}).name} - ${m.ma} - ${m.nguoiGiu}`]);
     G.mo({ co: 'rong', tieuDe: ma ? `Sửa phiếu ${p.ma}` : saoTu ? `Tạo phiếu sự cố, sao chép từ ${saoTu}` : 'Tạo phiếu sự cố', phu: 'Quét mã thiết bị. Thiết bị không có mã riêng thì chọn đơn hoặc phiếu gốc và số lượng.', than:
       luoi([chon('scLoai', 'Loại phiếu', C.LOAI, true, 'Chọn loại'), chon('scCap', 'Cấp gửi', capDs, true),
         o('Mã thiết bị hoặc Serial', `<input id="scMa" list="scGoiY" placeholder="Quét hoặc nhập UNT, Serial" onchange="KhoSCGD.xemTb()"><datalist id="scGoiY">${goiY.map(([v, t]) => `<option value="${esc(v)}">${esc(t)}</option>`).join('')}</datalist>`, false, 'ca'),
-        o('Hoặc phiếu gốc', `<select id="scGoc" onchange="KhoSCGD.doiGoc()">${luaChon(goc.map((x) => [x.ma, `${x.ma} - ${x.dich}`]), '', 'Không chọn')}</select>`), o('Mặt hàng trên phiếu gốc', '<select id="scSku" onchange="KhoSCGD.xemTb()"><option value="">-</option></select>'), nhap('scSl', 'Số lượng', false, 'type="number" min="1" value="1"')])
+        o('Hoặc phiếu gốc', `<select id="scGoc" onchange="KhoSCGD.doiGoc()">${luaChon(gocXem.map((x) => [x.ma, `${x.ma} - ${x.dich}`]), '', 'Không chọn')}</select>`), o('Mặt hàng trên phiếu gốc', '<select id="scSku" onchange="KhoSCGD.xemTb()"><option value="">-</option></select>'), nhap('scSl', 'Số lượng', false, 'type="number" min="1" value="1"')])
       + '<div id="scTb" style="margin:12px 0;"></div>'
       + luoi([chu('scMoTa', 'Mô tả tình trạng', true), nhap('scLienHe', 'Người liên hệ', true), o('Ảnh, video', '<input type="file" id="scAnh" multiple accept="image/*,video/*">')]),
       chan: `<button type="button" class="btn" onclick="KhoGD.dong(1)">Đóng</button>${nut('Lưu nháp', 'gui(false)')}${nut('Gửi phiếu', 'gui(true)', 'btn-primary')}` });
@@ -60,7 +63,7 @@
   }
   // Mở sẵn phiếu cho một thiết bị, gọi từ Tài sản đang giữ, ngoại lệ giao nhận
   function baoMa(ma) { formTao(''); el('scMa').value = ma || ''; xemTb(); }
-  function doiGoc() { const g = K.phieu(gt('scGoc')); el('scSku').innerHTML = g ? luaChon([...new Set(g.dong.map((d) => d.sku))].map((s) => [s, (K.sku(s) || {}).name || s]), '') : '<option value="">-</option>'; if (g) el('scMa').value = ''; xemTb(); }
+  function doiGoc() { const g = K.phieu(gt('scGoc')); el('scSku').innerHTML = g ? luaChon([...new Set(g.dong.map((d) => d.sku))].filter((s) => { const n = K.nguoi(nguoi()); return !(n.vaiTro.includes('Nhân viên') && n.vaiTro.length === 1) || T.cuaNguoi(n.ma, true).some((h) => h.phieu === g.ma && h.sku === s); }).map((s) => [s, (K.sku(s) || {}).name || s]), '') : '<option value="">-</option>'; if (g) el('scMa').value = ''; xemTb(); }
   const docForm = () => ({ ma: F.ma, loai: gt('scLoai'), capGui: gt('scCap'), maHang: gt('scMa').trim(), goc: gt('scMa').trim() ? '' : gt('scGoc'), sku: gt('scMa').trim() ? '' : gt('scSku'), sl: Number(gt('scSl')), moTa: gt('scMoTa'), lienHe: gt('scLienHe'), anh: tep('scAnh') });
   // Phần hệ thống tự hiện: chủ sở hữu, nguồn, người giữ, bảo hành, lịch sử
   function theTb(t) {

@@ -71,11 +71,11 @@
       // Tháng đang chạy chỉ xem tạm; hết tháng mới gửi đại lý xác nhận
       if (cu) {
         if (!lui && cu.tt !== 'chot') { cu.tt = 'tam'; cu.dong = tinhDong(k.ma, ky); }
-        else if (cu.tt === 'tam') { cu.dong = tinhDong(k.ma, ky); const h = new Date(); h.setDate(h.getDate() + 5); cu.tt = 'daiLy'; cu.han = h.toISOString().slice(0, 10); cu.log.push({ luc: bayGio(), nguoi: 'Hệ thống', viec: 'Hết tháng, gửi đại lý xác nhận' }); K.luu(); }
+        else if (cu.tt === 'tam') { cu.dong = tinhDong(k.ma, ky); const h = new Date(); h.setTime(K.congNgayLv(h, N.chinhSach().hanPhanHoi).getTime()); cu.tt = 'daiLy'; cu.han = h.toISOString().slice(0, 10); cu.log.push({ luc: bayGio(), nguoi: 'Hệ thống', viec: 'Hết tháng, gửi đại lý xác nhận' }); K.luu(); }
         return;
       }
       const dong = tinhDong(k.ma, ky); if (!dong.length) return;
-      const han = new Date(); han.setDate(han.getDate() + (lui ? -2 : 5));
+      const han = new Date(); if (lui) han.setDate(han.getDate() - 2); else han.setTime(K.congNgayLv(han, N.chinhSach().hanPhanHoi).getTime());
       t.ky.push({ ma: `KG-${ky.replace('-', '')}-${k.ma.slice(6)}`, kho: k.ma, ky, dong, tt: lui ? 'daiLy' : 'tam', han: han.toISOString().slice(0, 10), log: [{ luc: bayGio(), nguoi: 'Hệ thống', viec: 'Lập bảng đối soát' }] });
       K.luu();
     }));
@@ -253,6 +253,7 @@
     K.doc().khos.forEach((k) => N.dsTon(k.ma).filter((r) => r.tt === 'Sắp hết' || r.tt === 'Báo hết').forEach((r) => them('sapHet', r.sku, `${r.tt}: ${r.ten}, khả dụng ${so(r.khaDung)}`, k.ma, r.tt === 'Báo hết')));
     N.nx().don.filter((d) => ['Chờ xác nhận', 'Đã xác nhận'].includes(d.tt) && !d.daXuat).forEach((d) => { if (N.thieuCua(d) > 0) them('choHang', d.ma, `Đơn của ${d.khach} còn thiếu ${so(N.thieuCua(d))}`, d.kho, true); if (N.donGiuLau(d)) them('giuLau', d.ma, `Đơn của ${d.khach} giữ hàng quá ${N.nx().cauHinh.nhacGiu} ngày`, d.kho); });
     dsViec(kho).filter((v) => v.han === 'Quá hạn' && v.nhom === 'Chờ duyệt').forEach((v) => them('quaHan', v.ma, v.mo, v.kho, true));
+    K.doc().phieu.filter((p) => p.loai === 'ycCapHang').forEach((p) => { const l = CH.lyDoQuaHan(p).filter((x) => x === 'Quá hạn giao hàng' || x === 'Ngoại lệ quá hạn xử lý'); if (l.length) them('quaHan', p.ma, `${p.ma}: ${l.join(', ').toLowerCase()}`, p.kho, true); });
     T.ts().giu.filter((c) => c.sl > 0 && c.han && c.han < T.homNay()).forEach((c) => them('tsTre', c.ma || c.phieu, `${c.ten} giữ ${tenSku(c.sku)} quá hạn ${T.dmy(c.han)}`, c.kho, true));
     const nay = T.homNay(); const sau30 = new Date(Date.now() + 30 * 864e5).toISOString();
     K.doc().phieu.filter((p) => p.dot && p.trangThai === 'Đã ghi sổ' && p.dot.duKien && p.dot.duKien < nay && p.dong.some((x) => x.sl - (x.tot || 0) - (x.hong || 0) - (x.mat || 0) - (x.ve || 0) > 0))

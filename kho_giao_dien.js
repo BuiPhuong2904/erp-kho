@@ -605,7 +605,7 @@
     mo({
       co: 'rong', giu: true, tieuDe: fs.moi ? (fs.nhanh ? 'Tạo nhanh SKU' : 'Tạo SKU') : `Sửa SKU ${d.sku}`, phu: fs.nhanh ? 'SKU ở trạng thái Chưa hiệu lực đến khi phiếu nhập được ghi sổ.' : 'Một SKU dùng chung cho hàng bán, quà tặng và tài sản nội bộ. Mục đích chọn khi nhập kho.',
       than: `${khoa ? '<div class="kg-bao">SKU đã có giao dịch nên bản chất, cách theo dõi và đơn vị tính bị khóa.</div>' : ''}
-      <div class="kg-luoi">${o('Mã SKU', `<input id="kgSkuMa" value="${esc(d.sku)}" ${fs.moi ? 'placeholder="Để trống thì hệ thống tự sinh"' : 'disabled'}>`, true)}
+      <div class="kg-luoi">${o('Mã SKU', `<input id="kgSkuMa" value="${esc(d.sku)}" ${fs.moi ? 'placeholder="Để trống thì hệ thống tự sinh"' : 'disabled'}>`)}
         <div class="kg-o"><label>Tên hàng<span class="batbuoc">*</span></label><input id="kgSkuTen" value="${esc(d.name)}" oninput="KhoGD.goiY()"></div><div class="ca" id="kgGoiY"></div>
         ${o('Nhóm hàng', `<select id="kgSkuNhom">${luaChon(dang('nhomHang', d.group), d.group, 'Chọn nhóm hàng')}</select>`, true)}${o('Đơn vị tính', `<select id="kgSkuDvt" ${khoa}>${luaChon(dang('donViTinh', d.uom), d.uom, 'Chọn đơn vị tính')}</select>`, true)}
         ${o('Bản chất', `<select id="kgSkuBc" ${khoa} onchange="KhoGD.doiSku()">${luaChon(K.BAN_CHAT, d.banChat)}</select>`, true)}${o('Cách theo dõi', `<select id="kgSkuTd" ${khoa} onchange="KhoGD.doiSku()">${luaChon(hop, d.method, hop.length > 1 ? 'Chọn cách theo dõi' : null)}</select>`, true)}

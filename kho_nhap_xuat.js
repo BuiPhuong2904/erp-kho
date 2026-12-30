@@ -588,15 +588,16 @@
   const LOAI_TRU_BH = 'rơi vỡ, vào nước, tự tháo sửa, mất tem hoặc Serial';
   function chinhSach() {
     const c = nx().cauHinh;
-    return { traNgay: c.traNgay == null ? 7 : c.traNgay, traNhomCam: c.traNhomCam || [], traSoKichHoat: c.traSoKichHoat !== false, traQua: c.traQua || QUA_KEM[1], hanMucQua: c.hanMucQua, hanMucNguoiNhan: c.hanMucNguoiNhan || 0, hanMucCt: c.hanMucCt || 0, ngayCham: c.ngayCham || 90, nhacGiu: c.nhacGiu || 7, khauTruThue: c.khauTruThue !== false, loaiTruBh: c.loaiTruBh || {} };
+    return { traNgay: c.traNgay == null ? 7 : c.traNgay, traNhomCam: c.traNhomCam || [], traSoKichHoat: c.traSoKichHoat !== false, traQua: c.traQua || QUA_KEM[1], hanMucQua: c.hanMucQua, hanMucNguoiNhan: c.hanMucNguoiNhan || 0, hanMucCt: c.hanMucCt || 0, ngayCham: c.ngayCham || 90, nhacGiu: c.nhacGiu || 7, hanGiao: c.hanGiao || 3, hanNgoaiLe: c.hanNgoaiLe || 3, hanPhanHoi: c.hanPhanHoi || 5, khauTruThue: c.khauTruThue !== false, loaiTruBh: c.loaiTruBh || {} };
   }
   function luuChinhSach(o, nguoi) {
     if (!((K.nguoi(nguoi) || {}).vaiTro || []).includes('Quản trị')) return loi('Chỉ Quản trị đổi được chính sách.');
     if (['traNgay', 'hanMucQua', 'hanMucNguoiNhan', 'hanMucCt'].some((k) => !(o[k] >= 0))) return loi('Số ngày và hạn mức phải từ 0 trở lên.');
     if (!(Number.isInteger(o.ngayCham) && o.ngayCham > 0)) return loi('Số ngày chậm luân chuyển phải từ 1.');
     if (!(Number.isInteger(o.nhacGiu) && o.nhacGiu > 0)) return loi('Số ngày nhắc đơn giữ hàng phải từ 1.');
+    if (['hanGiao', 'hanNgoaiLe', 'hanPhanHoi'].some((k) => o[k] !== undefined && !(Number.isInteger(o[k]) && o[k] > 0))) return loi('Hạn xử lý phải từ 1 ngày làm việc.');
     const truoc = JSON.stringify(chinhSach()); Object.assign(nx().cauHinh, o);
-    K.ghiNhatKy(nguoi, 'Đổi chính sách nghiệp vụ', 'Giá vốn, trả hàng, hạn mức quà, đơn giữ hàng lâu, chậm luân chuyển', truoc, JSON.stringify(chinhSach())); K.luu(); return { ok: true };
+    K.ghiNhatKy(nguoi, 'Đổi chính sách nghiệp vụ', 'Giá vốn, trả hàng, hạn mức quà, đơn giữ hàng lâu, chậm luân chuyển, hạn xử lý', truoc, JSON.stringify(chinhSach())); K.luu(); return { ok: true };
   }
   // Điều kiện trả hàng bán. Phiếu sự cố đã duyệt trả thì không xét số ngày và nhóm hàng
   function kiemTraHang(o, g) {

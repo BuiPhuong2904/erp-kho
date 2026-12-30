@@ -414,10 +414,17 @@
     if (K.quaHan(p)) r.push('Quá hạn duyệt');
     if (dsDot(p.ma).some((d) => lyDoQuaHan(d).length)) r.push('Hàng trễ trên đường');
     if (ngoaiLeCua({ yc: p.ma, mo: true }).some(nlQuaHan)) r.push('Ngoại lệ quá hạn xử lý');
+    if (treGiao(p)) r.push('Quá hạn giao hàng');
     if (p.ngayCan && p.ngayCan < homNay() && ['Chờ duyệt'].concat(MO).includes(p.trangThai) && !r.length) r.push('Quá ngày cần hàng');
     return r;
   }
-  const nlQuaHan = (e) => e.tt === 'Mở' && (Date.now() - new Date(e.luc)) / 86400000 > nx().cauHinh.hanNgoaiLe;
+  const nlQuaHan = (e) => e.tt === 'Mở' && Date.now() > K.congNgayLv(e.luc, N.chinhSach().hanNgoaiLe).getTime();
+  // Đã duyệt mà còn hàng chưa gửi quá số ngày làm việc cho phép
+  function treGiao(p) {
+    if (p.loai !== 'ycCapHang' || !choCap(p)) return false;
+    const d = p.lichSu.filter((x) => x.sau === 'Đã duyệt' && x.truoc !== x.sau).pop();
+    return !!d && Date.now() > K.congNgayLv(d.luc, N.chinhSach().hanGiao).getTime();
+  }
   const choCap = (p) => MO.includes(p.trangThai) && p.dong.some((_x, i) => soDong(p, i).huyDuoc > 0);
   const dangDi = (p) => p.dong.some((_x, i) => soDong(p, i).duong > 0);
   // Kho cấp 0 thấy mọi kho, kho cấp 1 chỉ thấy yêu cầu và đợt của kho mình

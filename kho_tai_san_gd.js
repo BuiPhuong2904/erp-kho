@@ -37,13 +37,37 @@
 
   // =================== MÀN TÀI SẢN CỦA KHO ===================
   const MAN = {};
-  function man(id, kho) { MAN[id] = kho; st(id, { tab: 'ts' }); S[id].kho = kho; BANG[id] = () => (({ ts: bangTs, bg: bangBg, yc: bangYc, th: bangTv, sc: bangSc, mat: bangMat, vt: bangVt })[S[id].tab] || bangTs)(id); return khung(id, () => veMan(id)); }
+  function man(id, kho) { MAN[id] = kho; st(id, { tab: 'ts' }); S[id].kho = kho; BANG[id] = () => (({ ts: bangTs, bg: bangBg, yc: bangYc, th: bangTv, sc: bangSc, mat: bangMat, vt: bangVt, dm: bangDm })[S[id].tab] || bangTs)(id); return khung(id, () => veMan(id)); }
   function veMan(id) {
     const f = S[id]; const c1 = cap1(f.kho); const d = T.dem(f.kho); const lap = duoc('lap', f.kho); const xn = duoc('xacNhan', f.kho); const cho = T.ts().hrmCho.length;
-    const dsTab = [['ts', 'Tài sản'], ['bg', 'Bàn giao, điều chuyển', dsBg(f.kho).filter((p) => p.trangThai === 'Chờ duyệt').length]].concat(c1 ? [] : [['yc', 'Yêu cầu cấp phát', d.yc]], [['th', 'Thu hồi', d.tacVu + (c1 ? 0 : d.raSoat)], ['sc', 'Sửa chữa, kiểm tra', d.kiemTra], ['mat', 'Mất, thanh lý', T.dsMat(f.kho).filter((p) => ['Chờ duyệt', 'Đã xác nhận'].includes(p.trangThai)).length]], c1 ? [] : [['vt', 'Vật tư tiêu hao']]);
+    const dsTab = [['ts', 'Tài sản'], ['bg', 'Bàn giao, điều chuyển', dsBg(f.kho).filter((p) => p.trangThai === 'Chờ duyệt').length]].concat(c1 ? [] : [['yc', 'Yêu cầu cấp phát', d.yc]], [['th', 'Thu hồi', d.tacVu + (c1 ? 0 : d.raSoat)], ['sc', 'Sửa chữa, kiểm tra', d.kiemTra], ['mat', 'Mất, thanh lý', T.dsMat(f.kho).filter((p) => ['Chờ duyệt', 'Đã xác nhận'].includes(p.trangThai)).length]], c1 ? [] : [['vt', 'Vật tư tiêu hao'], ['dm', 'Định mức, dùng thay']]);
     const n = { ts: (lap ? (c1 ? '' : nut('Cách quản lý', `formCach('${f.kho}')`)) + nut('Bàn giao tài sản', `formBg({kho:'${f.kho}'})`, 'btn-primary') : ''), bg: lap ? nut('Điều chuyển người giữ', `formDc({kho:'${f.kho}'})`) + nut('Bàn giao tài sản', `formBg({kho:'${f.kho}'})`, 'btn-primary') : '', yc: '', th: (c1 ? '' : nut('Đồng bộ HRM', 'moHrm()') + (cho ? nut(`Lấy ${so(cho)} sự kiện mới từ HRM`, 'laySk()') : '')) + (lap ? nut('Thu hồi chủ động', `formThuCd({kho:'${f.kho}'})`, 'btn-primary') : ''), sc: xn ? nut('Báo hỏng tài sản trong kho', `formHong({kho:'${f.kho}'})`, 'btn-primary') : '', mat: lap ? nut('Lập phiếu mất, thanh lý', `formMat({kho:'${f.kho}'})`, 'btn-primary') : '', vt: xn ? nut('Xuất vật tư', `formVt({kho:'${f.kho}'})`, 'btn-primary') : '' }[f.tab];
     return dauTrang('Tài sản nội bộ', { ts: 'Mỗi tài sản đang ở đâu, ai giữ và tình trạng ra sao.', bg: 'Người nhận xác nhận thì tài sản mới chuyển sang Đang sử dụng.', yc: 'Cấp theo số đã duyệt, có thể giao nhiều đợt.', th: 'Thu hồi khi nghỉ việc, thuyên chuyển, hết hạn trả hoặc theo yêu cầu.', sc: 'Tài sản hỏng nằm ở khu cách ly cho đến khi kiểm tra đạt.', mat: 'Phiếu mất và thanh lý luôn phải duyệt.', vt: 'Hàng dùng hết, xuất một lần và không thu hồi.' }[f.tab] || '', n) + tabs(id, dsTab) + ({ ts: veTs, bg: veBg, yc: veYc, th: veTv, sc: veSc, mat: veMat, vt: veVt }[f.tab] || veTs)(id);
   }
+
+  // ---------- Định mức và tài sản dùng thay ----------
+  function bangDm() {
+    const sua_ = T.duocKhaiDinhMuc(nguoi()); const skus = T.skuDinhMuc(); const cap = T.ts().thayThe;
+    return `<div style="padding:12px;">${sua_ ? '' : '<div class="kg-tin">Hành chính khai định mức và tài sản dùng thay. Vai đang dùng chỉ được xem.</div>'}${muc('Định mức theo vị trí')}`
+      + bang(['Vị trí'].concat(skus.map((s) => '#' + esc(tenHang(s)))).concat(['']), T.dsChucDanh().map((c, i) => { const m = T.mucCua(c); return `<tr><td>${esc(c)}${m.macDinh ? '<div class="small muted">Mặc định nhân viên văn phòng</div>' : ''}</td>${skus.map((s) => `<td class="num">${m.muc[s] == null ? '-' : so(m.muc[s])}</td>`).join('')}<td>${sua_ ? nutNho('Sửa định mức', `formDm(${i})`) : ''}</td></tr>`; }))
+      + `<div class="small muted" style="margin:6px 0 16px;">Dấu - là chưa có định mức: vẫn duyệt được và ghi rõ là chưa có.</div>${muc('Tài sản dùng thay được cho nhau')}`
+      + (cap.length ? bang(['Loại thứ nhất', 'Loại thứ hai', 'Nhóm', ''], cap.map((x, i) => `<tr><td>${hang(x[0])}</td><td>${hang(x[1])}</td><td>${esc((K.sku(x[0]) || {}).group || '')}</td><td>${sua_ ? nutNho('Bỏ', `boThay(${i})`) : ''}</td></tr>`)) : '<div class="kg-goi">Chưa khai cặp nào.</div>')
+      + (sua_ ? `<div style="margin-top:10px;">${nut('Khai cặp dùng thay', 'formThay()', 'btn-primary')}</div>` : '') + '</div>';
+  }
+  function formDm(i) {
+    const c = T.dsChucDanh()[i]; const m = T.mucCua(c).muc;
+    G.mo({ giu: true, tieuDe: 'Định mức: ' + c, phu: 'Để trống nếu chưa có định mức. Áp dụng khi xét duyệt yêu cầu từ lúc lưu.', than: `<div class="kg-luoi">${T.skuDinhMuc().map((s, k) => o(esc(tenHang(s)), `<input id="dm${k}" type="number" min="0" step="1" value="${m[s] == null ? '' : m[s]}">`)).join('')}</div>`, chan: dongBtn + nut('Lưu định mức', `luuDm(${i})`, 'btn-primary') });
+  }
+  function luuDm(i) {
+    const gia = {}; T.skuDinhMuc().forEach((s, k) => { if (gt('dm' + k) !== '') gia[s] = Number(gt('dm' + k)); });
+    xong(T.luuDinhMuc(T.dsChucDanh()[i], gia, nguoi()), 'Đã lưu định mức.');
+  }
+  function formThay() {
+    const ds = T.skuDinhMuc().map((s) => [s, `${tenHang(s)} (${(K.sku(s) || {}).group})`]);
+    G.mo({ co: 'hep', giu: true, tieuDe: 'Khai cặp dùng thay', phu: 'Chỉ khai được hai loại cùng nhóm tài sản.', than: `<div class="kg-luoi">${o('Loại thứ nhất', `<select id="dtA">${luaChon(ds, '', 'Chọn loại')}</select>`, true, 'ca')}${o('Loại thứ hai', `<select id="dtB">${luaChon(ds, '', 'Chọn loại')}</select>`, true, 'ca')}</div>`, chan: dongBtn + nut('Lưu cặp', 'luuThay()', 'btn-primary') });
+  }
+  const luuThay = () => xong(T.themThayThe(gt('dtA'), gt('dtB'), nguoi()), 'Đã khai cặp dùng thay.');
+  const boThay = (i) => xong(T.boThayThe(i, nguoi()), 'Đã bỏ cặp dùng thay.');
 
   // ---------- Danh sách tài sản ----------
   const skuTs = (kho) => [...new Set(T.dsTaiSan(kho, true).map((x) => x.sku))].map((s) => [s, tenHang(s)]);
@@ -414,7 +438,7 @@
   const dem = { taiSan: (kho) => { const d = T.dem(kho); return { n: d.tacVu + d.raSoat + d.yc, gap: d.quaHan > 0 }; }, chuyen: (kho) => T.dsChuyen(kho).filter((p) => p.trangThai === 'Đã phê duyệt' || p.choDinhGia || ['Chờ duyệt', 'Đã xác nhận'].includes(p.trangThai)).length, dinhGia: () => T.dsDinhGia().length + T.dsMat().filter(canGiaTt).length, nghiaVu: () => T.ts().nghiaVu.filter((x) => x.tt === 'Còn mở').length };
   G.themSao(['banGiao'], (ma) => formBg({ sao: ma })); G.themSao(['dieuChuyenTs'], (ma) => formDc({ sao: ma })); G.themSao(['baoMat', 'thanhLy'], (ma) => formMat({ sao: ma }));
   G.themSao(['xuatVatTu'], (ma) => formVt({ sao: ma })); G.themSao(['ycCapPhat'], (ma) => formYc('', ma)); G.themSao(['chuyenMucDich'], (ma) => formCd({ sao: ma }));
-  global.KhoTSGD = { chonTem, chonHetTem, inTemChon,
+  global.KhoTSGD = { formDm, luuDm, formThay, luuThay, boThay, chonTem, chonHetTem, inTemChon,
     man, manChuyen, nhanVien, keToan, dem, dsNv, taiSanCuaToi, moHs, moTv, inTem, formCach, doiCach, doiBen, formBg, quetBg, themSku, datBg, boDongBg, boMaBg, guiBg, formDc, doiCu, chonGiu, guiDc, suaPhieu, formHan, luuHan, formDongTay, formThuCd, guiThuCd, formThu, quetThu, datThu, boThu, guiThu,
     formRs, datRs, guiRs, laySk, moHrm, guiLai, formHong, doiHong, guiHong, formKq, guiKq, formSua, guiSua, formNhanSua, guiNhanSua, formMat, doiMat, themMat, slMat, boMat, guiMat, formVt, datVt, themVt, boVt, guiVt, giaoVt,
     formCd, datCd, dongCd, themCd, boCd, boMaCd, quetCd, lyCd, guiCd, lsTs, formYc, datYc, dongYcF, themYcF, boYcF, guiYc, nhanTs, tuChoiNhan, formDg, guiDg, formGiaTt, luuGiaTt, formTc, guiTc, moBb, inBb, soDuyet, sangNhap, formTra, guiTra, moNhap: null

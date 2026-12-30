@@ -568,6 +568,32 @@
   const thongBaoNv = (ma) => choToi(ma).map((p) => ({ ma: p.ma, tin: p.choNhan === 'cu' ? `Cần bạn duyệt bàn giao đi: ${p.noiDung}` : `Chờ bạn xác nhận: ${p.noiDung}` })).concat(ts().tacVu.filter((v) => v.tt === 'Đang mở' && nguoiCuaBen(v.ben) === ma && v.dong.some(chuaTra)).map((v) => ({ ma: v.ma, do: quaHanTv(v), tin: `${quaHanTv(v) ? 'Quá hạn trả' : 'Cần trả'} ${so(tong(v.dong, chuaTra))} tài sản${v.han ? ` trước ngày ${dmy(v.han)}` : ''}.` })));
   const dem = (kho) => { const v = ts().tacVu.filter((x) => x.kho === kho && x.tt === 'Đang mở'); return { tacVu: v.length, quaHan: v.filter(quaHanTv).length, raSoat: ts().suKien.filter((s) => s.tt === 'Chờ rà soát').length, yc: ycMo(kho).filter((p) => p.dong.some((_d, i) => conCap(p, i) > 0)).length, kiemTra: demTt(kho)[KT] }; };
 
+  // ---------- Định mức cấp phát và tài sản dùng thay (DEC-15) ----------
+  const duocKhaiDinhMuc = (nguoi) => ((K.nguoi(nguoi) || {}).vaiTro || []).some((v) => v === 'Hành chính' || v === 'Quản trị');
+  const dsChucDanh = () => [...new Set(ts().nhanVien.map((x) => x.chucDanh))];
+  const skuDinhMuc = () => [...new Set(ts().hoSoSku)];
+  const mucCua = (chucDanh) => ({ muc: ts().dinhMuc[chucDanh] || DINH_MUC_VP, macDinh: !ts().dinhMuc[chucDanh] });
+  const moTaMuc = (o) => Object.keys(o).map((s) => `${tenHang(s)}: ${o[s]}`).join(', ') || 'Chưa có';
+  function luuDinhMuc(chucDanh, o, nguoi) {
+    if (!duocKhaiDinhMuc(nguoi)) return loi('Chỉ Hành chính hoặc Quản trị khai được định mức.');
+    if (!dsChucDanh().includes(chucDanh)) return loi('Chọn vị trí.');
+    if (Object.values(o).some((v) => !(Number.isInteger(v) && v >= 0))) return loi('Định mức là số nguyên từ 0 trở lên.');
+    const truoc = moTaMuc(mucCua(chucDanh).muc); ts().dinhMuc[chucDanh] = o;
+    K.ghiNhatKy(nguoi, 'Đổi định mức cấp phát', chucDanh, truoc, moTaMuc(o)); K.luu(); return { ok: true };
+  }
+  function themThayThe(a, b, nguoi) {
+    if (!duocKhaiDinhMuc(nguoi)) return loi('Chỉ Hành chính hoặc Quản trị khai được tài sản dùng thay.');
+    if (!a || !b || a === b) return loi('Chọn hai loại tài sản khác nhau.');
+    if (K.sku(a).group !== K.sku(b).group) return loi('Hai loại phải cùng nhóm tài sản.');
+    if (ts().thayThe.some((x) => x.includes(a) && x.includes(b))) return loi('Cặp này đã khai rồi.');
+    ts().thayThe.push([a, b]); K.ghiNhatKy(nguoi, 'Khai tài sản dùng thay', `${tenHang(a)}, ${tenHang(b)}`, '', 'Đã khai'); K.luu(); return { ok: true };
+  }
+  function boThayThe(i, nguoi) {
+    if (!duocKhaiDinhMuc(nguoi)) return loi('Chỉ Hành chính hoặc Quản trị khai được tài sản dùng thay.');
+    const x = ts().thayThe[i]; if (!x) return loi('Không tìm thấy cặp dùng thay.');
+    ts().thayThe.splice(i, 1); K.ghiNhatKy(nguoi, 'Bỏ tài sản dùng thay', x.map(tenHang).join(', '), 'Đã khai', 'Đã bỏ'); K.luu(); return { ok: true };
+  }
+
   function viec() { if (!ts()) nangDuLieu(nx()); boSungVaiDuyet(); hetHan(); giuChoYc(); }
   // ---------- Dữ liệu mẫu và nâng dữ liệu cũ ----------
   function nangDuLieu(n) {
@@ -646,6 +672,6 @@
     laRieng, laTieuHao, cachQl, doiCachQl, hoSo, maChung, giuMo, giuCua, cuaNguoi, conGiu, vuongGiu, loCua, lo, conLo, dsTaiSan, taiSan, demTt, giaTs, duoc, khaDungTs, khoaChung, ttMa,
     kiemMaGiao, mienDuyet, kiemBanGiao, luuBanGiao, luuDieuChuyen, nguoiCho, choToi, nhanCho, xacNhan, dsVatTu, luuVatTu, giaoVatTu, nguongVatTu, docVat, baoHong, ghiKetQua, guiSua, suaMo, dsSua, nhanSauSua,
     luuMat, nhapGiaTt, dsMat, nghiaVu, ttNghiaVu, ghiTaiChinh, duocKeToan, tacVu, chuaTra, quaHanTv, ttTv, kqDong, kqTv, nvTv, thuHoiChuDong, timDongThu, ghiThuHoi, suaHan, dongTay, nhanSuKien, laySuKien, raSoat, guiLaiHrm,
-    yeuCauTra, conGiu, dinhMuc, loaiCapPhat, luuYeuCau, vuotDm, slDuyetTam, datSoDuyet, ycMo, soYc, conCap, thayDuoc, yc, mdCua, daBanGiao, theoChiec, chanMa, kiemChuyen, luuChuyen, dsDinhGia, dinhGia, oChuyen, saoChepChuyen, dsChuyen, canDinhGia, thongBaoNv, dem
+    yeuCauTra, conGiu, dinhMuc, duocKhaiDinhMuc, dsChucDanh, skuDinhMuc, mucCua, luuDinhMuc, themThayThe, boThayThe, loaiCapPhat, luuYeuCau, vuotDm, slDuyetTam, datSoDuyet, ycMo, soYc, conCap, thayDuoc, yc, mdCua, daBanGiao, theoChiec, chanMa, kiemChuyen, luuChuyen, dsDinhGia, dinhGia, oChuyen, saoChepChuyen, dsChuyen, canDinhGia, thongBaoNv, dem
   };
 })(typeof window !== 'undefined' ? window : globalThis);
