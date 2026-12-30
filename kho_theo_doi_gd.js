@@ -392,8 +392,8 @@
     const f = S[id('bc')]; const b = duLieuBc(f);
     return dauTrang('Báo cáo', `${K.chiNoiBo(nguoi()) ? 'Chỉ số liệu tài sản nội bộ.' : 'Mười hai nhóm.'} ${xemGia() ? '' : 'Bạn không có quyền xem giá nên cột giá được ẩn.'}`, nut('Xuất file', 'KhoTDGD.xuatBc()'))
       + `<div class="card">${loc([chon('bc', 'Nhóm báo cáo', 'nhom', nhomBc()), o('Kỳ', `<input type="month" value="${esc(f.ky || '')}" onchange="KhoNXGD.datVe('${id('bc')}','ky',this.value)">`), cd.vai === 'cap1' ? '' : chon('bc', 'Kho', 'kho', dsKho(), 'Tất cả'), chon('bc', 'Mục đích', 'md', Object.entries(K.MUC_DICH).filter(([k]) => !K.chiNoiBo(nguoi()) || k === 'internal'), 'Tất cả'), chon('bc', 'SKU', 'sku', K.doc().skus.map((s) => [s.sku, s.name]), 'Tất cả')])}</div>`
-      + (f.nhom === 'Hàng bán' && !K.chiNoiBo(nguoi()) ? bangDon(f) : '')
       + bieuDoBc(nhomBc().includes(f.nhom) ? f.nhom : NHOM_BC[0], b)
+      + (f.nhom === 'Hàng bán' && !K.chiNoiBo(nguoi()) ? bangDon(f) : '')
       + the(b.dau, b.dong.map((r) => `<tr>${r.map((x) => `<td>${esc(typeof x === 'number' ? so(x) : x)}</td>`).join('')}</tr>`), 'Không có số liệu theo bộ lọc này.');
   }
   function xuatBc() {
