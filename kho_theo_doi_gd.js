@@ -97,7 +97,7 @@
   function minMax() {
     const kho = cd.kho; const f = S[id('mm')];
     const ds = D.dsMinMax(kho).filter((r) => (!f.md || r.md === f.md) && (!f.xem || r.de > 0));
-    return dauTrang('Đề xuất bổ sung và Min - Max', 'Nguồn hàng sẵn có = khả dụng + đang về - nhu cầu chưa giữ. Thấp hơn Min thì đề xuất Max trừ nguồn sẵn có.')
+    return dauTrang('Đề xuất bổ sung và Min - Max', 'Nguồn hàng sẵn có = khả dụng + đang về - nhu cầu chưa giữ. Thấp hơn Min thì đề xuất Max trừ nguồn sẵn có. Gợi ý khi khai: Min = lượng xuất trung bình ngày x số ngày chờ hàng + tồn an toàn; Max = Min + lượng xuất 30 ngày.')
       + `<div class="card">${loc([chon('mm', 'Mục đích', 'md', Object.entries(K.MUC_DICH), 'Tất cả'), chon('mm', 'Hiển thị', 'xem', [['de', 'Chỉ dòng có đề xuất']], 'Mọi mặt hàng')])}</div>`
       + the(['Mặt hàng', 'Mục đích', 'Khả dụng', 'Đang về', 'Chưa giữ được', 'Min', 'Max', 'Đề xuất', ''], ds.map((r) => `<tr><td><b>${esc(ten(r.sku))}</b><div class="small muted">${r.sku}</div></td><td>${K.MUC_DICH[r.md]}</td><td>${so(r.khaDung)}</td><td>${so(r.ve)}</td><td>${so(r.cho)}</td><td>${r.min == null ? '-' : so(r.min)}</td><td>${r.max == null ? '-' : so(r.max)}</td><td>${r.de ? `<b>${so(r.de)}</b>` : r.boQua ? `<span class="small muted">${esc(r.boQua.lyDo)}</span>` : '-'}</td><td style="white-space:nowrap;">${nut('Đặt mức', `KhoTDGD.formMuc('${r.sku}','${r.md}')`, 'btn-sm')} ${r.de ? `${nut(cd.vai === 'cap1' ? 'Lập yêu cầu cấp hàng' : 'Xác nhận', `KhoTDGD.nhanDeXuat('${r.sku}','${r.md}',${r.de})`, 'btn-sm btn-primary')} ${nut('Bỏ qua', `KhoTDGD.formBoQua('${r.sku}','${r.md}')`, 'btn-sm')}` : ''}</td></tr>`));
   }
@@ -384,7 +384,7 @@
   // =================== SCR-KHO12-08: ĐỐI SOÁT TỰ ĐỘNG ===================
   function doiSoat() {
     const l = D.td().doiSoat; const moi = l[0];
-    return dauTrang('Đối soát tự động', 'Chạy mỗi ngày, chỉ đọc và báo, không tự sửa số. Chênh lệch không chặn nhập xuất.')
+    return dauTrang('Đối soát tự động', 'Chạy mỗi ngày một lần, Thủ kho cấp 0 phụ trách. Chỉ đọc và báo, không tự sửa số. Chênh lệch không chặn nhập xuất.')
       + `<div class="card">${loc([o('Kho', `<select id="dsKho">${luaChon(dsKho(), '', 'Tất cả kho')}</select>`), o('SKU', `<select id="dsSku">${luaChon(K.doc().skus.map((x) => [x.sku, x.name]), '', 'Tất cả SKU')}</select>`), o('&nbsp;', nut('Chạy ngay', 'KhoTDGD.chayDs()', 'btn-primary'))])}</div>`
       + (moi ? `<p class="small muted">Lần gần nhất: ${ngayGio(moi.luc)}, ${esc(moi.nguoi)}, ${moi.kho ? esc(K.tenKho(moi.kho)) : 'tất cả kho'}${moi.sku ? `, SKU ${esc(moi.sku)}` : ''}.</p>` + the(['Cặp số liệu', 'Số dòng kiểm tra', 'Kết quả', 'Chênh lệch và cách xử lý'], moi.cap.map((c) => `<tr><td><b>${c.ten}</b></td><td>${so(c.soDong)}</td><td><span class="kg-tt ${c.lech.length ? 'do' : 'luc'}">${c.lech.length ? `Lệch ${so(c.lech.length)}` : 'Khớp'}</span></td><td>${c.lech.map((x) => `<div>${esc(x.moTa)} ${x.nguyenNhan ? `<span class="small muted">Nguyên nhân: ${esc(x.nguyenNhan)}</span>` : ''} ${nut('Ghi nguyên nhân', `KhoTDGD.formNn('${x.khoa}')`, 'btn-sm')}</div>`).join('') || '-'}</td></tr>`)) : '<div class="card"><div class="kg-trong">Chưa chạy lần nào.</div></div>')
       + (l.length > 1 ? the(['Lần chạy trước', 'Người chạy', 'Số dòng lệch'], l.slice(1).map((x) => `<tr><td>${ngayGio(x.luc)}</td><td>${esc(x.nguoi)}</td><td>${so(x.cap.reduce((s, c) => s + c.lech.length, 0))}</td></tr>`)) : '');

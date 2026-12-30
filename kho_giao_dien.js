@@ -66,9 +66,48 @@
       d.addEventListener('mousedown', (e) => { if (e.target === d && !d.dataset.giu) dong(i + 1); });
       document.body.appendChild(d);
     });
+    setTimeout(ganNutTb, 0);
     // Trang khác đổi dữ liệu thì màn này cập nhật theo, trừ khi đang mở cửa sổ
     global.addEventListener('storage', (e) => { if (e.key === K.KEY && !el('kgNen1').classList.contains('mo')) global.location.reload(); });
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { const t = [2, 1].find((x) => el('kgNen' + x).classList.contains('mo')); if (t && !el('kgNen' + t).dataset.giu) dong(t); } });
+  }
+  // ---------- Thông báo trên đầu trang ----------
+  const khoaTb = () => `ERP_KHO_TB_${nguoi()}`;
+  const daXem = () => { try { return global.localStorage.getItem(khoaTb()) || ''; } catch (_e) { return ''; } };
+  function dsThongBao() {
+    const toi = nguoi(); const n = K.nguoi(toi); if (!n) return { cho: [], kq: [] };
+    const ds = K.doc().phieu; const moc = Date.now() - 14 * 864e5;
+    const cho = ds.filter((p) => p.trangThai === 'Chờ duyệt' && K.duocDuyet(p, toi).ok);
+    const kq = ds.filter((p) => p.nguoiLap === toi).map((p) => ({ p, h: (p.lichSu || []).filter((h) => h.nguoi !== n.ten && /duyệt|Từ chối|Ghi sổ không đạt/i.test(h.hanhDong) && !/Gửi/.test(h.hanhDong) && Date.parse(h.luc) > moc).pop() }))
+      .filter((x) => x.h).sort((a, b) => String(b.h.luc).localeCompare(String(a.h.luc))).slice(0, 20);
+    return { cho, kq };
+  }
+  function capNhatTb() {
+    const b = el('kgTb'); if (!b) return;
+    const t = dsThongBao(); const moc = daXem(); const n = t.cho.length + t.kq.filter((x) => x.h.luc > moc).length;
+    b.textContent = n ? `Thông báo (${n})` : 'Thông báo';
+  }
+  function moThongBao() {
+    const t = dsThongBao(); const moc = daXem();
+    const dong = (ma, tieuDe, phu, moi) => `<li><button type="button" class="kg-lk kg-ma" onclick="KhoGD.dong(1);KhoGD.moPhieu('${esc(ma)}')">${esc(ma)}</button> ${moi ? '<span class="kg-tt xanh">Mới</span> ' : ''}<b>${esc(tieuDe)}</b><div class="phu">${esc(phu)}</div></li>`;
+    mo({
+      co: 'hep', ben: true, tieuDe: 'Thông báo',
+      than: `<h4 class="kg-muc">Chờ bạn duyệt</h4>${t.cho.length ? `<ul class="kg-dong">${t.cho.map((p) => dong(p.ma, p.noiDung || 'Phiếu chờ duyệt', `Người lập: ${K.ten(p.nguoiLap)}`)).join('')}</ul>` : '<div class="kg-goi">Không có phiếu nào chờ bạn duyệt.</div>'}
+        <h4 class="kg-muc" style="margin-top:14px;">Kết quả phiếu bạn lập (14 ngày gần đây)</h4>${t.kq.length ? `<ul class="kg-dong">${t.kq.map((x) => dong(x.p.ma, x.h.hanhDong, `${x.h.nguoi}, ${K.ngayGio(x.h.luc)}${x.h.yKien ? `. ${x.h.yKien}` : ''}`, x.h.luc > moc)).join('')}</ul>` : '<div class="kg-goi">Chưa có kết quả mới.</div>'}`,
+      chan: '<button type="button" class="btn" onclick="KhoGD.dong(1)">Đóng</button>'
+    });
+    try { global.localStorage.setItem(khoaTb(), new Date().toISOString()); } catch (_e) { /* trình duyệt chặn */ }
+    capNhatTb();
+  }
+  function ganNutTb() {
+    const cho = document.querySelector('.topbar-controls') || document.querySelector('header.topbar'); if (!cho) return;
+    if (!el('kgTb')) {
+      const b = document.createElement('button'); b.type = 'button'; b.id = 'kgTb'; b.className = 'btn btn-sm'; b.style.marginLeft = 'auto'; b.onclick = moThongBao; cho.appendChild(b);
+      // Đổi vai hoặc xử lý phiếu xong thì đếm lại
+      document.addEventListener('click', () => setTimeout(capNhatTb, 60));
+      document.addEventListener('change', () => setTimeout(capNhatTb, 60));
+    }
+    capNhatTb();
   }
   function mo(o) {
     // Mọi cửa sổ mở theo một phiếu đều che số tiền với người duyệt chưa có quyền xem giá
@@ -173,7 +212,7 @@
       ${(trang = chiaTrang(ds.map((p) => {
         const d = cho ? K.duocDuyet(p, nguoi()) : null;
         return `<tr>${nhieu ? `<td>${K.duocDuyetNhieu(p, nguoi()) ? `<input type="checkbox" class="kgChonDuyet" aria-label="Chọn ${p.ma}" value="${p.ma}">` : ''}</td>` : ''}<td>${lkPhieu(p.ma)}<div class="small muted">${K.ngayGio(p.ngayLap)}</div></td><td>${esc(K.tenLoai(p.loai))}${p.goc ? `<div class="small muted">Gốc: ${esc(p.goc)}</div>` : ''}</td><td>${esc(K.tenKho(p.kho))}<div>${mucDich(p.mucDich)}</div></td><td>${esc(K.ten(p.nguoiLap))}</td><td style="min-width:190px;">${esc(p.noiDung)}</td><td class="num" style="white-space:nowrap;">${K.thayTong(nguoi(), p) ? K.tien(p.giaTri) : '(ẩn)'}</td>
-        <td>${cho ? thoiGianCho(p) : K.ngayGio(p.ngayGhiSo)}</td><td>${ttPhieu(p)}${p.loiGhiSo.length ? '<div class="small" style="color:#BE123C;">Chưa ghi sổ được</div>' : ''}</td>${cho ? `<td>${K.buocDuyet(p) === 2 ? 'Duyệt cuối' : p.chinhSach.soCap === 2 ? 'Duyệt lần một' : 'Một cấp'}<div class="small muted">${esc(K.ten(K.nguoiDuyetHienTai(p)))}</div></td>` : ''}
+        <td>${cho ? thoiGianCho(p) : K.ngayGio(p.ngayGhiSo)}</td><td>${ttPhieu(p)}${p.loiGhiSo.length ? '<div class="small" style="color:#BE123C;">Chưa ghi sổ được</div>' : ''}</td>${cho ? `<td>${esc(K.tenCapDuyet(p))}<div class="small muted">${esc(K.ten(K.nguoiDuyetHienTai(p)))}</div></td>` : ''}
         <td><button type="button" class="btn btn-sm ${d && d.ok ? 'btn-primary' : ''}" onclick="KhoGD.moPhieu('${p.ma}')">${d && d.ok ? 'Xem và duyệt' : 'Xem'}</button></td></tr>`;
       }))).than}</tbody></table></div>${trang.thanh}`;
   }
@@ -204,7 +243,7 @@
     if (global.KhoGD.moThay && global.KhoGD.moThay(ma)) return; // yêu cầu cấp, trả, đợt giao và ngoại lệ có cửa sổ riêng
     const p = K.phieu(ma); if (!p) { toast('Phiếu này không có trong dữ liệu mẫu.', 'info'); return; }
     const toi = nguoi(); const n = K.nguoi(toi); const b = K.buocDuyet(p); const d = b ? K.duocDuyet(p, toi) : null; const cs = p.chinhSach;
-    const laDuyet = n.vaiTro.some((v) => v.startsWith('Người duyệt'));
+    const laDuyet = K.laNguoiDuyet(n);
     const lg = p.goc && K.phieu(p.goc) ? K.phieu(p.goc).loai : p.loai;
     const quyen = (t) => K.kiemQuyen(toi, { thaoTac: t, nghiepVu: K.NV_CUA_LOAI[lg], kho: p.kho, mucDich: p.mucDich }).ok;
     const xemGia = K.xemGiaVon(toi, p);
@@ -214,7 +253,7 @@
     const mdPhieu = p.loai === 'nhapQuyen' || p.dong.every((x) => K.laPhanMem(x.sku)) ? '<span class="kg-tt tim">Quyền lợi số</span>' : [...new Set(p.dong.map((x) => x.mucDich || p.mucDich))].map(mucDich).join(' ');
     const nhieuMd = new Set(p.dong.map((x) => x.mucDich || p.mucDich)).size > 1; const coChu = p.dong.some((x) => K.chuCua(x) !== K.CONG_TY); const coCl = p.dong.some((x) => x.cachLy);
     if (b && laDuyet) {
-      if (d.ok) nut.push(`<button type="button" class="btn btn-danger" onclick="KhoGD.tuChoi('${ma}')">Từ chối</button>`, `<button type="button" class="btn btn-primary" onclick="KhoGD.duyet('${ma}')">${b === 1 && cs.soCap === 2 ? 'Duyệt lần một' : b === 2 ? 'Duyệt cuối' : 'Duyệt'}${!K.laYeuCau(p) && !(b === 1 && cs.soCap === 2) && !K.rieng(p).sauDuyet ? ' và ghi sổ' : ''}</button>`);
+      if (d.ok) nut.push(`<button type="button" class="btn btn-danger" onclick="KhoGD.tuChoi('${ma}')">Từ chối</button>`, `<button type="button" class="btn btn-primary" onclick="KhoGD.duyet('${ma}')">${cs.chuoi ? 'Duyệt' : b === 1 && cs.soCap === 2 ? 'Duyệt lần một' : b === 2 ? 'Duyệt cuối' : 'Duyệt'}${!K.laYeuCau(p) && !(b === 1 && cs.soCap === 2) && !K.rieng(p).sauDuyet ? ' và ghi sổ' : ''}</button>`);
       else ghiChu = d.loi;
     }
     if (['Bản nháp', 'Nháp'].includes(p.trangThai) && p.nguoiLap === toi && !rieng.thayGui) nut.push(`<button type="button" class="btn btn-primary" onclick="KhoGD.gui('${ma}')">Gửi duyệt</button>`);
@@ -234,7 +273,7 @@
         ${p.loiGhiSo.length ? `<div class="kg-loi"><b>Đã duyệt nhưng chưa ghi sổ được.</b><ul>${p.loiGhiSo.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>Xử lý xong thì bấm Ghi sổ lại, không cần duyệt lại.</div>` : ''}
         ${p.trangThai === 'Từ chối' ? `<div class="kg-loi"><b>Lý do từ chối:</b> ${esc(p.lyDoTuChoi || p.lyDo || '-')}</div>` : ''}
         ${b && laDuyet && !d.ok ? `<div class="kg-bao">${esc(d.loi)}</div>` : ''}
-        ${b ? `<div class="kg-tin">${cs.soCap === 2 ? `Phiếu cần duyệt 2 lần. ${esc((K.thayTong(toi, p) ? cs.lyDoCap.join('. ') : K.cheTien(cs.lyDoCap.join('. '), [K.tien(cs.nguong)])))}. Lần một: ${esc(K.ten(cs.nguoi1))}. Duyệt cuối: ${esc(K.ten(cs.nguoiCuoi))}.` : `Phiếu cần duyệt 1 lần, do ${esc(K.ten(cs.nguoi1))} duyệt.`} Nội dung phiếu bị khóa khi đang chờ duyệt.</div>` : ''}
+        ${b && cs.chuoi ? `<div class="kg-tin">Duyệt lần lượt: ${cs.chuoi.map((s, i) => { const x = p.duyet[i]; return `${esc(s.vai)} (${esc(K.ten(x ? x.nguoi : s.nguoi))}${s.uyQuyen ? ', được ủy quyền' : ''})${x ? ' đã duyệt' : i === b - 1 ? ' đang chờ' : ''}`; }).join(', ')}.${cs.lyDoCap.length ? ` Cần Ban Giám đốc: ${esc(K.thayTong(toi, p) ? cs.lyDoCap.join('. ') : K.cheTien(cs.lyDoCap.join('. '), [K.tien(cs.nguong)]))}.` : ''} Người duyệt thao tác trên HRM, ở đây là giả lập.</div>` : b ? `<div class="kg-tin">${cs.soCap === 2 ? `Phiếu cần duyệt 2 lần. ${esc((K.thayTong(toi, p) ? cs.lyDoCap.join('. ') : K.cheTien(cs.lyDoCap.join('. '), [K.tien(cs.nguong)])))}. Lần một: ${esc(K.ten(cs.nguoi1))}. Duyệt cuối: ${esc(K.ten(cs.nguoiCuoi))}.` : `Phiếu cần duyệt 1 lần, do ${esc(K.ten(cs.nguoi1))} duyệt.`} Nội dung phiếu bị khóa khi đang chờ duyệt.</div>` : ''}
         ${p.luuY ? `<div class="kg-bao">${esc(p.luuY)}</div>` : ''}
         <div class="kg-kv">
           <div><span>Người lập</span>${esc(p.tuSinh ? 'Hệ thống Kho' : K.ten(p.nguoiLap))}, ${K.ngayGio(p.ngayLap)}</div><div><span>Kho</span>${esc(K.tenKho(p.kho))}</div>
@@ -262,7 +301,8 @@
     const r = K.duyetPhieu(ma, nguoi());
     if (!r.ok) { baoLoi(r.loi); return; }
     lamMoi(); moPhieu(ma);
-    if (r.cho) toast(`Đã duyệt lần một ${ma}. Chờ ${K.ten(r.phieu.chinhSach.nguoiCuoi)} duyệt cuối.`);
+    if (r.cho && r.phieu.chinhSach.chuoi) toast(`Đã duyệt ${ma}. Chờ ${r.cho} duyệt tiếp.`);
+    else if (r.cho) toast(`Đã duyệt lần một ${ma}. Chờ ${K.ten(r.phieu.chinhSach.nguoiCuoi)} duyệt cuối.`);
     else if (r.ghiSo && !r.ghiSo.ok) toast(`Đã duyệt ${ma} nhưng chưa ghi sổ được.`, 'error');
     else if (r.phieu.choNhan) toast(r.phieu.choGiao ? `Đã duyệt ${ma}. Chờ Thủ kho giao vật tư.` : `Đã duyệt ${ma}. Chờ người nhận xác nhận.`);
     else toast(r.ghiSo ? `Đã duyệt và ghi sổ ${ma}.` : `Đã duyệt ${ma}.`);
@@ -273,6 +313,7 @@
   const moLai = (ma) => xongViec(K.moLai(ma, nguoi()), `${ma} đã về bản nháp.`, ma);
   function ghiLai(ma) { const r = K.ghiSo(ma, nguoi()); lamMoi(); moPhieu(ma); toast(r.ok ? `Đã ghi sổ ${ma}.` : 'Vẫn chưa ghi sổ được. Xem lý do ở đầu phiếu.', r.ok ? 'success' : 'error'); }
 
+  const cachSua = () => `<div class="kg-cuon"><table class="kg-bang"><thead><tr><th>Tình huống</th><th>Cách sửa</th></tr></thead><tbody>${K.CACH_SUA.map((x) => `<tr><td>${esc(x[0])}</td><td>${esc(x[1])}</td></tr>`).join('')}</tbody></table></div>`;
   function formDao(ma) {
     const p = K.phieu(ma); const dk = K.dieuKienDao(p);
     mo({
@@ -542,12 +583,12 @@
   let fs = null;
   function formSku(ma, them) {
     const cu = ma ? K.sku(ma) : null; const t = them || {};
-    fs = { moi: !cu, nhanh: !!t.nhanh, xong: t.xong, d: cu ? K.saoChep(cu) : { sku: K.maSkuMoi(), name: '', group: '', uom: '', banChat: 'Vật lý', method: '', model: '', ncc: '', crm: [], needSerial: false, warranty: 0 } };
+    fs = { moi: !cu, nhanh: !!t.nhanh, xong: t.xong, d: cu ? K.saoChep(cu) : { sku: K.maSkuMoi(), name: '', group: '', uom: '', banChat: 'Vật lý', method: '', model: '', ncc: '', crm: [], needSerial: false, warranty: 12 } };
     veSku();
   }
   function docSku() {
     const d = fs.d;
-    if (el('kgSkuTen')) Object.assign(d, { sku: gt('kgSkuMa'), name: gt('kgSkuTen'), group: gt('kgSkuNhom'), uom: gt('kgSkuDvt'), banChat: gt('kgSkuBc'), method: gt('kgSkuTd'), model: gt('kgSkuModel').trim(), ncc: gt('kgSkuNcc'), needSerial: !!(el('kgSkuSerial') || {}).checked, warranty: Number(gt('kgSkuBh') || 0) });
+    if (el('kgSkuTen')) Object.assign(d, { sku: gt('kgSkuMa').trim() || (fs.moi ? K.maSkuMoi() : d.sku), name: gt('kgSkuTen'), group: gt('kgSkuNhom'), uom: gt('kgSkuDvt'), banChat: gt('kgSkuBc'), method: gt('kgSkuTd'), model: gt('kgSkuModel').trim(), ncc: gt('kgSkuNcc'), needSerial: !!(el('kgSkuSerial') || {}).checked, warranty: Number(gt('kgSkuBh') || 0) });
     if (el('kgCrm')) d.crm = Array.from(el('kgCrm').querySelectorAll('input:checked')).map((x) => x.value);
     return d;
   }
@@ -561,12 +602,12 @@
     mo({
       co: 'rong', giu: true, tieuDe: fs.moi ? (fs.nhanh ? 'Tạo nhanh SKU' : 'Tạo SKU') : `Sửa SKU ${d.sku}`, phu: fs.nhanh ? 'SKU ở trạng thái Chưa hiệu lực đến khi phiếu nhập được ghi sổ.' : 'Một SKU dùng chung cho hàng bán, quà tặng và tài sản nội bộ. Mục đích chọn khi nhập kho.',
       than: `${khoa ? '<div class="kg-bao">SKU đã có giao dịch nên bản chất, cách theo dõi và đơn vị tính bị khóa.</div>' : ''}
-      <div class="kg-luoi">${o('Mã SKU', `<input id="kgSkuMa" value="${esc(d.sku)}" ${fs.moi ? '' : 'disabled'}>`, true)}
+      <div class="kg-luoi">${o('Mã SKU', `<input id="kgSkuMa" value="${esc(d.sku)}" ${fs.moi ? 'placeholder="Để trống thì hệ thống tự sinh"' : 'disabled'}>`, true)}
         <div class="kg-o"><label>Tên hàng<span class="batbuoc">*</span></label><input id="kgSkuTen" value="${esc(d.name)}" oninput="KhoGD.goiY()"></div><div class="ca" id="kgGoiY"></div>
         ${o('Nhóm hàng', `<select id="kgSkuNhom">${luaChon(dang('nhomHang', d.group), d.group, 'Chọn nhóm hàng')}</select>`, true)}${o('Đơn vị tính', `<select id="kgSkuDvt" ${khoa}>${luaChon(dang('donViTinh', d.uom), d.uom, 'Chọn đơn vị tính')}</select>`, true)}
         ${o('Bản chất', `<select id="kgSkuBc" ${khoa} onchange="KhoGD.doiSku()">${luaChon(K.BAN_CHAT, d.banChat)}</select>`, true)}${o('Cách theo dõi', `<select id="kgSkuTd" ${khoa} onchange="KhoGD.doiSku()">${luaChon(hop, d.method, hop.length > 1 ? 'Chọn cách theo dõi' : null)}</select>`, true)}
         ${o('Model', `<input id="kgSkuModel" value="${esc(d.model)}">`)}${o('Nhà cung cấp', `<select id="kgSkuNcc">${luaChon(dang('nhaCungCap', d.ncc), d.ncc, 'Không chọn')}</select>`)}
-        ${o('Bảo hành (tháng)', `<input id="kgSkuBh" type="number" min="0" step="1" value="${Number(d.warranty || 0)}"><div class="kg-goi">Dùng khi phiếu nhập không ghi hạn bảo hành.</div>`)}
+        ${o('Bảo hành (tháng)', `<input id="kgSkuBh" type="number" min="0" step="1" value="${Number(d.warranty || 0)}"><div class="kg-goi">Dùng khi phiếu nhập không ghi hạn bảo hành. Mặc định 12 tháng.</div>`)}
         ${d.method === 'Theo từng chiếc' ? `<div class="kg-o"><label>Serial</label><label class="kg-chon"><input type="checkbox" id="kgSkuSerial" ${d.needSerial ? 'checked' : ''}><span>Bắt buộc nhập Serial khi nhập kho</span></label></div>` : ''}
         ${fs.nhanh ? '' : `<div class="kg-o ca"><label>Sản phẩm CRM bán bằng SKU này</label><div id="kgCrm" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));">${st.spCrm.map((c) => { const k = st.skus.find((s) => s.sku !== d.sku && (s.crm || []).includes(c.ma)); return `<label class="kg-chon"><input type="checkbox" value="${esc(c.ma)}" ${d.crm.includes(c.ma) ? 'checked' : ''} ${k ? 'disabled' : ''}><span>${esc(c.ten)}${k ? ` <span class="kg-goi">đang liên kết với ${esc(k.sku)}</span>` : ''}</span></label>`; }).join('')}</div><div class="kg-goi">Hàng chỉ dùng làm quà hoặc tài sản thì không cần liên kết.</div></div>`}
       </div>

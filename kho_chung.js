@@ -102,6 +102,9 @@
     'Nhân viên': { thaoTac: ['xem', 'lap'], nghiepVu: ['taiSan', 'suCo'], mucDich: ['internal'], chiCuaMinh: true },
     'Người duyệt': { thaoTac: ['xem', 'duyet'], nghiepVu: NV_KHO.slice(), mucDich: ['sale', 'gift', 'internal'] },
     'Người duyệt cuối': { thaoTac: ['xem', 'duyet'], nghiepVu: NV_KHO.slice(), mucDich: ['sale', 'gift', 'internal'] },
+    'Quản lý trực tiếp': { thaoTac: ['xem', 'duyet'], nghiepVu: ['taiSan'], mucDich: ['internal'] },
+    'HR': { thaoTac: ['xem', 'duyet'], nghiepVu: ['taiSan'], mucDich: ['internal'] },
+    'Ban Giám đốc': { thaoTac: ['xem', 'duyet'], nghiepVu: ['taiSan'], mucDich: ['internal'] },
     'Kế toán': { thaoTac: ['xem'], nghiepVu: NV_KHO.slice(), mucDich: ['sale', 'gift', 'internal'] },
     'Quản trị': { thaoTac: ['xem', 'cauHinh'], nghiepVu: ['danhMuc', 'cauHinh'], mucDich: [] }
   };
@@ -453,6 +456,7 @@
 
   // Chốt cách duyệt tại lúc gửi. Đổi cấu hình sau đó không ảnh hưởng phiếu đang chờ.
   function lapChinhSach(st, p) {
+    if (rieng(p).lapChinhSach) return rieng(p).lapChinhSach(st, p); // yêu cầu cấp phát duyệt theo chuỗi riêng
     const c = cauHinhCho(st, p.goc ? loaiGocCua(st, p) : p.loai, p.kho) || { nguong: NGUONG_GOC, nguoiDuyet1: 'NV-0005', nguoiDuyetCuoi: 'NV-0003', han: 2 };
     const nguoi1 = chonNguoiDuyet(st, c.nguoiDuyet1, p, 'Người duyệt');
     const nguoiCuoi = chonNguoiDuyet(st, c.nguoiDuyetCuoi, p, 'Người duyệt cuối');
@@ -536,7 +540,7 @@
     }
     if (loi.length) return { ok: false, loi };
     p.chinhSach = lapChinhSach(doc(), p);
-    if (!p.chinhSach.nguoi1 || (p.chinhSach.soCap === 2 && !p.chinhSach.nguoiCuoi)) return { ok: false, loi: ['Kho này chưa có đủ người duyệt khác người lập. Nhờ Quản trị gán người duyệt.'] };
+    if (!p.chinhSach.nguoi1 || (p.chinhSach.soCap === 2 && !p.chinhSach.nguoiCuoi) || (p.chinhSach.chuoi || []).some((s) => !s.nguoi)) return { ok: false, loi: ['Kho này chưa có đủ người duyệt khác người lập. Nhờ Quản trị gán người duyệt.'] };
     if (giuLai) { doiGiuCho(p, 1); delete p.nhaKhiTuChoi; }
     p.guiLuc = bayGio(); p.duyet = []; p.loiGhiSo = [];
     p.trangThai = 'Chờ duyệt';
@@ -554,12 +558,20 @@
   }
   function nguoiDuyetHienTai(p) {
     const b = buocDuyet(p); if (!b || !p.chinhSach) return '';
+    if (p.chinhSach.chuoi) return (p.chinhSach.chuoi[b - 1] || {}).nguoi || '';
     return b === 1 ? p.chinhSach.nguoi1 : p.chinhSach.nguoiCuoi;
+  }
+  const laNguoiDuyet = (n) => !!n && n.vaiTro.some((v) => BO_QUYEN[v] && BO_QUYEN[v].thaoTac.includes('duyet'));
+  // Tên cấp đang chờ, dùng cho danh sách và nút
+  function tenCapDuyet(p) {
+    const b = buocDuyet(p); const cs = p.chinhSach;
+    if (cs && cs.chuoi) return (cs.chuoi[b - 1] || {}).vai || '';
+    return b === 2 ? 'Duyệt cuối' : cs && cs.soCap === 2 ? 'Lần một' : 'Một lần';
   }
   // Người duyệt chưa được gán quyền xem giá thì không thấy số tiền của phiếu người khác
   function anGiaVoi(maNguoi, p) {
     const n = nguoi(maNguoi);
-    return !!n && !n.giaVon && n.vaiTro.some((v) => v.startsWith('Người duyệt')) && !(p && p.nguoiLap === maNguoi && !p.tuSinh);
+    return !!n && !n.giaVon && laNguoiDuyet(n) && !(p && p.nguoiLap === maNguoi && !p.tuSinh);
   }
   // Giá vốn chỉ tới người có quyền (BR-KHO12-031). Người lập chỉ thấy giá mình nhập trên phiếu nhập.
   function xemGiaVon(maNguoi, p) {
@@ -579,8 +591,18 @@
     const b = buocDuyet(p);
     if (!b) return { ok: false, loi: 'Phiếu không còn chờ duyệt.' };
     if (maNguoi === p.nguoiLap) return { ok: false, loi: 'Bạn là người lập phiếu này nên không được duyệt.' };
-    if (b === 2 && p.duyet.some((d) => d.nguoi === maNguoi)) return { ok: false, loi: 'Bạn đã duyệt lần một nên không được duyệt cuối phiếu này.' };
     const n = nguoi(maNguoi);
+    if (p.chinhSach && p.chinhSach.chuoi) {
+      const s = p.chinhSach.chuoi[b - 1];
+      if (p.duyet.some((d) => d.nguoi === maNguoi)) return { ok: false, loi: 'Bạn đã duyệt một cấp của yêu cầu này.' };
+      // Quản lý trực tiếp phải đúng người; HR và Ban Giám đốc thì ai giữ vai cũng duyệt được
+      const dung = !!n && (maNguoi === s.nguoi || (s.vai !== 'Quản lý trực tiếp' && n.vaiTro.includes(s.vai)));
+      if (!dung) return { ok: false, loi: `Yêu cầu đang chờ ${s.vai} duyệt, do ${ten(s.nguoi)} xử lý.` };
+      if (s.uyQuyen) return { ok: true };
+      const qc = kiemQuyen(maNguoi, { thaoTac: 'duyet', nghiepVu: NV_CUA_LOAI[p.loai], kho: p.kho });
+      return qc.ok ? { ok: true } : { ok: false, loi: qc.loi[0] };
+    }
+    if (b === 2 && p.duyet.some((d) => d.nguoi === maNguoi)) return { ok: false, loi: 'Bạn đã duyệt lần một nên không được duyệt cuối phiếu này.' };
     const vai = b === 1 ? 'Người duyệt' : 'Người duyệt cuối';
     if (!n || !n.vaiTro.includes(vai)) return { ok: false, loi: `Phiếu đang chờ ${chuan(vai) === 'người duyệt' ? 'duyệt lần một' : 'duyệt cuối'}, do ${ten(nguoiDuyetHienTai(p))} xử lý.` };
     const lg = p.goc ? loaiGocCua(doc(), p) : p.loai;
@@ -597,15 +619,16 @@
     if (!q.ok) return { ok: false, loi: [q.loi] };
     const b = buocDuyet(p); const truoc = p.trangThai; const yc = laYeuCau(p); const R = rieng(p);
     if (R.truocDuyet) { const l = R.truocDuyet(p, b, maNguoi); if (l.length) return { ok: false, loi: l }; }
+    const chuoi = p.chinhSach.chuoi;
     p.duyet.push({ cap: b, nguoi: maNguoi, luc: bayGio(), yKien: yKien || '' });
-    if (b === 1 && p.chinhSach.soCap === 2) {
+    if (b < p.chinhSach.soCap) {
       p.trangThai = yc ? truoc : 'Đã xác nhận';
-      ghiSu(p, maNguoi, 'Duyệt lần một', truoc, p.trangThai, yKien);
+      ghiSu(p, maNguoi, chuoi ? `${chuoi[b - 1].vai} duyệt` : 'Duyệt lần một', truoc, p.trangThai, yKien);
       luu();
-      return { ok: true, phieu: p, cho: 'cuoi' };
+      return { ok: true, phieu: p, cho: chuoi ? chuoi[b].vai : 'cuoi' };
     }
     p.trangThai = R.sauDuyet ? R.sauDuyet(p, maNguoi) : yc ? 'Đã duyệt' : 'Đã phê duyệt';
-    ghiSu(p, maNguoi, b === 2 ? 'Duyệt cuối' : 'Duyệt', truoc, p.trangThai, yKien);
+    ghiSu(p, maNguoi, chuoi ? `${chuoi[b - 1].vai} duyệt` : b === 2 ? 'Duyệt cuối' : 'Duyệt', truoc, p.trangThai, yKien);
     if (yc || p.choNhan) { luu(); phat('duyet', p); return { ok: true, phieu: p }; }
     const g = ghiSo(ma);
     return { ok: true, phieu: p, ghiSo: g };
@@ -627,14 +650,19 @@
   }
 
   // Người duyệt mất quyền hoặc vắng lâu: Quản trị chọn người khác, có lịch sử
-  const nguoiDuyetThay = (p) => doc().nguoiDung.filter((u) => u.ma !== nguoiDuyetHienTai(p) && duocDuyet(p, u.ma).ok);
+  const nguoiDuyetThay = (p) => {
+    const s = p.chinhSach && p.chinhSach.chuoi && p.chinhSach.chuoi[buocDuyet(p) - 1];
+    return doc().nguoiDung.filter((u) => u.ma !== nguoiDuyetHienTai(p) && (s ? u.trangThai === 'Đang dùng' && u.ma !== p.nguoiLap && u.vaiTro.includes(s.vai) && u.kho.includes(p.kho) && !p.duyet.some((d) => d.nguoi === u.ma) : duocDuyet(p, u.ma).ok));
+  };
   function doiNguoiDuyet(ma, moi, lyDo, nguoiSua) {
     const p = phieu(ma); const b = p ? buocDuyet(p) : 0;
     if (!b || !p.chinhSach) return { ok: false, loi: ['Phiếu không còn chờ duyệt.'] };
     if (!((nguoi(nguoiSua) || {}).vaiTro || []).includes('Quản trị')) return { ok: false, loi: ['Chỉ Quản trị đổi được người duyệt.'] };
     if (!String(lyDo || '').trim()) return { ok: false, loi: ['Nhập lý do đổi người duyệt.'] };
     if (!nguoiDuyetThay(p).some((u) => u.ma === moi)) return { ok: false, loi: ['Chọn người đủ quyền duyệt phiếu này.'] };
-    const k = b === 1 ? 'nguoi1' : 'nguoiCuoi'; const cu = p.chinhSach[k]; p.chinhSach[k] = moi;
+    const s = p.chinhSach.chuoi && p.chinhSach.chuoi[b - 1];
+    const k = b === 1 ? 'nguoi1' : 'nguoiCuoi'; const cu = s ? s.nguoi : p.chinhSach[k];
+    if (s) { s.nguoi = moi; delete s.uyQuyen; if (b === 1) p.chinhSach.nguoi1 = moi; if (b === p.chinhSach.soCap) p.chinhSach.nguoiCuoi = moi; } else p.chinhSach[k] = moi;
     ghiSu(p, nguoiSua, 'Đổi người duyệt', p.trangThai, p.trangThai, `${ten(cu)} sang ${ten(moi)}. ${lyDo.trim()}`);
     ghiNhatKy(nguoiSua, 'Đổi người duyệt', ma, ten(cu), ten(moi));
     luu(); return { ok: true, phieu: p };
@@ -843,6 +871,16 @@
     luu();
     return { ok: true, phieu: p };
   }
+  const CACH_SUA = [
+    ['Sai cả phiếu, hàng chưa đi tiếp', 'Đảo toàn bộ, rồi lập phiếu đúng'],
+    ['Sai một phần', 'Lập chứng từ điều chỉnh cho phần chênh lệch. Phiếu chuyển đổi thì lập phiếu ngược chiều'],
+    ['Hàng đã bán, tặng, chuyển hoặc bàn giao tiếp', 'Xử lý chứng từ sau trước, rồi mới đảo'],
+    ['Khách trả hàng đã mua', 'Lập phiếu sự cố, không đảo phiếu xuất'],
+    ['Sai số khi giao nhận giữa hai kho', 'Xử lý ngoại lệ nhận hàng'],
+    ['Tồn lệch, không rõ phiếu nào sai', 'Kiểm kê'],
+    ['Quyền lợi số đã cấp sai', 'Thu hồi quyền'],
+    ['Đơn giá nhập sai, hàng đã xuất một phần', 'Chuyển Kế toán điều chỉnh giá trị, số lượng không đổi']
+  ];
   function lienKet(p) {
     const ra = [];
     if (p.goc) ra.push({ quanHe: 'Phiếu gốc', ma: p.goc, co: !!phieu(p.goc) });
@@ -1154,7 +1192,7 @@
 
   global.KhoChung = {
     anGiaVoi, cheTien, xemTongDuoc, soTienGiu, xemGiaVon, thayTong,
-    nguoiDuyetThay, doiNguoiDuyet, duocDuyetNhieu, duyetNhieu,
+    nguoiDuyetThay, laNguoiDuyet, tenCapDuyet, doiNguoiDuyet, duocDuyetNhieu, duyetNhieu, CACH_SUA,
     KEY, KHO0, KHO_MB, MUC_DICH, NGUONG_GOC, TT_PHIEU, TT_YEU_CAU, LY_DO_IN_LAI, BAN_CHAT, THEO_DOI, CACH_DUYET, LOAI_PHIEU, THAO_TAC, NGHIEP_VU, NV_CUA_LOAI, BO_QUYEN, TEN_DM,
     doc, luu, datLai, so, tien, ngayGio, chuan, boDau,
     nguoi, ten, kho, tenKho, sku, phieu, tenLoai, laYeuCau, ghiNhatKy, chiNoiBo, laNoiBo,

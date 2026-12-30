@@ -585,9 +585,10 @@
   const gonLoi = (l) => l.map((x) => (x.dong ? `Dòng ${x.dong}, ${chuan(x.cot)}: ${x.noiDung}` : x.noiDung));
   // ---------- Chính sách do Quản trị cấu hình ----------
   const QUA_KEM = ['Quyết định theo từng phiếu', 'Bắt buộc thu lại quà', 'Khách được giữ quà'];
+  const LOAI_TRU_BH = 'rơi vỡ, vào nước, tự tháo sửa, mất tem hoặc Serial';
   function chinhSach() {
     const c = nx().cauHinh;
-    return { traNgay: c.traNgay || 0, traNhomCam: c.traNhomCam || [], traQua: c.traQua || QUA_KEM[0], hanMucQua: c.hanMucQua, hanMucNguoiNhan: c.hanMucNguoiNhan || 0, hanMucCt: c.hanMucCt || 0, ngayCham: c.ngayCham || 90, nhacGiu: c.nhacGiu || 7, khauTruThue: c.khauTruThue !== false };
+    return { traNgay: c.traNgay == null ? 7 : c.traNgay, traNhomCam: c.traNhomCam || [], traSoKichHoat: c.traSoKichHoat !== false, traQua: c.traQua || QUA_KEM[1], hanMucQua: c.hanMucQua, hanMucNguoiNhan: c.hanMucNguoiNhan || 0, hanMucCt: c.hanMucCt || 0, ngayCham: c.ngayCham || 90, nhacGiu: c.nhacGiu || 7, khauTruThue: c.khauTruThue !== false, loaiTruBh: c.loaiTruBh || {} };
   }
   function luuChinhSach(o, nguoi) {
     if (!((K.nguoi(nguoi) || {}).vaiTro || []).includes('Quản trị')) return loi('Chỉ Quản trị đổi được chính sách.');
@@ -605,6 +606,7 @@
       tra.forEach((r) => { const s = K.sku(r.sku) || {}; if (cs.traNhomCam.includes(s.group)) l.push(`${s.name} thuộc nhóm ${s.group} không nhận trả.`); });
     }
     const d = nx().don.find((x) => x.phieuXuat === g.ma);
+    if (d && cs.traSoKichHoat) tra.filter((r) => nx().quyen.some((q) => q.don === d.ma && q.sku === r.sku && q.tt === 'Đã kích hoạt')).forEach((r) => l.push(`${(K.sku(r.sku) || {}).name || r.sku} đã kích hoạt nên không nhận trả.`));
     if (d && cs.traQua === QUA_KEM[1]) d.phieuQua.map((m) => K.phieu(m)).filter((q) => q && q.loai === 'xuatQua' && q.trangThai === 'Đã ghi sổ' && !K.doc().phieu.some((x) => x.loai === 'nhapHoan' && x.chungTuNguon === q.ma && !['Đã hủy', 'Từ chối'].includes(x.trangThai))).forEach((q) => l.push(`Đơn có quà kèm: lập nhập hoàn cho phiếu xuất quà ${q.ma} trước.`));
     return l;
   }
@@ -811,6 +813,6 @@
     luuDonNhap, xacNhanDon, banGiaoDon, kyHopDong, suaDon, huyDon, yeuCauHuyCap, boChoHuy, xuatDon,
     taoYcQua, doiQua, khongTangKem, choQuaDuyet, themQua, xuatQua, khaDungQua, hanMucCon, giaQua,
     goi, khaiBaoGoi, soDuGoi, quyen, ketQuaCap, thuLai, kichHoat, duocThuHoi, thuHoi, doiSoat,
-    dongTrong, dongHoan, thanhTien, slNhap, giaTriNhap, kiemNhap, gonLoi, dieuKienTuGhi, suCoTra, quaHanTra, chinhSach, luuChinhSach, QUA_KEM, formCua, luuNhap, docExcel
+    dongTrong, dongHoan, thanhTien, slNhap, giaTriNhap, kiemNhap, gonLoi, dieuKienTuGhi, suCoTra, quaHanTra, chinhSach, luuChinhSach, QUA_KEM, LOAI_TRU_BH, formCua, luuNhap, docExcel
   };
 })(typeof window !== 'undefined' ? window : globalThis);

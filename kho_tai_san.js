@@ -335,7 +335,7 @@
   const tacVu = (ma) => ts().tacVu.find((v) => v.ma === ma) || null;
   const ghiTv = (v, nguoi, viec, yKien) => v.log.push({ luc: bayGio(), nguoi: nguoi ? K.ten(nguoi) : 'Hệ thống Kho', viec, yKien: yKien || '' });
   const chuaTra = (d) => Math.max(0, d.sl - tong(d.phan, (x) => x.sl) - (d.boQua || 0));
-  const quaHanTv = (v) => v.tt === 'Đang mở' && v.han < homNay();
+  const quaHanTv = (v) => v.tt === 'Đang mở' && !!v.han && v.han < homNay();
   const ttTv = (v) => (quaHanTv(v) ? 'Quá hạn' : v.tt);
   function kqDong(d) { const r = {}; if (chuaTra(d)) r['Chưa trả'] = chuaTra(d); d.phan.forEach((x) => { r[x.kq] = (r[x.kq] || 0) + x.sl; }); if (d.boQua) r['Đóng, chưa thu'] = d.boQua; return r; }
   const kqTv = (v) => { const r = {}; v.dong.forEach((d) => { const k = kqDong(d); Object.keys(k).forEach((t) => { r[t] = (r[t] || 0) + k[t]; }); }); return r; };
@@ -359,12 +359,20 @@
     const dong = o.dong.map((x) => { const c = giuCua(x.giuId); return { giu: c.id, ma: c.ma, sku: c.sku, sl: x.sl, phan: [], boQua: 0 }; });
     const d = new Date(); const goc = `TV-${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}-`; const so1 = ts().tacVu.filter((v) => v.ma.startsWith(goc)).reduce((m, v) => Math.max(m, Number(v.ma.slice(goc.length))), 0) + 1;
     const v = { ma: goc + String(so1).padStart(3, '0'), loai: o.loai, suKien: o.suKien || '', ben: o.ben, kho: o.kho, ngayHl: o.ngayHl || '', han: o.han, tt: 'Đang mở', dong, dot: [], log: [], tao: bayGio(), lyDo: o.lyDo || '' };
-    ts().tacVu.unshift(v); ghiTv(v, nguoi, 'Tạo tác vụ', `${o.loai}. Hạn ${dmy(o.han)}.${o.lyDo ? ` ${o.lyDo}` : ''}`); hrm('Bắt đầu thu hồi', o.suKien || v.ma); return v;
+    ts().tacVu.unshift(v); ghiTv(v, nguoi, 'Tạo tác vụ', `${o.loai}. ${o.han ? `Hạn ${dmy(o.han)}` : 'Chưa đặt hạn'}.${o.lyDo ? ` ${o.lyDo}` : ''}`); hrm('Bắt đầu thu hồi', o.suKien || v.ma); return v;
   }
   function thuHoiChuDong(o, nguoi) {
     const q = duoc(nguoi, 'lap', o.kho); if (!q.ok) return q; const l = []; if (!o.dong.length) l.push('Chọn tài sản cần thu hồi.'); if (!o.han) l.push('Chọn hạn trả.'); l.push(...ngayGh(o.han)); if (!String(o.lyDo || '').trim()) l.push('Nhập lý do thu hồi.');
     o.dong.forEach((x) => { const c = giuCua(x.giuId); const con = c ? conGiu(c) : 0; if (!nguyenDuong(x.sl) || x.sl > con) l.push(`${c ? tenHang(c.sku) : 'Tài sản'}: thu hồi được tối đa ${so(con)}.`); }); if (l.length) return loi(...l);
     const v = taoTacVu(Object.assign({ loai: 'Chủ động', ben: giuCua(o.dong[0].giuId).ben }, o), nguoi); N.capNhat(); return { ok: true, tacVu: v };
+  }
+  // Nhân viên tự yêu cầu trả: tạo tác vụ thu hồi chưa có hạn, tài sản đang nằm trong tác vụ mở thì không tạo thêm
+  function yeuCauTra(o, nguoi) {
+    const l = []; const cua = cuaNguoi(nguoi, true); if (!o.dong.length) l.push('Chọn tài sản cần trả.'); if (!String(o.lyDo || '').trim()) l.push('Nhập lý do trả.');
+    o.dong.forEach((x) => { const c = cua.find((y) => y.id === x.giuId); const con = c ? conGiu(c) : 0; if (!nguyenDuong(x.sl) || x.sl > con) l.push(`${c ? tenHang(c.sku) : 'Tài sản'}: yêu cầu trả được tối đa ${so(con)}.`); }); if (l.length) return loi(...l);
+    const nhom = {}; o.dong.forEach((x) => { const c = cua.find((y) => y.id === x.giuId); (nhom[`${c.ben.loai}|${c.ben.ma}|${c.kho}`] = nhom[`${c.ben.loai}|${c.ben.ma}|${c.kho}`] || { c, dong: [] }).dong.push(x); });
+    const ds = Object.values(nhom).map(({ c, dong }) => taoTacVu({ loai: 'Nhân viên yêu cầu trả', ben: c.ben, kho: c.kho, ngayHl: homNay(), han: '', lyDo: o.lyDo.trim(), dong }, nguoi));
+    N.capNhat(); return { ok: true, tacVu: ds[0], ds };
   }
   // Quét khi thu hồi: đối chiếu mã với danh sách của tác vụ
   function timDongThu(v, chuoi) {
@@ -409,7 +417,9 @@
   }
 
   // ---------- Yêu cầu cấp phát ----------
-  function dinhMuc(maNv, sku) { const n = nv(maNv); const m = n && (ts().dinhMuc[n.chucDanh] || {})[sku]; return { muc: m == null ? null : m, dangGiu: tong(cuaNguoi(maNv).filter((c) => thayDuoc(c.sku, sku)), (c) => c.sl) }; }
+  // Chức danh chưa khai định mức riêng thì theo mức văn phòng
+  const DINH_MUC_VP = { 'SP-LAP01': 1, 'SP-MON24': 1, 'SP-GHE01': 1 };
+  function dinhMuc(maNv, sku) { const n = nv(maNv); const m = n && (ts().dinhMuc[n.chucDanh] || DINH_MUC_VP)[sku]; return { muc: m == null ? null : m, dangGiu: tong(cuaNguoi(maNv).filter((c) => thayDuoc(c.sku, sku)), (c) => c.sl) }; }
   const loaiCapPhat = () => K.doc().skus.filter((s) => s.banChat === 'Vật lý' && s.status === 'Đang dùng' && !laTieuHao(s.sku) && (K.doc().ton.some((t) => t.sku === s.sku && t.mucDich === 'internal') || ts().hoSoSku.includes(s.sku)));
   function luuYeuCau(o, nguoi, gui) {
     const s = suaDuoc(o, 'ycCapPhat', nguoi); if (s.length) return loi(...s); const cu = o.tok && K.doc().phieu.find((p) => p.loai === 'ycCapPhat' && p.tok === o.tok && p.ma !== o.ma); if (cu) return { ok: true, phieu: cu, lap: true };
@@ -429,7 +439,39 @@
   function giuChoYc() {
     ycMo().sort((a, b) => String(a.duyetLuc).localeCompare(String(b.duyetLuc))).forEach((p) => { p.giuCho = true; p.dong.forEach((d, i) => { const can = conCap(p, i); const cu = d.giu || 0; const t = K.dongTon(p.kho, d.sku, 'internal', true); if (cu > can) { d.giu = can; t.giu = Math.max(0, t.giu - (cu - can)); } else { const lay = Math.min(can - cu, K.khaDung(t)); if (lay > 0) { d.giu = cu + lay; t.giu += lay; if (cu || p.daGiuLanDau) K.ghiSu(p, '', 'Giữ thêm tài sản', p.trangThai, p.trangThai, `${so(lay)} ${d.ten}`); } } }); p.daGiuLanDau = true; });
   }
+  // Chuỗi duyệt: quản lý trực tiếp, HR, thêm Ban Giám đốc khi từ ngưỡng hoặc vượt định mức
+  const QL = 'Quản lý trực tiếp';
+  function chuoiDuyet(st, p) {
+    const c = K.cauHinhCho(st, 'ycCapPhat', p.kho) || { nguong: K.NGUONG_GOC, han: 2 };
+    const daDung = [p.nguoiLap];
+    const chon = (vai, uuTien) => {
+      const hop = (n) => n && n.trangThai === 'Đang dùng' && n.vaiTro.includes(vai) && n.kho.includes(p.kho) && !daDung.includes(n.ma);
+      const x = [K.nguoi(uuTien)].find(hop) || st.nguoiDung.find(hop);
+      const uq = !x && c.uyQuyen && !daDung.includes(c.uyQuyen) ? c.uyQuyen : '';
+      const ma = x ? x.ma : uq; daDung.push(ma);
+      return Object.assign({ vai, nguoi: ma }, uq ? { uyQuyen: true } : {});
+    };
+    const lyDoCap = [];
+    if (p.giaTri >= c.nguong) lyDoCap.push(`Giá trị ${tien(p.giaTri)} từ ngưỡng ${tien(c.nguong)} trở lên`);
+    if (p.lyDoCapThem) lyDoCap.push(p.lyDoCapThem);
+    const chuoi = [chon(QL, (nv(p.nguoiLap) || {}).quanLy), chon('HR', c.nguoiDuyet1)];
+    if (lyDoCap.length) chuoi.push(chon('Ban Giám đốc', c.nguoiDuyetCuoi));
+    return { nguong: c.nguong, han: c.han, chuoi, soCap: chuoi.length, nguoi1: chuoi[0].nguoi, nguoiCuoi: chuoi[chuoi.length - 1].nguoi, lyDoCap };
+  }
+  // Gán vai duyệt cấp phát cho dữ liệu mẫu và dữ liệu đã lưu trước khi có chuỗi duyệt
+  function boSungVaiDuyet() {
+    const st = K.doc(); let doi = false;
+    const them = (ma, vai) => { const n = K.nguoi(ma); if (!n) return; if (!n.vaiTro.includes(vai)) { n.vaiTro.push(vai); doi = true; if (!n.kho.includes(KHO0)) n.kho.push(KHO0); } };
+    if (!K.nguoi('NV-0030')) { st.nguoiDung.push({ ma: 'NV-0030', ten: 'Nguyễn Thị Hoa', vaiTro: ['HR'], kho: [KHO0], donVi: [CT], mucDich: null, mucDuyet: null, giaVon: false, trangThai: 'Đang dùng' }); doi = true; }
+    ts().nhanVien.forEach((x) => { if (x.quanLy && !x.quanLy.startsWith('DL-')) them(x.quanLy, QL); });
+    them('NV-0003', 'Ban Giám đốc');
+    const coVai = (ma, vai) => ((K.nguoi(ma) || {}).vaiTro || []).includes(vai);
+    st.cauHinhDuyet.filter((c) => c.loai === 'ycCapPhat').forEach((c) => { if (!coVai(c.nguoiDuyet1, 'HR')) { c.nguoiDuyet1 = 'NV-0030'; doi = true; } if (!coVai(c.nguoiDuyetCuoi, 'Ban Giám đốc')) { c.nguoiDuyetCuoi = 'NV-0003'; doi = true; } });
+    st.phieu.filter((p) => p.loai === 'ycCapPhat' && p.trangThai === 'Chờ duyệt' && p.ben && p.chinhSach && !(p.chinhSach.chuoi && p.chinhSach.chuoi.every((s) => s.nguoi))).forEach((p) => { p.lyDoCapThem = vuotDm(p); p.duyet = []; p.chinhSach = chuoiDuyet(st, p); doi = true; });
+    if (doi) K.luu();
+  }
   K.datRieng('ycCapPhat', {
+    lapChinhSach: chuoiDuyet,
     truocDuyet(p) { const l = []; p.dong.forEach((d, i) => { const n = slDuyetTam(p, i); if (!Number.isInteger(n) || n < 0 || n > d.sl) l.push(`${d.ten}: số duyệt từ 0 đến ${so(d.sl)}.`); }); if (!l.length && !p.dong.some((_d, i) => slDuyetTam(p, i) > 0)) l.push('Không duyệt loại nào thì chọn Từ chối và nhập lý do.'); return l; },
     sauDuyet(p) { p.dong.forEach((d, i) => { d.slDuyet = slDuyetTam(p, i); }); p.duyetLuc = bayGio(); hrm('Yêu cầu cấp phát đã duyệt', p.ma); return 'Đã duyệt'; },
     coTheHuy(p) { if (['Nháp', 'Chờ duyệt', 'Từ chối', 'Đã duyệt'].includes(p.trangThai)) return { ok: true, rieng: true }; if (p.trangThai === 'Đang thực hiện') return { ok: true, rieng: true, motPhan: true, con: tong(p.dong, (d) => Math.max(0, d.slDuyet - (d.daGiao || 0))) }; return { ok: false, loi: p.trangThai === 'Hoàn tất' ? 'Đã nhận đủ nên không hủy được. Không dùng nữa thì làm thủ tục thu hồi.' : `Yêu cầu đã ở trạng thái ${chuan(p.trangThai)}.` }; },
@@ -523,10 +565,10 @@
     const gom = {}; giuMo((c) => c.han && c.han <= homNay()).forEach((c) => { const sl = conGiu(c); if (!sl) return; const k = `${c.ben.loai}|${c.ben.ma}|${c.kho}|${c.han}`; (gom[k] = gom[k] || { c, dong: [] }).dong.push({ giuId: c.id, sl }); });
     Object.values(gom).forEach(({ c, dong }) => taoTacVu({ loai: 'Hết hạn trả', ben: c.ben, kho: c.kho, ngayHl: c.han, han: c.han, dong }));
   }
-  const thongBaoNv = (ma) => choToi(ma).map((p) => ({ ma: p.ma, tin: p.choNhan === 'cu' ? `Cần bạn duyệt bàn giao đi: ${p.noiDung}` : `Chờ bạn xác nhận: ${p.noiDung}` })).concat(ts().tacVu.filter((v) => v.tt === 'Đang mở' && nguoiCuaBen(v.ben) === ma && v.dong.some(chuaTra)).map((v) => ({ ma: v.ma, do: quaHanTv(v), tin: `${quaHanTv(v) ? 'Quá hạn trả' : 'Cần trả'} ${so(tong(v.dong, chuaTra))} tài sản trước ngày ${dmy(v.han)}.` })));
+  const thongBaoNv = (ma) => choToi(ma).map((p) => ({ ma: p.ma, tin: p.choNhan === 'cu' ? `Cần bạn duyệt bàn giao đi: ${p.noiDung}` : `Chờ bạn xác nhận: ${p.noiDung}` })).concat(ts().tacVu.filter((v) => v.tt === 'Đang mở' && nguoiCuaBen(v.ben) === ma && v.dong.some(chuaTra)).map((v) => ({ ma: v.ma, do: quaHanTv(v), tin: `${quaHanTv(v) ? 'Quá hạn trả' : 'Cần trả'} ${so(tong(v.dong, chuaTra))} tài sản${v.han ? ` trước ngày ${dmy(v.han)}` : ''}.` })));
   const dem = (kho) => { const v = ts().tacVu.filter((x) => x.kho === kho && x.tt === 'Đang mở'); return { tacVu: v.length, quaHan: v.filter(quaHanTv).length, raSoat: ts().suKien.filter((s) => s.tt === 'Chờ rà soát').length, yc: ycMo(kho).filter((p) => p.dong.some((_d, i) => conCap(p, i) > 0)).length, kiemTra: demTt(kho)[KT] }; };
 
-  function viec() { if (!ts()) nangDuLieu(nx()); hetHan(); giuChoYc(); }
+  function viec() { if (!ts()) nangDuLieu(nx()); boSungVaiDuyet(); hetHan(); giuChoYc(); }
   // ---------- Dữ liệu mẫu và nâng dữ liệu cũ ----------
   function nangDuLieu(n) {
     const st = K.doc(); const MB = KHO_MB; const HC = 'NV-0021'; const TK = 'NV-0011'; const truoc = (ng) => new Date(Date.now() - ng * 86400000).toISOString();
@@ -538,6 +580,7 @@
     const T = n.taiSan;
     ['dieuChuyenTs', 'kiemTraTs'].forEach((loai) => { if (!st.cauHinhDuyet.some((c) => c.loai === loai)) st.cauHinhDuyet.push({ loai, kho: '*', cach: 'khiXacNhan', nguong: K.NGUONG_GOC, nguoiDuyet1: 'NV-0005', nguoiDuyetCuoi: 'NV-0003', han: 2 }); });
     T.nhanVien.forEach((x) => { if (!K.nguoi(x.ma)) st.nguoiDung.push({ ma: x.ma, ten: x.ten, vaiTro: ['Nhân viên'], kho: [x.pb === 'PB-MB' ? MB : KHO0], donVi: [(pb(x.pb) || {}).donVi || CT], mucDich: null, mucDuyet: null, giaVon: false, trangThai: 'Đang dùng' }); });
+    boSungVaiDuyet(); // phải có người duyệt trước khi dựng yêu cầu cấp phát mẫu
     [['nhomHang', 'Văn phòng phẩm'], ['donViTinh', 'Thùng'], ['donViTinh', 'Hộp'], ['nhaCungCap', 'HP Việt Nam'], ['nhaCungCap', 'Văn phòng phẩm Hồng Hà']].forEach(([k, ten]) => { if (!st[k].some((x) => x.ten === ten)) st[k].push({ ten, trangThai: 'Đang dùng' }); });
     [['SP-LAP01', 'Core i5-1345U, RAM 16GB, SSD 512GB, 14 inch'], ['SP-MON24', '24 inch, 1920 x 1200, USB-C'], ['SP-GHE01', 'Lưới, tựa đầu, tay chỉnh 4 chiều']].forEach(([s, x]) => { if (K.sku(s) && !K.sku(s).thongSo) K.sku(s).thongSo = x; });
     [['SP-LAP02', 'Laptop HP ProBook 440', 'Thiết bị văn phòng', 'Máy', 'Theo từng chiếc', 'ProBook 440 G11', 'HP Việt Nam', 18900000, 3, 36], ['SP-TAINGHE', 'Tai nghe Jabra Evolve2', 'Phụ kiện máy tính', 'Chiếc', 'Theo số lượng', 'Evolve2 40', 'Công ty TNHH VnTech', 1650000, 40, 12], ['SP-GIAY', 'Giấy in A4 Double A', 'Văn phòng phẩm', 'Thùng', 'Theo số lượng', '80gsm', 'Văn phòng phẩm Hồng Hà', 385000, 34, 0], ['SP-MUC', 'Hộp mực in HP 76A', 'Văn phòng phẩm', 'Hộp', 'Theo số lượng', 'CF276A', 'HP Việt Nam', 1950000, 24, 0]].forEach(([sku, name, group, uom, method, model, ncc, gia, ton, warranty]) => {
@@ -549,7 +592,7 @@
     // Chạy qua đúng quy tắc rồi lùi ngày
     const lui = (p, ng) => { const v = truoc(ng); const s = truoc(ng - 0.2); ['ngayLap', 'guiLuc', 'ngayGhiSo', 'nhanLuc'].forEach((k) => { if (p[k]) p[k] = k === 'ngayLap' ? v : s; }); p.lichSu.forEach((x, i) => { x.luc = truoc(ng - i * 0.04); }); p.duyet.forEach((x, i) => { x.luc = truoc(ng - 0.08 * (i + 1)); }); n.but.filter((x) => x.ct === p.ma).forEach((x) => { x.luc = s; }); T.giu.filter((c) => c.phieu === p.ma).forEach((c) => { c.tu = s; }); Object.values(T.hoSo).forEach((h) => h.log.filter((x) => x.ct === p.ma).forEach((x) => { x.luc = s; })); T.hrm.filter((x) => x.ma === p.ma).forEach((x) => { x.luc = s; }); return p; };
     const xong = (r, ten) => { if (!r || !r.ok) { if (global.KHO_KIEM) global.KHO_KIEM.push(`${ten}: ${JSON.stringify(r && r.loi)}`); return null; } return r.phieu || r.tacVu || r; };
-    const duyet = (p) => { for (let i = 0; i < 2 && p && p.chinhSach && ['Chờ duyệt', 'Đã xác nhận'].includes(p.trangThai) && !p.choNhan; i++) xong(K.duyetPhieu(p.ma, i ? p.chinhSach.nguoiCuoi : p.chinhSach.nguoi1), `duyệt ${p.ma}`); return p; };
+    const duyet = (p) => { for (let i = 0; i < 3 && p && p.chinhSach && ['Chờ duyệt', 'Đã xác nhận'].includes(p.trangThai) && !p.choNhan; i++) xong(K.duyetPhieu(p.ma, K.nguoiDuyetHienTai(p)), `duyệt ${p.ma}`); return p; };
     const giuRieng = new Set(st.phieu.flatMap((p) => p.dong.flatMap((d) => (d.mucDich === 'internal' || p.mucDich === 'internal' ? K.maCuaDong(d) : [])))); const daDung = (m) => giuRieng.has(m.ma) || /^UNT0000(50|60)/.test(m.ma);
     const laMa = (sku, sl) => { let ds = N.maTrongKho({ sku, kho: KHO0, mucDich: 'internal', chu: CT }).filter((m) => m.trangThai === KHO && !m.giuCho); const it = ds.filter((m) => !daDung(m)); if (it.length >= sl) ds = it; return ds.slice(0, sl).map((m) => m.ma); };
     const N1 = (ma) => ({ loai: 'NV', ma }); const dg = (sku, sl, ds) => ({ sku, sl, chu: CT, dsMa: ds || (laRieng(sku) ? laMa(sku, sl) : null) });
@@ -603,6 +646,6 @@
     laRieng, laTieuHao, cachQl, doiCachQl, hoSo, maChung, giuMo, giuCua, cuaNguoi, conGiu, vuongGiu, loCua, lo, conLo, dsTaiSan, taiSan, demTt, giaTs, duoc, khaDungTs, khoaChung, ttMa,
     kiemMaGiao, mienDuyet, kiemBanGiao, luuBanGiao, luuDieuChuyen, nguoiCho, choToi, nhanCho, xacNhan, dsVatTu, luuVatTu, giaoVatTu, nguongVatTu, docVat, baoHong, ghiKetQua, guiSua, suaMo, dsSua, nhanSauSua,
     luuMat, nhapGiaTt, dsMat, nghiaVu, ttNghiaVu, ghiTaiChinh, duocKeToan, tacVu, chuaTra, quaHanTv, ttTv, kqDong, kqTv, nvTv, thuHoiChuDong, timDongThu, ghiThuHoi, suaHan, dongTay, nhanSuKien, laySuKien, raSoat, guiLaiHrm,
-    dinhMuc, loaiCapPhat, luuYeuCau, vuotDm, slDuyetTam, datSoDuyet, ycMo, soYc, conCap, thayDuoc, yc, mdCua, daBanGiao, theoChiec, chanMa, kiemChuyen, luuChuyen, dsDinhGia, dinhGia, oChuyen, saoChepChuyen, dsChuyen, canDinhGia, thongBaoNv, dem
+    yeuCauTra, conGiu, dinhMuc, loaiCapPhat, luuYeuCau, vuotDm, slDuyetTam, datSoDuyet, ycMo, soYc, conCap, thayDuoc, yc, mdCua, daBanGiao, theoChiec, chanMa, kiemChuyen, luuChuyen, dsDinhGia, dinhGia, oChuyen, saoChepChuyen, dsChuyen, canDinhGia, thongBaoNv, dem
   };
 })(typeof window !== 'undefined' ? window : globalThis);

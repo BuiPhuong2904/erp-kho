@@ -1801,17 +1801,17 @@
     /* =====================================================================
        CỤM 2 - MÀN 5 (a1): HÀNG CHỜ PHÊ DUYỆT TẬP TRUNG (MAKER–CHECKER)
        ===================================================================== */
-    const NGUOI_DUYET = ['NV-0005', 'NV-0003', 'NV-0012', 'NV-0007'];
+    const NGUOI_DUYET = ['NV-0018', 'NV-0030', 'NV-0005', 'NV-0003', 'NV-0012', 'NV-0007'];
     function doiNguoiDuyet(ma) { STATE.nguoiDuyet = ma; render(); }
     function renderA1() {
       const nut = (id, ten) => `<button class="tab-btn ${STATE.a1Tab===id?'active':''}" onclick="STATE.a1Tab='${id}'; render();">${ten}</button>`;
-      const keToan = !KhoChung.nguoi(STATE.nguoiDuyet).vaiTro.some(v => v.startsWith('Người duyệt'));
+      const keToan = !KhoChung.laNguoiDuyet(KhoChung.nguoi(STATE.nguoiDuyet));
       const kieu = { pending: 'cho', history: 'xong', posted: 'ghiSo' }[STATE.a1Tab];
       return `
         <div class="page-head">
           <div>
             <div class="page-title">Duyệt tập trung</div>
-            <div class="page-sub">Phiếu dưới ngưỡng duyệt một lần. Phiếu từ ngưỡng trở lên duyệt hai lần, lần cuối do người duyệt cuối. Người lập không tự duyệt phiếu của mình.</div>
+            <div class="page-sub">Phiếu dưới ngưỡng duyệt một lần, từ ngưỡng trở lên duyệt hai lần. Yêu cầu cấp phát đi lần lượt: quản lý trực tiếp, HR, thêm Ban Giám đốc khi từ ngưỡng hoặc vượt định mức. Người lập không tự duyệt phiếu của mình.</div>
           </div>
           ${KhoGD.chonVai(NGUOI_DUYET, STATE.nguoiDuyet, 'doiNguoiDuyet')}
         </div>

@@ -199,7 +199,7 @@
       <div class="nx-dong-loi" id="nxD${i}loi"></div></div>`;
   }
   function veDongHoan() {
-    if (!F.goc) return '<div class="card"><div class="kg-trong">Chọn phiếu xuất gốc để lấy danh sách hàng.</div></div>';
+    if (!F.goc) return '<div class="card"><div class="kg-trong">Chọn phiếu xuất gốc để lấy danh sách hàng. Giá vốn và thuế suất lấy theo phiếu gốc, không nhập lại.</div></div>';
     return F.dong.map((r, i) => `<div class="nx-dong card" id="nxD${i}"><div class="nx-dong-dau"><div><b>${i + 1}. ${esc(N.tenHang(r.sku))}</b> <span class="kg-goi">${esc(r.sku)}</span> ${mucDich(r.mucDich)} ${chuSoHuu(r.chu)}</div><span class="kg-goi">Phiếu gốc ${so(r.slGoc)}, còn hoàn được ${so(r.con)}</span></div>
       ${r.ma.length ? `<div class="nx-ds-ma"><table class="kg-bang"><thead><tr><th>Mã</th><th>Serial</th><th>Kết quả kiểm tra</th></tr></thead><tbody>${r.ma.map((m) => `<tr><td class="kg-ma">${esc(m)}</td><td>${esc((K.timMa(m) || {}).serial || '-')}</td><td class="kg-o"><select aria-label="Kết quả của ${esc(m)}" onchange="KhoNXGD.hoanMa(${i},'${esc(m)}',this.value)">${luaChon([['', 'Không trả'], ['dat', 'Đạt'], ['khongDat', 'Không đạt']], (r.maDat || []).includes(m) ? 'dat' : (r.maKhong || []).includes(m) ? 'khongDat' : '')}</select></td></tr>`).join('')}</tbody></table></div>` : `<div class="nx-luoi">${soO(i, 'dat', 'Số lượng đạt', r.dat)}${soO(i, 'khongDat', 'Số lượng không đạt', r.khongDat)}</div>`}
       <div class="kg-goi" style="margin-top:8px;">Hàng đạt trở lại ${K.chuan(K.MUC_DICH[r.mucDich])}. Hàng không đạt vào cách ly, chưa dùng được.</div><div class="nx-dong-loi" id="nxD${i}loi"></div></div>`).join('');
