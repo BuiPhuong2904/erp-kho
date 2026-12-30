@@ -1631,7 +1631,6 @@
       const f = state.s11;
       const phieu = KhoChung.doc().phieu.filter(p => !KhoChung.laYeuCau(p) && p.kho === KhoChung.KHO0 && (!KhoChung.chiNoiBo(KhoGD.nguoiCap0()) || KhoChung.laNoiBo(p)));
       const dem = (...ds) => phieu.filter(p => ds.includes(p.trangThai)).length;
-      const nut = (id, ten) => `<button class="tab-btn ${f.tab===id?'active':''}" onclick="state.s11.tab='${id}';renderCurrent();">${ten}</button>`;
       return `
         <div class="page-header">
           <div>
@@ -1647,13 +1646,9 @@
           <div class="kpi-card"><div class="kpi-label">Chứng từ đảo và điều chỉnh</div><div class="kpi-value text-primary">${phieu.filter(p => p.goc).length}</div></div>
         </div>
 
-        <div class="tabs">${nut('docs', 'Danh sách phiếu')}${nut('history', 'Lịch sử hàng hóa')}</div>
-
-        ${f.tab === 'history' ? renderS11History() : state.viewMode !== 'normal' ? `<div class="card">${renderStateBox(state.viewMode, 'danh sách phiếu')}</div>` : KhoGD.manPhieu('cap0', 'kho')}
+        ${state.viewMode !== 'normal' ? `<div class="card">${renderStateBox(state.viewMode, 'danh sách phiếu')}</div>` : KhoGD.manPhieu('cap0', 'kho')}
       `;
     }
-
-    function renderS11History() { return KhoBC.lichSu('ls0', KhoChung.KHO0); }
 
     function enhanceCompactBanners() {
       const banners = document.querySelectorAll('#pageContent > .banner');

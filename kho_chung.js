@@ -586,7 +586,9 @@
     return !!p && (duocDuyet(p, maNguoi).ok || (!!buocDuyet(p) && nguoiDuyetHienTai(p) === maNguoi) || (p.duyet || []).some((d) => d.nguoi === maNguoi));
   }
   const soTienGiu = (p) => [tien(p.giaTri), p.chinhSach ? tien(p.chinhSach.nguong) : ''];
-  const cheTien = (s, giu) => String(s).replace(/-?\d[\d.]*\s₫/g, (x) => ((giu || []).includes(x) ? x : '(ẩn)'));
+  const cheTien = (s, giu) => String(s).replace(/-?\d[\d.]*\s₫/g, (x) => ((giu || []).includes(x) ? x : '(ẩn)'))
+    // Ô chỉ còn chữ (ẩn) thì bỏ cả ô; câu lý do duyệt bỏ con số cho dễ đọc
+    .replace(/<div[^<>]*><span>[^<]*<\/span>\(ẩn\)<\/div>/g, '').replace(/Giá trị \(ẩn\) từ ngưỡng .*? trở lên/g, 'Giá trị đạt ngưỡng phải duyệt 2 lần');
   function duocDuyet(p, maNguoi) {
     const b = buocDuyet(p);
     if (!b) return { ok: false, loi: 'Phiếu không còn chờ duyệt.' };

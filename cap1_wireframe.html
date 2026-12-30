@@ -1333,7 +1333,7 @@
       { group: 'Hàng trong kho', items: [
         muc('c1', 'Tồn kho', "goScreen('c1',{c1Tab:'physical'})", () => chinh(state.screen) === 'c1'),
         muc('c5', 'Kiểm kê', "goScreen('c5',{c5Tab:'counts'})", () => state.screen === 'c5' && state.c5.tab === 'counts'),
-        muc('c5', 'In tem', "goScreen('c5',{c5Tab:'tem'})", () => state.screen === 'c5' && state.c5.tab === 'tem', { primary: false })
+        muc('c5', 'In tem và tra mã', "goScreen('c5',{c5Tab:'tem'})", () => state.screen === 'c5' && ['tem', 'history'].includes(state.c5.tab), { primary: false })
       ] },
       { group: 'Tài sản và chuyển đổi', items: [
         muc('c6', 'Tài sản nội bộ', "goScreen('c6')", () => state.screen === 'c6', { quyen: 'internal' }),
@@ -1341,7 +1341,7 @@
       ] },
       { group: 'Hàng lỗi, bảo hành', items: [muc('c4', 'Sự cố, bảo hành', "goScreen('c4')", () => chinh(state.screen) === 'c4')] },
       { group: 'Tra cứu, báo cáo', items: [
-        muc('c5', 'Lịch sử phiếu và sửa sai', "goScreen('c5',{c5Tab:'phieu'})", () => state.screen === 'c5' && ['phieu', 'history'].includes(state.c5.tab), { primary: false }),
+        muc('c5', 'Lịch sử phiếu và sửa sai', "goScreen('c5',{c5Tab:'phieu'})", () => state.screen === 'c5' && state.c5.tab === 'phieu', { primary: false }),
         muc('td_bc', 'Báo cáo', "goScreen('td_bc')", () => chinh(state.screen) === 'td_bc')
       ] }
     ];
@@ -1450,14 +1450,14 @@
       return `
         <div class="page-header">
           <div>
-            <h1 class="page-title">${({ tem: 'In tem', phieu: 'Lịch sử phiếu và sửa sai', history: 'Lịch sử phiếu và sửa sai' })[f.tab] || 'Kiểm kê'}</h1>
+            <h1 class="page-title">${({ tem: 'In tem và tra mã', phieu: 'Lịch sử phiếu và sửa sai', history: 'In tem và tra mã' })[f.tab] || 'Kiểm kê'}</h1>
             <p class="page-desc">${({ tem: 'In tem cho mã đang hiệu lực tại kho của mình.', phieu: 'Phiếu đã ghi sổ mà sai thì lập chứng từ đảo hoặc điều chỉnh, người duyệt xử lý rồi mới đổi tồn.', history: 'Các lần nhập, xuất và kiểm kê đã làm thay đổi tồn của kho.' })[f.tab] || 'Đếm hàng tốt, hỏng, mất và giải trình chênh lệch.'}</p>
           </div>
         </div>
 
-        ${['phieu', 'history'].includes(f.tab) ? `<div class="tabs">
-          <button class="tab-btn ${f.tab==='phieu'?'active':''}" onclick="state.c5.tab='phieu';renderCurrent();">Danh sách phiếu</button>
-          <button class="tab-btn ${f.tab==='history'?'active':''}" onclick="state.c5.tab='history';renderCurrent();">Lịch sử hàng hóa</button>
+        ${['tem', 'history'].includes(f.tab) ? `<div class="tabs">
+          <button class="tab-btn ${f.tab==='tem'?'active':''}" onclick="state.c5.tab='tem';renderCurrent();">In tem</button>
+          <button class="tab-btn ${f.tab==='history'?'active':''}" onclick="state.c5.tab='history';renderCurrent();">Tra vòng đời theo mã</button>
         </div>` : ''}
 
         ${f.tab === 'tem' ? KhoGD.manInTem('cap1', KhoChung.KHO_MB) : f.tab === 'phieu' ? KhoGD.manPhieu('cap1', 'kho') : KhoBC.lichSu('ls1', KhoChung.KHO_MB)}

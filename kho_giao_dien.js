@@ -239,6 +239,8 @@
 
   // ---------- Chi tiết phiếu ----------
   function gopMa(x) { const ds = K.maCuaDong(x); return ds.length ? (ds.length > 3 ? `<details><summary>${K.so(ds.length)} mã, từ ${esc(ds[0])}</summary>${ds.map(esc).join('<br>')}</details>` : ds.map(esc).join('<br>')) : esc(x.ma || '-'); }
+  // Các loại phiếu mà phần riêng đã nêu đủ lý do và mặt hàng, không lặp lại dòng Nội dung
+  const DA_CO_NOI_DUNG = ['ycCapPhat', 'chuyenMucDich', 'ycQua', 'xuatQua', 'baoMat', 'thanhLy'];
   function moPhieu(ma) {
     if (global.KhoGD.moThay && global.KhoGD.moThay(ma)) return; // yêu cầu cấp, trả, đợt giao và ngoại lệ có cửa sổ riêng
     const p = K.phieu(ma); if (!p) { toast('Phiếu này không có trong dữ liệu mẫu.', 'info'); return; }
@@ -248,6 +250,7 @@
     const quyen = (t) => K.kiemQuyen(toi, { thaoTac: t, nghiepVu: K.NV_CUA_LOAI[lg], kho: p.kho, mucDich: p.mucDich }).ok;
     const xemGia = K.xemGiaVon(toi, p);
     const nut = []; let ghiChu = '';
+    const coMa = p.dong.some((x) => K.maCuaDong(x).length || x.ma);
     // Phần riêng của phiếu nhập, xuất và quà do kho_nhap_xuat_gd.js bổ sung
     const rieng = global.KhoGD.themPhieu ? global.KhoGD.themPhieu(p) : { html: '', nut: [], thayGui: false };
     const mdPhieu = p.loai === 'nhapQuyen' || p.dong.every((x) => K.laPhanMem(x.sku)) ? '<span class="kg-tt tim">Quyền lợi số</span>' : [...new Set(p.dong.map((x) => x.mucDich || p.mucDich))].map(mucDich).join(' ');
@@ -276,16 +279,16 @@
         ${b && cs.chuoi ? `<div class="kg-tin">Duyệt lần lượt: ${cs.chuoi.map((s, i) => { const x = p.duyet[i]; return `${esc(s.vai)} (${esc(K.ten(x ? x.nguoi : s.nguoi))}${s.uyQuyen ? ', được ủy quyền' : ''})${x ? ' đã duyệt' : i === b - 1 ? ' đang chờ' : ''}`; }).join(', ')}.${cs.lyDoCap.length ? ` Cần Ban Giám đốc: ${esc(K.thayTong(toi, p) ? cs.lyDoCap.join('. ') : K.cheTien(cs.lyDoCap.join('. '), [K.tien(cs.nguong)]))}.` : ''} Người duyệt thao tác trên HRM, ở đây là giả lập.</div>` : b ? `<div class="kg-tin">${cs.soCap === 2 ? `Phiếu cần duyệt 2 lần. ${esc((K.thayTong(toi, p) ? cs.lyDoCap.join('. ') : K.cheTien(cs.lyDoCap.join('. '), [K.tien(cs.nguong)])))}. Lần một: ${esc(K.ten(cs.nguoi1))}. Duyệt cuối: ${esc(K.ten(cs.nguoiCuoi))}.` : `Phiếu cần duyệt 1 lần, do ${esc(K.ten(cs.nguoi1))} duyệt.`} Nội dung phiếu bị khóa khi đang chờ duyệt.</div>` : ''}
         ${p.luuY ? `<div class="kg-bao">${esc(p.luuY)}</div>` : ''}
         <div class="kg-kv">
-          <div><span>Người lập</span>${esc(p.tuSinh ? 'Hệ thống Kho' : K.ten(p.nguoiLap))}, ${K.ngayGio(p.ngayLap)}</div><div><span>Kho</span>${esc(K.tenKho(p.kho))}</div>
-          <div><span>Từ</span>${esc(p.nguon || '-')}</div><div><span>Đến</span>${esc(p.dich || '-')}</div>
-          <div><span>Giá trị cả phiếu</span>${xemGia || (laDuyet && K.xemTongDuoc(toi, p)) ? K.tien(p.giaTri) : 'Không có quyền xem giá vốn'}</div><div><span>Ngày ghi sổ</span>${K.ngayGio(p.ngayGhiSo)}</div>
-          <div style="grid-column:1/-1;"><span>Nội dung</span>${esc(p.noiDung || '-')}</div>${p.goc && p.lyDo ? `<div style="grid-column:1/-1;"><span>Lý do lập</span>${esc(p.lyDo)}</div>` : ''}
+          <div><span>Người lập</span>${esc(p.tuSinh ? 'Hệ thống Kho' : K.ten(p.nguoiLap))}, ${K.ngayGio(p.ngayLap)}</div>${[p.nguon, p.dich].includes(K.tenKho(p.kho)) ? '' : `<div><span>Kho</span>${esc(K.tenKho(p.kho))}</div>`}
+          ${p.nguon ? `<div><span>Từ</span>${esc(p.nguon)}</div>` : ''}${p.dich ? `<div><span>Đến</span>${esc(p.dich)}</div>` : ''}
+          ${p.giaTri && (xemGia || (laDuyet && K.xemTongDuoc(toi, p))) ? `<div><span>Giá trị cả phiếu</span>${K.tien(p.giaTri)}</div>` : ''}${p.ngayGhiSo ? `<div><span>Ngày ghi sổ</span>${K.ngayGio(p.ngayGhiSo)}</div>` : ''}
+          ${DA_CO_NOI_DUNG.includes(p.loai) ? '' : `<div style="grid-column:1/-1;"><span>Nội dung</span>${esc(p.noiDung || '-')}</div>`}${p.goc && p.lyDo ? `<div style="grid-column:1/-1;"><span>Lý do lập</span>${esc(p.lyDo)}</div>` : ''}
         </div>
         ${rieng.html}
-        <h4 class="kg-muc">Dòng hàng</h4>
-        <div class="kg-cuon"><table class="kg-bang"><thead><tr><th>SKU</th><th>Tên hàng</th>${nhieuMd ? '<th>Mục đích</th>' : ''}${coChu ? '<th>Chủ sở hữu</th>' : ''}${coCl ? '<th>Kiểm tra</th>' : ''}<th class="so">${p.loai === 'dieuChinh' || p.loai === 'bbKiemKe' ? 'Chênh lệch' : 'Số lượng'}</th>${xemGia ? '<th class="so">Đơn giá</th><th class="so">Thành tiền</th>' : ''}<th>Mã</th></tr></thead><tbody>
-          ${p.dong.map((x) => `<tr><td class="kg-ma">${esc(x.sku)}</td><td>${esc(x.ten)}</td>${nhieuMd ? `<td>${mucDich(x.mucDich || p.mucDich)}</td>` : ''}${coChu ? `<td>${esc(K.chuCua(x))}</td>` : ''}${coCl ? `<td>${x.cachLy ? (['baoMat', 'thanhLy'].includes(p.loai) ? 'Đang ở khu cách ly' : 'Không đạt, vào cách ly') : 'Đạt'}</td>` : ''}<td class="so">${(p.loai === 'dieuChinh' || p.loai === 'bbKiemKe') && x.sl > 0 ? '+' : ''}${K.so(x.sl)}${x.daGiao != null ? `<div class="kg-goi">Đã giao ${K.so(x.daGiao)}</div>` : ''}</td>${xemGia ? `<td class="so">${K.tien(x.gia)}</td><td class="so">${K.tien(Math.abs(x.sl) * x.gia)}</td>` : ''}<td class="kg-ma">${gopMa(x)}</td></tr>`).join('')}
-        </tbody></table></div>
+        ${rieng.coDong || (p.loai === 'ycCapPhat' && !coMa) ? '' : `<h4 class="kg-muc">Dòng hàng</h4>
+        <div class="kg-cuon"><table class="kg-bang"><thead><tr><th>SKU</th><th>Tên hàng</th>${nhieuMd ? '<th>Mục đích</th>' : ''}${coChu ? '<th>Chủ sở hữu</th>' : ''}${coCl ? '<th>Kiểm tra</th>' : ''}<th class="so">${p.loai === 'dieuChinh' || p.loai === 'bbKiemKe' ? 'Chênh lệch' : 'Số lượng'}</th>${xemGia ? '<th class="so">Đơn giá</th><th class="so">Thành tiền</th>' : ''}${coMa ? '<th>Mã</th>' : ''}</tr></thead><tbody>
+          ${p.dong.map((x) => `<tr><td class="kg-ma">${esc(x.sku)}</td><td>${esc(x.ten)}</td>${nhieuMd ? `<td>${mucDich(x.mucDich || p.mucDich)}</td>` : ''}${coChu ? `<td>${esc(K.chuCua(x))}</td>` : ''}${coCl ? `<td>${x.cachLy ? (['baoMat', 'thanhLy'].includes(p.loai) ? 'Đang ở khu cách ly' : 'Không đạt, vào cách ly') : 'Đạt'}</td>` : ''}<td class="so">${(p.loai === 'dieuChinh' || p.loai === 'bbKiemKe') && x.sl > 0 ? '+' : ''}${K.so(x.sl)}${x.daGiao != null ? `<div class="kg-goi">Đã giao ${K.so(x.daGiao)}</div>` : ''}</td>${xemGia ? `<td class="so">${K.tien(x.gia)}</td><td class="so">${K.tien(Math.abs(x.sl) * x.gia)}</td>` : ''}${coMa ? `<td class="kg-ma">${gopMa(x)}</td>` : ''}</tr>`).join('')}
+        </tbody></table></div>`}
         <h4 class="kg-muc">Phiếu liên quan</h4>
         ${lk.length ? `<ul class="kg-dong">${lk.map((x) => `<li>${esc(x.quanHe)}: ${lkPhieu(x.ma)} ${x.trangThai ? tt(x.trangThai) : ''}</li>`).join('')}</ul>` : '<div class="kg-goi">Chưa có phiếu liên quan.</div>'}
         <h4 class="kg-muc">Lịch sử phiếu</h4>
@@ -639,7 +642,7 @@
   const ganSao = (r, tu) => { if (r.ok && tu && r.phieu && r.phieu.ma !== tu) { r.phieu.saoTu = tu; K.luu(); } };
 
   global.KhoGD = {
-    themSao, nutSao, sao, ganSao,
+    themSao, nutSao, sao, ganSao, gopMa,
     caiDat, el, nguoi: () => nguoi(), lamMoi: () => lamMoi(), mo, dong, baoLoi, toast, esc, tt, mucDich, o, luaChon, gt, hoiLyDo, xongLyDo, chonVai,
     manPhieu, doiLoc, duyetNhieu, chiaTrang, sangTrang, moPhieu, duyet, tuChoi, huy, gui, moLai, ghiLai, formDao, guiDao, formDieuChinh, guiDieuChinh, lkPhieu,
     oQuet, nhanMa, quetMau, quetHet, boMa, datTay, quetDu, maDaQuet, xoaQuet, dangKyMa, luuDangKy,

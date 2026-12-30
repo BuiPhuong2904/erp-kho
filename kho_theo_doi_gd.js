@@ -203,13 +203,13 @@
   }
 
   // =================== SCR-KHO12-03: TRUNG TÂM CÔNG VIỆC ===================
-  const viecCua = () => D.viecCuaNguoi(khoCua(), nguoi());
+  const viecCua = () => D.viecCuaNguoi(khoCua(), nguoi(), cd.vai === 'sale');
   function trungTam() {
     const f = S[id('viec')]; const tat = viecCua();
     const ds = tat.filter((v) => (!f.nhom || v.nhom === f.nhom) && (!f.md || v.md === f.md) && (!f.kho || v.kho === f.kho) && (!f.tt || v.tt === f.tt) && (!f.han || v.han === f.han));
     return dauTrang('Trung tâm công việc', 'Việc tự đóng khi chứng từ đổi trạng thái.')
       + `<div class="nx-the">${D.NHOM_VIEC.map((n) => { const c = tat.filter((v) => v.nhom === n).length; return c ? `<button type="button" class="${f.nhom === n ? 'chon' : ''}" onclick="KhoNXGD.datVe('${id('viec')}','nhom','${f.nhom === n ? '' : n}')"><span>${n}</span><b>${so(c)}</b></button>` : ''; }).join('')}</div>`
-      + `<div class="card">${loc([khoCua() ? '' : chon('viec', 'Kho', 'kho', dsKho(), 'Tất cả'), chon('viec', 'Nhóm việc', 'nhom', D.NHOM_VIEC, 'Tất cả'), chon('viec', 'Mục đích', 'md', Object.entries(K.MUC_DICH), 'Tất cả'), chon('viec', 'Trạng thái', 'tt', [...new Set(tat.map((v) => v.tt))], 'Tất cả'), chon('viec', 'Hạn xử lý', 'han', ['Quá hạn', 'Trong hạn'], 'Tất cả')])}</div>`
+      + `<div class="card">${loc([khoCua() || cd.vai === 'sale' ? '' : chon('viec', 'Kho', 'kho', dsKho(), 'Tất cả'), chon('viec', 'Nhóm việc', 'nhom', D.NHOM_VIEC, 'Tất cả'), chon('viec', 'Mục đích', 'md', Object.entries(K.MUC_DICH), 'Tất cả'), chon('viec', 'Trạng thái', 'tt', [...new Set(tat.map((v) => v.tt))], 'Tất cả'), chon('viec', 'Hạn xử lý', 'han', ['Quá hạn', 'Trong hạn'], 'Tất cả')])}</div>`
       + the(['Nhóm việc', 'Chứng từ', 'Nội dung', 'Kho', 'Trạng thái', 'Hạn', ''], ds.map((v) => `<tr><td>${v.nhom}</td><td class="kg-ma">${v.ma}</td><td>${esc(v.mo)}</td><td>${esc(K.tenKho(v.kho))}</td><td>${esc(v.tt)}</td><td>${v.han === 'Quá hạn' ? '<span class="kg-tt do">Quá hạn</span>' : 'Trong hạn'}</td><td>${nut('Mở', `KhoTDGD.moViec('${v.ma}')`, 'btn-sm')}</td></tr>`), 'Không có việc chờ.');
   }
   function moViec(ma) { const v = viecCua().find((x) => x.ma === ma); if (v && v.tt === 'Chênh lệch đối soát') G.mo({ co: 'hep', tieuDe: 'Chênh lệch đối soát', than: `<p>${esc(v.mo)}</p>` }); else if (D.ky(ma)) moKy(ma); else if (N.don(ma)) { if (cd.vai === 'sale') di('don'); else di('xuat'); } else if (K.phieu(ma) || (G.coMa && G.coMa(ma))) G.moPhieu(ma); else di('qua'); }

@@ -226,8 +226,8 @@
 
   // Chỉ thấy việc đúng kho, mục đích, nghiệp vụ; Sale chỉ thấy việc của đơn mình
   function chuDon(p) { const d = N.nx().don.find((x) => x.ma === p.yeuCauNguon || x.phieuXuat === p.ma || (x.phieuQua || []).includes(p.ma)); return d ? d.sale : p.nguoiLap; }
-  function viecCuaNguoi(kho, nguoi) {
-    const n = K.nguoi(nguoi); const sale = n.vaiTro.length === 1 && n.vaiTro[0] === 'Sale';
+  function viecCuaNguoi(kho, nguoi, chiDonCuaMinh) {
+    const n = K.nguoi(nguoi); const sale = chiDonCuaMinh || (n.vaiTro.length === 1 && n.vaiTro[0] === 'Sale');
     return dsViec(kho).filter((v) => (sale ? v.sale === nguoi : (!n.kho.length || n.kho.includes(v.kho)) && (!v.nv && !v.md ? true : K.kiemQuyen(nguoi, { nghiepVu: v.nv || undefined, kho: v.kho, mucDich: v.md || undefined }).ok)));
   }
 
